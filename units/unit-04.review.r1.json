@@ -1,0 +1,93 @@
+{
+  "unit": 4,
+  "verdict": "FAIL",
+  "score": 8.1,
+  "criteria": {
+    "accuracy": 7,
+    "coverage": 9,
+    "clarity": 8,
+    "active_learning": 9,
+    "examples_visuals": 9,
+    "exam_readiness": 8
+  },
+  "verify_script": "exit 0 (Python 3.12.3; repl 3, script 42, error 1, forever 1). Independently rechecked: plan.py-without-pass error message (WRONG in notes, see issue 1), vote.py IndentationError, '=' vs '==' SyntaxError text, assert(...) SyntaxWarning text and -O behaviour, range(3,15,4) and range(10,0,-3), leap years 1900/2000/2024/2100, Fibonacci 10 terms, 5! = 120, primes below 20, Q17 bill 1020/102/918. All except issue 1 match.",
+  "issues": [
+    {
+      "severity": "critical",
+      "location": "4.3 'pass', sentence after plan.py output (line 974)",
+      "problem": "States that without `pass` Python reports `IndentationError: expected an indented block after 'if' statement on line 2`. In plan.py the `if` is on line 3 (line 1 is the comment, line 2 is `marks = 35`). Running it gives '... on line 3'. The style notes require every output to come from running the code.",
+      "fix": "Change 'on line 2' to 'on line 3'."
+    },
+    {
+      "severity": "major",
+      "location": "4.3 definition callout (lines 817-825); Key terms 'Jump statement'; Q14 model answer first sentence (line 1494)",
+      "problem": "The callout defines a jump statement as one that 'moves control to another place', then lists pass and assert under it, and the Q14 model answer says 'These are jump statements: they move control away from the next line.' `pass` never moves control, and `assert` moves on to the next line when its condition is True. A student who copies this into an exam is stating something false.",
+      "fix": "Keep 'jump statement' for break, continue and return only. Put pass and assert in a separate sentence or callout, e.g. '`pass` and `assert` are not jumps: `pass` does nothing, and `assert` either does nothing or stops the program.' In Q14, replace the first sentence with: 'break, continue and return are jump statements: they move control to another place. pass and assert are simple statements that do not jump.'"
+    },
+    {
+      "severity": "minor",
+      "location": "unit-04.verify.py (script, not unit text), section 4 '# 4.3: empty if block' check",
+      "problem": "`need(compile_error(...))` checks that the message text appears anywhere in the notes. It matched the identical 'on line 3' message in the vote.py output in 4.1, so the wrong 'line 2' in 4.3 was not caught.",
+      "fix": "Check the specific sentence instead, e.g. need('Without `pass`, the `if` block is empty and Python reports `' + compile_error(...) + '`')."
+    },
+    {
+      "severity": "minor",
+      "location": "4.2 'Factorial and Fibonacci', paragraph after fibonacci.py output (line 713)",
+      "problem": "Calls `print(a, end=\" \")` one of 'two new details', but Unit 2 (topic 2.7) already teaches `end=` and multiple assignment (`a, b = b, a`). Connections (line 1113) correctly says `end` came from Unit 2, so the unit contradicts itself.",
+      "fix": "Write 'Two details from Unit 2 matter here.' and keep the explanations as a reminder."
+    },
+    {
+      "severity": "minor",
+      "location": "4.3 prime.py example and Q16 model answer",
+      "problem": "For input 1 (or 0 or a negative number) the program prints '1 is prime.', because range(2, 1) is empty and the loop's else runs. Only the prompt text warns against this. A student may copy the program as a general prime test, and an examiner may test n = 1.",
+      "fix": "After step 5 (and in Q16's final note), add one sentence: 'For 1 or less the range is empty and else would wrongly say prime, so the prompt asks for 2 or more; is_prime() later shows the `if n < 2` guard.' Or wrap the loop in `if n < 2: print(n, \"is not prime.\") else: ...`."
+    },
+    {
+      "severity": "minor",
+      "location": "Q9 model answer (line 1376)",
+      "problem": "The marking points give 1 mark for a correct flowchart, but the model answer only says 'The flowchart is Figure 4.4'. A student cannot point to the notes in an exam.",
+      "fix": "Add a small generic flowchart (mermaid: condition1 -> block1 / condition2 -> block2 / else -> block3 -> next statement) to the model answer, or tell the student to 'draw Figure 4.4 with general conditions'."
+    },
+    {
+      "severity": "minor",
+      "location": "Q6, Q7, 4.1 check Q1, 4.3 check Q1 (lines 368, 1107, 1181, 1183)",
+      "problem": "Multi-line code is given inline as backticked fragments joined by 'then' (e.g. '`if x > y:` `big = x` `else:` `big = y`'). This hides the indentation, which is the point of the unit, and is hard to parse for ESL beginners.",
+      "fix": "Put each snippet in a short ```python block with correct indentation."
+    },
+    {
+      "severity": "minor",
+      "location": "4.3 definition callout, `return` bullet (line 824); Key terms 'break'",
+      "problem": "'the code that called it' / 'caller' are used before 'call' is explained (line 1056), and 'nearest enclosing loop' uses 'enclosing' without explanation. Both are hard for ESL beginners.",
+      "fix": "In the callout write 'sends a value back to the line that used (called) the function', and gloss 'enclosing' once: 'the nearest loop it is inside (the nearest enclosing loop)'."
+    },
+    {
+      "severity": "minor",
+      "location": "4.2 range() bullets (line 585)",
+      "problem": "'then `stop` must be smaller than `start`' sounds like an error rule. In fact a wrong order just gives an empty range (no error), as range(5, 1) shows below.",
+      "fix": "'... and `stop` should be smaller than `start`; otherwise the range is empty.'"
+    },
+    {
+      "severity": "minor",
+      "location": "Q15 tag",
+      "problem": "Tagged Create, but both patterns and their code are given verbatim in the body, so this is recall or Apply.",
+      "fix": "Retag as Apply, or ask for a new pattern (e.g. a number triangle 1 / 2 2 / 3 3 3 / 4 4 4 4) to justify Create."
+    },
+    {
+      "severity": "minor",
+      "location": "Further reading, Lambert [verify] (line 1683)",
+      "problem": "The chapter title 'Loops and Selection Statements' matches Fundamentals of Python: First Programs (Chapter 3 in the editions I know), but I cannot confirm it for every Cengage edition.",
+      "fix": "Keep the title but drop the edition-sensitive detail: 'Kenneth A. Lambert, Fundamentals of Python (Cengage): the chapter \"Loops and Selection Statements\" (for, while, if).' Remove [verify] once the teacher checks the library copy."
+    },
+    {
+      "severity": "minor",
+      "location": "Further reading, Chun [verify] (line 1685)",
+      "problem": "The 3rd edition of Chun's book (2012) was retitled Core Python Applications Programming and covers application topics. The core-language chapters ('Conditionals and Loops', 'Errors and Exceptions') are in the 2nd edition of Core Python Programming (Chapters 8 and 10). The current wording points 3rd-edition readers to chapters that are not there.",
+      "fix": "Neutral wording: 'W. J. Chun, Core Python Programming: the chapters \"Conditionals and Loops\" and \"Errors and Exceptions\" (in the 2nd edition; the 3rd edition, Core Python Applications Programming, focuses on applications and does not repeat these basics).' The teacher should still confirm this against the library copy."
+    }
+  ],
+  "strengths": [
+    "Code outputs are machine-checked and, apart from issue 1, correct. Loop else, range() edge cases (empty range, step 0 ValueError), assert with -O, the assert(...) tuple trap, pass vs continue, return/None and 'return outside function' are all accurate for Python 3.",
+    "All classic programs are correct (leap year ladder and one-line form agree; prime with for-else; factorial including 0!; Fibonacci; three patterns), and the trace tables match real execution.",
+    "Depth is proportionate across the three topics (about 1,950 / 2,700 / 1,900 words). The tone, Nepali contexts and box layout match Unit 1, and earlier units are interleaved well (Q8 bitwise, Q13, Q17)."
+  ]
+}

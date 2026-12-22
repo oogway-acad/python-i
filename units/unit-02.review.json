@@ -1,0 +1,59 @@
+{
+  "unit": 2,
+  "verdict": "PASS",
+  "score": 8.9,
+  "criteria": {"accuracy": 9, "coverage": 9, "clarity": 9, "active_learning": 8, "examples_visuals": 9, "exam_readiness": 9},
+  "verify_script": "exit 0 on Python 3.12.3 (repl 27, script 13, sample_run 9); lint: 0 errors, 1 warning (7561 words, 168%), 1 [verify] marker. Also run on 3.13.14: exit 0. On 3.14.6 and 3.15.0b3 it fails at the 2.5 REPL block: the real last line is 'ValueError: too many values to unpack (expected 2, got 3)'. With that one line patched in a scratch copy, 3.14 passes fully; 3.15 then fails only at verify.py's fixed assert on keyword.softkwlist (3.15 adds 'lazy'). Independently rechecked: f'{22/7:.3f}'='3.143'; 4*65.50 -> '262.00' (Q15b); 235.5/300*100=78.5 (Q10); f'{78.456:.2f}%'='78.46%'; eval('100 - 15 * 2')=70 and eval('7 / 2')=3.5 (2.8 try); 4*'65.50'='65.5065.5065.5065.50' (Q15a); tokenize counts 5 / 8 / 5 for the 2.3 example, try and check Q2; len(keyword.kwlist)=35 on 3.12, 3.14 and 3.15.",
+  "length_judgement": "Acceptable. 7561 words is 168%, about 135 words above the teacher's 165%. About 1360 words of the body are code and output, so prose is about 138% of budget, lower than in the approved Unit 1. The growth since r1 comes from r1's required additions (Q4, Q12, the string-repetition REPL), which are worth the words. No cut is needed.",
+  "verify_marker": "Can be removed. PEP 810 'Explicit lazy imports' (peps.python.org) is Status: Final, Python-Version: 3.15, resolved 03-Nov-2025, and states 'A new soft keyword lazy is added.' The 3.15 What's New (docs.python.org, 3.15.2 docs) says 3.15 was released on 9 October 2026 and describes 'the new lazy soft keyword'. Run directly: Python 3.15.0b3 gives keyword.softkwlist == ['_', 'case', 'lazy', 'match', 'type'], still 35 hard keywords, and `lazy import json` runs.",
+  "previous_round": "All 13 r1 issues are resolved: try/except now points to Unit 7 (Unit 7 does teach it, topic 7.x 'try/except statement'); Q4 (character set) and Q12 (eval) added with marking points from body facts only; string repetition taught in 2.6 with a verified REPL line; the simple-assignment wording, 'Example value' column, NEWLINE/INDENT/DEDENT sentence, 'strings and comments', float wording, octal/hex definitions, the cut tokenize demo, the lab quiz program and the 'college shop' comment are all fixed. The r1 keyword-count suggestion was handled differently ('On Python 3.12 (used for these notes)' plus the softkwlist advice). That is acceptable, and 35 is now confirmed for 3.12 to 3.15.",
+  "issues": [
+    {
+      "severity": "minor",
+      "location": "2.3 'Keywords', last paragraph ('Python 3.15 adds `lazy`, for lazy imports (PEP 810) [verify]')",
+      "problem": "The claim is correct (see verify_marker), so the marker is no longer needed. Python 3.15 is now released, and Unit 1 tells Windows students that `py` installs the newest version. Many students will therefore see five soft keywords.",
+      "fix": "Replace the sentence with: 'Python 3.15 (October 2026) adds a fifth soft keyword, `lazy`, for lazy imports (PEP 810).' Remove [verify]. In unit-02.verify.py, change the softkwlist assert to `assert set(keyword.softkwlist) - {\"lazy\"} == {\"_\", \"case\", \"match\", \"type\"}`, so the script also passes on 3.15."
+    },
+    {
+      "severity": "minor",
+      "location": "2.5 'Multiple assignment' REPL block (`a, b = 1, 2, 3`) and Answers Q9 model answer ('gives `ValueError: too many values to unpack (expected 2)`')",
+      "problem": "This output is correct for 3.12 and 3.13. On Python 3.14 and 3.15, which students install by default (Unit 1), the line is 'ValueError: too many values to unpack (expected 2, got 3)'. A student who compares the output will think the notes are wrong. Unit 1 says only the lines above the last line vary between versions. This is the only output in the unit that differs on 3.14/3.15. Everything else was checked by running verify.py on both versions.",
+      "fix": "After the REPL block, add: '(Python 3.14 and newer add the count: `(expected 2, got 3)`.)' Keep the 3.12 output in the block so verify.py still passes. Optionally, also accept the ', got 3' form in verify.py."
+    },
+    {
+      "severity": "minor",
+      "location": "2.3 'Identifiers', conventions paragraph ('**PEP 8**, Python's official style guide') and 'Keywords' paragraph ('PEP 810')",
+      "problem": "'PEP' is never expanded in Unit 1 or Unit 2, against the rule to define every term before use. ESL students will read it as a word.",
+      "fix": "At the first use, write: '**PEP 8** (PEP = Python Enhancement Proposal, an official Python design document), Python's official style guide'."
+    },
+    {
+      "severity": "minor",
+      "location": "2.2 'Mutable and immutable types', first traceback (`city[0] = \"P\"`), and every later error block",
+      "problem": "The word 'Traceback' appears in about ten outputs, but neither Unit 1 nor Unit 2 says what a traceback is. Unit 7 defines it later. A beginner sees three unexplained lines before the error name.",
+      "fix": "After that block, add one sentence: 'This error report is called a **traceback**: it shows where the error happened, and its last line names the error. Read the last line first (Unit 1).'"
+    },
+    {
+      "severity": "minor",
+      "location": "Practice questions Q7 (`print(\"Kathmandu\", \"Pokhara\", sep=\" -> \", end=\"!\\n\")`)",
+      "problem": "This is the exact last line of print_demo.py in 2.7, and its output is printed there. The 'Apply' question becomes copying, not applying.",
+      "fix": "Use a fresh call, for example `print(\"Tea\", 30, sep=\": Rs \", end=\" only\\n\")`. The answer is `Tea: Rs 30 only`: sep goes between the two values, and end replaces the newline. Add it to verify.py."
+    },
+    {
+      "severity": "minor",
+      "location": "Key terms table",
+      "problem": "Several terms that the unit defines in callouts or in bold are missing from the table: lexical analysis, reference, return (a value), concatenate, method, format specification, newline. A student revising from the table misses them, and exam questions often use 'lexical analysis'.",
+      "fix": "Add rows for at least 'Lexical analysis', 'Reference', 'Concatenate' and 'Method', with one-line meanings copied from the body."
+    },
+    {
+      "severity": "minor",
+      "location": "Answers Q14 model answer ('`print(\"Loading\", end=\"...\")` keeps the cursor on the same line')",
+      "problem": "'Cursor' is not used in the body. It is a small departure from the rule that model answers use only what the body teaches.",
+      "fix": "Write 'so the next output continues on the same line'."
+    }
+  ],
+  "strengths": [
+    "The outputs come from the notes themselves: verify.py extracts and checks every code block, and it passes on 3.12 and 3.13. On 3.14/3.15 only one error line differs.",
+    "The r1 gaps are closed cleanly. String repetition is now taught where it matters (input returns str), so the Q15 and 2.6 check answers and Unit 3's back-reference all rest on the body. Q4 and Q12 have accurate marking points that add up to the marks.",
+    "Cross-references agree with Units 3, 4, 5 and 7 (code points, = as a delimiter, end= and simultaneous assignment in Unit 4, try/except in Unit 7). The language is short, plain and ESL-friendly, with consistent Nepali contexts."
+  ]
+}

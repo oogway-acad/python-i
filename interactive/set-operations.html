@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set operations</title>
+<meta name="description" content="Type two sets, choose union, intersection, difference, symmetric difference or subset, and test the elements one at a time in a picture with three regions.">
+<meta name="topic" content="6.6">
+<style>
+:root {
+  --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #dddbd5;
+  --accent: #2f6fdb; --accent-soft: #e3ecfb; --ok: #1f8a4c; --ok-soft: #e1f3e8;
+  --bad: #c8372d; --bad-soft: #fbe4e2; --warn: #96610f; --warn-soft: #fbf0dc;
+  --code-bg: #f1f0ec; --hl: #fff3b0; --on-accent: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141416; --panel: #1e1e21; --ink: #ececee; --muted: #9a9aa2; --line: #333338;
+    --accent: #6ea0ff; --accent-soft: #1f2c45; --ok: #4cc584; --ok-soft: #18321f;
+    --bad: #ff6b60; --bad-soft: #3a1d1b; --warn: #e3a94a; --warn-soft: #3a2d15;
+    --code-bg: #18181b; --hl: #4a4220; --on-accent: #10131a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { padding: 16px 16px 2px; max-width: 1180px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 2px; }
+header p { margin: 0; color: var(--muted); }
+main { max-width: 1180px; margin: 0 auto; padding: 12px 16px 32px;
+  display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.stage { order: -1; }
+@media (min-width: 900px) {
+  main { grid-template-columns: 270px minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+  .ctl { grid-row: 1 / span 2; }
+  .stage { order: 0; grid-column: 2 / span 2; }
+}
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+.panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+.panel h2:not(:first-child) { margin-top: 16px; }
+label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+input[type=text], input[type=number], select, textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--ink); font: inherit; min-width: 0; }
+.field { margin-bottom: 10px; }
+.row { display: flex; gap: 8px; margin-bottom: 10px; }
+.row > * { flex: 1; min-width: 0; }
+button { font: inherit; font-weight: 600; padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.wide { width: 100%; }
+.hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.err { color: var(--bad); font-size: 14px; margin: 8px 0 0; min-height: 0; }
+.err:empty { display: none; }
+.err, .msg, .ready, .box, #look, .v b { overflow-wrap: anywhere; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.bar button { min-width: 74px; }
+.bar select { width: auto; }
+.bar .count { color: var(--muted); font-size: 13px; margin-left: auto; white-space: nowrap; }
+.msg { min-height: 66px; width: 100%; padding: 9px 12px; border-radius: 8px; margin-bottom: 8px;
+  background: var(--accent-soft); font-size: 15px; }
+.msg.ok { background: var(--ok-soft); }
+.msg.bad { background: var(--bad-soft); }
+.msg.warn { background: var(--warn-soft); }
+@media (max-width: 899px) { .msg { min-height: 94px; } .bar button { flex: 1; } .bar button, .bar select { min-height: 42px; } }
+.legend { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+code { font: .93em ui-monospace, monospace; }
+.state { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font: 13px/1.5 ui-monospace, monospace; margin: 0; }
+.state dt { color: var(--muted); }
+.state dd { margin: 0; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border-radius: 8px; padding: 8px 0; margin: 0; overflow-x: auto;
+  font: 13px/1.55 ui-monospace, monospace; }
+pre code { display: block; width: max-content; min-width: 100%; font: inherit; }
+pre div { padding: 0 12px 0 9px; white-space: pre; border-left: 3px solid transparent; }
+pre div.on { background: var(--hl); border-left-color: var(--warn); }
+.log { font: 13px/1.5 ui-monospace, monospace; margin: 0; padding-left: 22px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line); }
+textarea { font: 13px/1.5 ui-monospace, monospace; resize: vertical; white-space: pre; }
+.two { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.two > div { min-width: 0; }
+.stage h2:not(:first-child) { margin-top: 14px; }
+.out { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 36px; padding: 8px 12px; }
+@media (max-width: 899px) { .stick { position: sticky; top: 0; z-index: 3; background: var(--panel); margin: -14px -14px 8px; padding: 10px 14px 1px; border-radius: 12px; } .stick .msg { max-height: 130px; overflow-y: auto; } }
+.venn { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; min-height: 190px; margin-top: 4px; }
+.venn::before, .venn::after { content: ""; position: absolute; top: 30px; bottom: 0; border: 2.5px solid var(--accent); border-radius: 90px / 80px; pointer-events: none; }
+.venn::before { left: 0; right: 33.3%; }
+.venn::after { right: 0; left: 33.3%; border-color: var(--warn); }
+.reg { padding: 0 10px 22px; text-align: center; min-width: 0; }
+.reg h3 { font: 600 13px/30px system-ui, sans-serif; margin: 0 0 14px; white-space: nowrap; }
+.reg div { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-content: center; min-height: 100px; padding: 0 4px; }
+.el { font: 600 15px ui-monospace, monospace; border: 1.5px solid var(--ink); border-radius: 16px; padding: 4px 9px; background: var(--panel); max-width: 100%; overflow-wrap: anywhere; }
+.el.yes { background: var(--ok-soft); border-color: var(--ok); }
+.el.yes::after { content: " ✓"; color: var(--ok); }
+.el.no { color: var(--muted); border-style: dashed; border-color: var(--muted); }
+.el.now { outline: 3px solid var(--warn); outline-offset: 1px; }
+.ans { font: 600 16px/1.5 ui-monospace, monospace; padding: 8px 12px; background: var(--code-bg); border-radius: 8px; margin: 12px 0 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .reg { padding: 0 4px 22px; } .el { padding: 3px 7px; font-size: 14px; } .reg h3 { font-size: 12px; } .el.long { font-size: 11px; padding: 4px 5px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Set operations</h1>
+  <p>Two sets split all the elements into three regions. Each operation keeps some of the regions.</p>
+</header>
+
+<main>
+  <section class="panel ctl" aria-label="Controls">
+    <h2>Two sets</h2>
+    <div class="field"><label for="ex">Example from the notes</label><select id="ex"></select></div>
+    <div class="field"><label for="a">A: elements, separated by commas</label><input id="a" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="field"><label for="b">B: elements, separated by commas</label><input id="b" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="field"><label for="op">Operation</label><select id="op">
+      <option value="|">A | B : union</option><option value="&amp;">A &amp; B : intersection</option><option value="-">A - B : difference</option><option value="r">B - A : difference</option>
+      <option value="^">A ^ B : symmetric difference</option><option value="&lt;=">A &lt;= B : is A a subset of B?</option><option value="d">A.isdisjoint(B) : nothing in common?</option></select></div>
+    <button id="bStart" class="primary wide">Start</button>
+    <p class="err" id="err" role="alert"></p>
+    <p class="hint">Use whole numbers only, or words only. Repeats are removed, as in <code>set([...])</code>. Leave a box empty for an empty set.</p>
+  </section>
+
+  <section class="panel stage" aria-label="Picture of the two sets">
+    <div class="stick"><div class="bar">
+      <button id="bBack">Back</button><button id="bStep" class="primary">Step</button><button id="bPlay">Play</button>
+      <button id="bEnd">End</button><button id="bReset">Reset</button>
+      <select id="speed" aria-label="Speed"><option value="3200">Slow</option><option value="1800" selected>Normal</option><option value="700">Fast</option></select>
+      <span class="count" id="count"></span>
+    </div>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div></div>
+    <div class="venn" id="venn"></div>
+    <p class="ans" id="ans"></p>
+    <p class="hint">✓ green: in the result. Dashed: tested, not in the result. The page shows elements in sorted order so that you can compare; a real set has no order.</p>
+  </section>
+
+  <section class="panel" aria-label="State">
+    <h2>State</h2>
+    <dl class="state"><dt>A</dt><dd id="sA"></dd><dt>B</dt><dd id="sB"></dd><dt>len(A), len(B)</dt><dd id="sL"></dd><dt>rule</dt><dd id="sR"></dd></dl>
+  </section>
+</main>
+
+<script>
+{ // block scope: short global names clash with the browser's own
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = n => String(n).replace('-', '−');
+
+// Every run is worked out first as a list of frames; the buttons only move along it.
+let frames = [], at = 0, timer = 0;
+function show() {
+  const f = frames[at];
+  $('msg').className = 'msg ' + (f.kind || ''); $('msg').innerHTML = f.msg;
+  $('count').textContent = `step ${at} of ${frames.length - 1}`;
+  $('bBack').setAttribute('aria-disabled', at === 0);
+  $('bStep').setAttribute('aria-disabled', at === frames.length - 1);
+  $('bEnd').setAttribute('aria-disabled', at === frames.length - 1);
+  if (f.code) $('code').innerHTML = '<code>' + f.code.map((l, i) =>
+    `<div${i === f.line ? ' class="on" aria-current="step"' : ''}>${esc(l) || ' '}</div>`).join('') + '</code>';
+  draw(f);
+}
+function stop() { clearInterval(timer); timer = 0; $('bPlay').textContent = 'Play'; }
+function go(i) { at = Math.max(0, Math.min(frames.length - 1, i)); show(); if (timer && at === frames.length - 1) stop(); }
+function load(fs) { stop(); frames = fs; go(0); }
+function play() {
+  if (timer) return stop();
+  if (at === frames.length - 1) go(0);
+  $('bPlay').textContent = 'Pause';
+  timer = setInterval(() => go(at + 1), +$('speed').value);
+}
+function toStage() { if (innerWidth < 900) document.querySelector('.stage').scrollIntoView({ block: 'start' }); }
+$('bBack').onclick = () => { stop(); go(at - 1); };
+$('bStep').onclick = () => { stop(); go(at + 1); };
+$('bEnd').onclick = () => { stop(); go(frames.length - 1); };
+$('bPlay').onclick = play;
+$('bReset').onclick = () => { stop(); reset(); };
+$('speed').onchange = () => { if (timer) { stop(); play(); } };
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; if (frames.length) draw(frames[at]); } });
+const same = (got, want, what) => { if (String(got) !== String(want)) throw new Error(`${what}: got ${got}, want ${want}`); };
+
+const EX = [['A and B of the notes', '1, 2, 3, 4', '3, 4, 5, 6', '|'], ['Coding and football clubs', '3, 7, 12, 3, 15, 21, 7, 9', '7, 9, 10, 18, 21', '&'], ['Chess inside coding?', '3, 12', '3, 7, 12, 15, 21, 9', '<='],
+  ['Library: BCA and BIT students', 'Sita, Hari, Gita, Ram', 'Ram, Anil, Gita', '^'], ['Nothing in common', '1, 2', '3, 4', 'd']];
+const OPS = { // keep: is an element in the result, from "in A?" and "in B?"; over: which elements must be tested
+  '|': { e: 'A | B', keep: (a, b) => a || b, over: 'AB', rule: 'in A or in B (or both)' }, '&': { e: 'A & B', keep: (a, b) => a && b, over: 'A', rule: 'in both A and B' },
+  '-': { e: 'A - B', keep: (a, b) => a && !b, over: 'A', rule: 'in A but not in B' }, r: { e: 'B - A', keep: (a, b) => b && !a, over: 'B', rule: 'in B but not in A' },
+  '^': { e: 'A ^ B', keep: (a, b) => a !== b, over: 'AB', rule: 'in exactly one of A and B' },
+  '<=': { e: 'A <= B', over: 'A', stop: (a, b) => !b, rule: 'every element of A is also in B' }, d: { e: 'A.isdisjoint(B)', over: 'A', stop: (a, b) => b, rule: 'no element is in both' } };
+const code = s => `<code>${esc(s)}</code>`;
+const asSet = s => s.length ? '{' + s.join(', ') + '}' : 'set()';
+
+function parse(t, name) {
+  const raw = t.trim().replace(/−/g, '-').replace(/^\{|\}$/g, '').trim(); if (!raw || raw === 'set()') return { n: 0, v: [], kind: null };
+  const xs = raw.split(',').map(s => s.trim().replace(/^(["'])(.*)\1$/, '$2')), nums = xs.every(x => /^-?\d{1,9}$/.test(x));
+  if (xs.includes('')) return { err: `${name} has an empty element. Check the commas.` };
+  if (xs.length > 12) return { err: `Use at most 12 elements in ${name}.` };
+  if (!nums && xs.some(x => !/^[\p{L}\p{M}][\p{L}\p{M}\d _-]{0,11}$/u.test(x))) return { err: `${name}: use whole numbers only, or words only (at most 12 letters).` };
+  return { n: xs.length, kind: nums ? 'num' : 'str', v: [...new Set(nums ? xs.map(x => +x + 0 || 0) : xs.map(x => `'${x}'`))] };
+}
+const order = v => [...v].sort((x, y) => typeof x === 'number' ? x - y : x < y ? -1 : 1);
+function begin() {
+  $('err').textContent = ''; const A = parse($('a').value, 'A'), B = parse($('b').value, 'B'), e = A.err || B.err || (A.kind && B.kind && A.kind !== B.kind ? 'Use numbers in both sets, or words in both sets.' : '');
+  if (e) { $('err').textContent = e; return false; }
+  load(work(A, B, $('op').value)); return true;
+}
+function work(PA, PB, op) {
+  const A = order(PA.v), B = order(PB.v), o = OPS[op], sa = new Set(A), sb = new Set(B), all = order(new Set([...A, ...B])), list = o.over === 'AB' ? all : o.over === 'A' ? A : B;
+  const out = [], yes = [], no = [], push = (msg, x) => out.push({ A, B, o, msg, yes: [...yes], no: [...no], ans: '?', ...x });
+  const rep = [PA, PB].map((p, i) => p.n > p.v.length ? `${'AB'[i]} was typed with ${p.n} values, but a set keeps each one once, so it has ${p.v.length} elements. ` : '').join('');
+  push(`${rep}Predict ${code(o.e)}: ${o.keep ? `the elements that are <b>${o.rule}</b>` : `is it true that <b>${o.rule}</b>?`}. Then press Step.`);
+  let answer = true;
+  for (const x of list) {
+    const a = sa.has(x), b = sb.has(x), yn = v => v ? 'yes' : 'no', t = `Is ${code(x)} in A? <b>${yn(a)}</b>. In B? <b>${yn(b)}</b>.`;
+    if (o.keep) { const k = o.keep(a, b); (k ? yes : no).push(x); push(`${t} ${k ? 'It goes into the result.' : 'It is left out.'}`, { now: x, ans: `${o.e} → ${yes.length ? '{' + yes.join(', ') + ', …' : '…'}` }); }
+    else if (o.stop(a, b)) { answer = false; no.push(x); push(`${t} One such element is enough: the answer is <b>False</b>.`, { now: x, kind: 'warn', ans: `${o.e} → False` }); break; }
+    else { yes.push(x); push(`${t} ${op === '<=' ? 'Good so far.' : 'Nothing in common so far.'}`, { now: x }); }
+  }
+  const res = o.keep ? asSet(yes) : answer ? 'True' : 'False';
+  push(`${o.keep ? `The result is ${code(res)}. It is a <b>new</b> set; A and B have not changed.${yes.length ? '' : ` ${code('set()')} is how Python shows an empty set.`}`
+    : answer ? `Every element of A passed the test${A.length ? '' : ' (A is empty, so there was nothing to test)'}. The answer is <b>True</b>.` : `The answer is <b>False</b>.`}`, { kind: 'ok', ans: `${o.e} → ${res}` });
+  return out;
+}
+function draw(f) {
+  const sa = new Set(f.A), sb = new Set(f.B), el = x => `<span class="el${String(x).length > 7 ? ' long' : ''}${f.yes.includes(x) ? ' yes' : f.no.includes(x) ? ' no' : ''}${x === f.now ? ' now' : ''}">${esc(x)}</span>`;
+  const reg = (t, v) => `<div class="reg"><h3>${t}</h3><div>${v.map(el).join('')}</div></div>`;
+  $('venn').innerHTML = reg('only in A', f.A.filter(x => !sb.has(x))) + reg('in both', f.A.filter(x => sb.has(x))) + reg('only in B', f.B.filter(x => !sa.has(x)));
+  $('ans').textContent = f.ans === '?' ? `${f.o.e} → ?` : f.ans;
+  $('sA').textContent = asSet(f.A); $('sB').textContent = asSet(f.B); $('sL').textContent = `${f.A.length}, ${f.B.length}`; $('sR').textContent = f.o.rule;
+}
+$('ex').innerHTML = EX.map(x => `<option>${esc(x[0])}</option>`).join('');
+function reset() { const x = EX[$('ex').selectedIndex]; $('a').value = x[1]; $('b').value = x[2]; $('op').value = x[3]; begin(); }
+$('ex').onchange = reset; $('op').onchange = begin;
+$('bStart').onclick = () => { if (begin()) toStage(); };
+for (const id of ['a', 'b']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('bStart').click(); });
+reset();
+
+window.selfTest = async () => {
+  const run = (a, op, b) => { $('a').value = a; $('b').value = b; $('op').value = op; if (!begin()) return $('err').textContent; while (at < frames.length - 1) $('bStep').click(); return $('ans').textContent.split(' → ')[1]; };
+  const A = '1, 2, 3, 4', B = '3, 4, 5, 6', C = '3, 7, 12, 3, 15, 21, 7, 9', F = '7, 9, 10, 18, 21', L = 'Sita, Hari, Gita, Ram', M = 'Ram, Anil, Gita';
+  same(run(A, '|', B), '{1, 2, 3, 4, 5, 6}', 'union'); same(run(A, '&', B), '{3, 4}', 'intersection'); same(run(A, '-', B), '{1, 2}', 'A - B'); same(run(A, 'r', B), '{5, 6}', 'B - A'); same(run(A, '^', B), '{1, 2, 5, 6}', 'symmetric');
+  same(run(C, '&', F), '{7, 9, 21}', 'both clubs'); same($('sL').textContent, '6, 5', 'repeats removed'); same(run(C, '|', F), '{3, 7, 9, 10, 12, 15, 18, 21}', 'at least one'); same(run(C, 'r', F), '{10, 18}', 'only football'); same(run(C, '^', F), '{3, 10, 12, 15, 18}', 'exactly one');
+  same(run('3, 12', '<=', C), 'True', 'chess'); same(run('3, 10', '<=', C), 'False', 'not a subset'); same(run('1, 2', 'd', '3, 4'), 'True', 'disjoint'); same(run(A, 'd', B), 'False', 'not disjoint');
+  same(run(A, '^', '3, 5, 6'), '{1, 2, 4, 5, 6}', 'callout'); same(run('1, 2, 3', '^', '2, 3, 4'), '{1, 4}', 'check 3');
+  same(run(L, '|', M), "{'Anil', 'Gita', 'Hari', 'Ram', 'Sita'}", 'library'); same(run(L, '^', M), "{'Anil', 'Hari', 'Sita'}", 'library ^');
+  same(run('', '&', B), 'set()', 'empty set'); same(run('', '<=', B), 'True', 'empty is a subset');
+  same(/numbers in both/.test(run('1, 2', '|', 'Ram')), true, 'mixed sets'); same(/empty element/.test(run('1,,2', '|', B)), true, 'commas'); same(/words only/.test(run('<b>', '|', B)), true, 'markup refused');
+  $('ex').selectedIndex = 0; reset();
+};
+}
+</script>
+</body>
+</html>

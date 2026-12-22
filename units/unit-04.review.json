@@ -1,0 +1,65 @@
+{
+  "unit": 4,
+  "verdict": "PASS",
+  "score": 8.9,
+  "criteria": {
+    "accuracy": 9,
+    "coverage": 9,
+    "clarity": 9,
+    "active_learning": 9,
+    "examples_visuals": 9,
+    "exam_readiness": 8
+  },
+  "verify_script": "exit 0 on Python 3.12.3 (repl 3, script 42, error 1, compile 3, forever 1). The r1 weakness is fixed: line 302 now checks the full 'Without `pass` ... line 3' sentence. Independently rechecked: the plan.py IndentationError (line 3), the SyntaxError text for 'if n % 2 = 0:', the assert(...) SyntaxWarning text, 'return' outside function, python -O removing asserts, range(3,15,4) = 3 7 11, the Q3 output 10 7 4 1, the vowels in Kathmandu = 3, the pyramid rows, the prime traces for 7 and 15 (remainders 1 1 3 2 1 and 1 0), the precedence of n & 1 == 0, the Q13 average 13.0, the skip-3 output, and the Q17 bill 1020/102/918. All match.",
+  "r1_issues_resolved": [
+    "critical 'line 2' -> fixed: line 989 now says 'on line 3' (confirmed by running it)",
+    "major jump-statement definition -> fixed: callout (829-838), Key terms and the Q14 model answer now limit jumps to break/continue/return and state that pass/assert do not jump",
+    "minor verify-script check -> fixed (line 302 checks the exact sentence)",
+    "minor 'two new details' -> fixed ('Two details from Unit 2'; Unit 2 does teach end= and a, b = b, a)",
+    "minor prime n < 2 -> fixed (step 6 of the example and the Q16 final note)",
+    "minor Q9 flowchart -> fixed (Figure 4.8 in the model answer)",
+    "minor inline multi-line code -> fixed for Q6, Q7 and both check questions (one leftover, see below)",
+    "minor caller/enclosing -> fixed",
+    "minor range() negative-step wording -> fixed",
+    "minor Q15 tag -> fixed (now Apply and asks for the number triangle)",
+    "minor Lambert -> fixed (neutral wording, no chapter title claimed)",
+    "minor Chun -> fixed (uses the exact citation form from style_notes)"
+  ],
+  "issues": [
+    {
+      "severity": "minor",
+      "location": "4.2 definition callout (line 390: 'One run of the loop body is called an iteration (or a pass)'); trace-table column headers 'Pass' (lines 457, 492, 1312, 1489)",
+      "problem": "'pass' is used as a synonym for iteration and as a table header, and topic 4.3 then teaches the `pass` statement. For ESL beginners this is a real collision: 'pass 2' in a trace table and 'the pass statement' sound like the same thing.",
+      "fix": "Drop '(or a pass)' from the definition and rename the 'Pass' columns to 'Iteration' (or 'Round'). Also change 'still takes one pass' (line 1495) to 'still takes one iteration'."
+    },
+    {
+      "severity": "minor",
+      "location": "Q16 model answer, trace tables for 15 and 7 (lines 1661-1674), 'Action' column",
+      "problem": "'continue looping' in the Action column suggests that the `continue` statement runs. The program has no `continue`.",
+      "fix": "Write 'no divisor, try next d' (or 'go on') instead of 'continue looping'."
+    },
+    {
+      "severity": "minor",
+      "location": "4.3 misconception on assert(...) (line 1114)",
+      "problem": "'tuple (a pair of values, Unit 6)' gives a too-narrow definition (a tuple can hold any number of values), and 'never empty and therefore always counts as true' relies on truthiness of non-Boolean values, which the unit never teaches. Conditions were defined only as expressions whose value is True or False.",
+      "fix": "'With brackets, Python sees one tuple (values grouped in brackets; Unit 6). Python treats any non-empty tuple as True, so the assert never fails.'"
+    },
+    {
+      "severity": "minor",
+      "location": "Q14 model answer, break and continue paragraphs (line 1544-1546); Q11 model answer, while example (line 1473); Q4 answer (line 1357)",
+      "problem": "Multi-line examples are still written inline in prose ('In `for n in range(1, 8):` with `if n == 4: break` before `print(n, end=\" \")`'). Q14 awards 1 mark per correct example, and an exam answer needs indented code. The pass/assert/return examples in the same answer are proper code blocks, so this is inconsistent.",
+      "fix": "Give break, continue (Q14), the while example (Q11) and the pass example (Q4) as short ```python blocks with output, like q14_pass.py."
+    },
+    {
+      "severity": "minor",
+      "location": "REPL tracebacks in 4.2 (range step 0, line 615) and 4.3 (assert, lines 1027, 1031)",
+      "problem": "They show `File \"<stdin>\", line 1, in <module>`. Unit 1 says 'Python 3.12 or newer', and the default REPL in Python 3.13+ prints `File \"<python-input-N>\", ...` instead. The general caveat on line 92 covers this only indirectly. [verify on the lab's Python version]",
+      "fix": "Next to the first REPL traceback, add: 'In Python 3.13 and newer the File line says <python-input-…> instead of <stdin>; the last line is the same.'"
+    }
+  ],
+  "strengths": [
+    "All r1 issues are resolved, including the critical line-number error and the jump-statement misdefinition. Every output and error text I re-ran matches Python 3.12.",
+    "The trace tables (sum_n, digit sum 4725 and 506, reverse 472, factorial, triangle, prime 7/15) are correct and use the same layout throughout. The model answers use only what the body teaches, with careful edge cases (0!, n = 2, n < 2, count == 0).",
+    "Coverage is complete and well proportioned (if/elif/nested/conditional expression; while/for/range/nested/patterns; break/continue/pass/assert/return plus loop else). Practice follows the 2/5/10-mark pattern, with Q8, Q13 and Q17 interleaving Units 2 and 3."
+  ]
+}

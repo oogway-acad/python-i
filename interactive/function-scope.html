@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Function calls and scope</title>
+<meta name="description" content="Run a program with functions one line at a time. See the arguments arrive, the box of local names appear and disappear, and where Python finds each name.">
+<meta name="topic" content="5.4">
+<style>
+:root {
+  --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #dddbd5;
+  --accent: #2f6fdb; --accent-soft: #e3ecfb; --ok: #1f8a4c; --ok-soft: #e1f3e8;
+  --bad: #c8372d; --bad-soft: #fbe4e2; --warn: #96610f; --warn-soft: #fbf0dc;
+  --code-bg: #f1f0ec; --hl: #fff3b0; --on-accent: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141416; --panel: #1e1e21; --ink: #ececee; --muted: #9a9aa2; --line: #333338;
+    --accent: #6ea0ff; --accent-soft: #1f2c45; --ok: #4cc584; --ok-soft: #18321f;
+    --bad: #ff6b60; --bad-soft: #3a1d1b; --warn: #e3a94a; --warn-soft: #3a2d15;
+    --code-bg: #18181b; --hl: #4a4220; --on-accent: #10131a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { padding: 16px 16px 2px; max-width: 1180px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 2px; }
+header p { margin: 0; color: var(--muted); }
+main { max-width: 1180px; margin: 0 auto; padding: 12px 16px 32px;
+  display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.stage { order: -1; }
+@media (min-width: 900px) {
+  main { grid-template-columns: 270px minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+  .ctl { grid-row: 1 / span 2; }
+  .stage { order: 0; grid-column: 2 / span 2; }
+}
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+.panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+.panel h2:not(:first-child) { margin-top: 16px; }
+label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+input[type=text], input[type=number], select, textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--ink); font: inherit; min-width: 0; }
+.field { margin-bottom: 10px; }
+.row { display: flex; gap: 8px; margin-bottom: 10px; }
+.row > * { flex: 1; min-width: 0; }
+button { font: inherit; font-weight: 600; padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.wide { width: 100%; }
+.hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.err { color: var(--bad); font-size: 14px; margin: 8px 0 0; min-height: 0; }
+.err:empty { display: none; }
+.err, .msg, .ready, .box, #look, .v b { overflow-wrap: anywhere; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.bar button { min-width: 74px; }
+.bar select { width: auto; }
+.bar .count { color: var(--muted); font-size: 13px; margin-left: auto; white-space: nowrap; }
+.msg { min-height: 66px; width: 100%; padding: 9px 12px; border-radius: 8px; margin-bottom: 8px;
+  background: var(--accent-soft); font-size: 15px; }
+.msg.ok { background: var(--ok-soft); }
+.msg.bad { background: var(--bad-soft); }
+.msg.warn { background: var(--warn-soft); }
+@media (max-width: 899px) { .msg { min-height: 94px; } .bar button { flex: 1; } .bar button, .bar select { min-height: 42px; } }
+.legend { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+code { font: .93em ui-monospace, monospace; }
+.state { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font: 13px/1.5 ui-monospace, monospace; margin: 0; }
+.state dt { color: var(--muted); }
+.state dd { margin: 0; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border-radius: 8px; padding: 8px 0; margin: 0; overflow-x: auto;
+  font: 13px/1.55 ui-monospace, monospace; }
+pre code { display: block; width: max-content; min-width: 100%; font: inherit; }
+pre div { padding: 0 12px 0 9px; white-space: pre; border-left: 3px solid transparent; }
+pre div.on { background: var(--hl); border-left-color: var(--warn); }
+.log { font: 13px/1.5 ui-monospace, monospace; margin: 0; padding-left: 22px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line); }
+textarea { font: 13px/1.5 ui-monospace, monospace; resize: vertical; white-space: pre; }
+.two { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.two > div { min-width: 0; }
+.stage h2:not(:first-child) { margin-top: 14px; }
+.out { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 36px; padding: 8px 12px; }
+@media (max-width: 899px) { .stick { position: sticky; top: 0; z-index: 3; background: var(--panel); margin: -14px -14px 8px; padding: 10px 14px 1px; border-radius: 12px; } .stick .msg { max-height: 130px; overflow-y: auto; } }
+.box { border: 2px solid var(--ink); border-radius: 10px; margin-bottom: 10px; padding: 8px 10px; }
+.box h3 { margin: 0 0 6px; font-size: 14px; }
+.box h3 small { font-weight: 400; color: var(--muted); }
+.box.call { border-color: var(--accent); margin-left: 18px; }
+.box.run { background: var(--accent-soft); }
+.box.gone { border-style: dashed; border-color: var(--bad); background: none; }
+.nv { display: flex; flex-wrap: wrap; gap: 6px; }
+.nv span { font: 600 14px ui-monospace, monospace; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 3px 8px; overflow-wrap: anywhere; }
+.nv span.now { border-color: var(--ok); box-shadow: 0 0 0 2px var(--ok); background: var(--ok-soft); }
+.nv span.used { border-color: var(--warn); box-shadow: 0 0 0 2px var(--warn); background: var(--warn-soft); }
+.nv em { color: var(--muted); font-size: 13px; }
+#look { margin: 0; padding: 0; list-style: none; min-height: 66px; font-size: 14px; }
+#look li { padding: 3px 0; border-bottom: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Function calls and scope</h1>
+  <p>Each call gets its own box of local names. The box is removed when the function ends.</p>
+</header>
+
+<main>
+  <section class="panel ctl" aria-label="Controls">
+    <h2>Program</h2>
+    <div class="field"><label for="ex">Example from the notes</label><select id="ex"></select></div>
+    <div class="field"><label for="src">Code (you can change it)</label>
+      <textarea id="src" rows="12" style="width:100%" spellcheck="false" autocapitalize="off"></textarea></div>
+    <button id="bStart" class="primary wide">Use this code</button>
+    <p class="err" id="err" role="alert"></p>
+    <p class="hint">This page knows: <code>def</code> (with default values), <code>return</code>, <code>global</code>, assignment, <code>if</code>, <code>while</code>, <code>for</code>, <code>print()</code>, <code>round()</code>, <code>len()</code>, <code>range()</code>, <code>int()</code>, <code>str()</code>, lists with <code>.append()</code>, and the operators of Unit 3. No f-strings, and one statement on each line.</p>
+  </section>
+
+  <section class="panel stage" aria-label="Names in each scope">
+    <div class="stick"><div class="bar">
+      <button id="bBack">Back</button><button id="bStep" class="primary">Step</button><button id="bPlay">Play</button>
+      <button id="bEnd">End</button><button id="bReset">Reset</button>
+      <select id="speed" aria-label="Speed"><option value="3200">Slow</option><option value="1800" selected>Normal</option><option value="700">Fast</option></select>
+      <span class="count" id="count"></span>
+    </div>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div></div>
+    <div class="two">
+      <div><h2>Code running</h2><pre id="code" tabindex="0" aria-label="Python code"></pre></div>
+      <div><h2>Names now</h2><div id="boxes"></div></div>
+      <div><h2>Where Python found each name</h2><ul id="look"></ul></div>
+      <div><h2>Output</h2><pre class="out" id="out" tabindex="0" aria-label="Output"></pre></div>
+    </div>
+    <p class="hint">Yellow: read by this line. Green: just changed. Red dashes: this box is about to be removed.</p>
+  </section>
+</main>
+
+<script>
+{ // block scope: short global names clash with the browser's own
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = n => String(n).replace('-', '−');
+
+// Every run is worked out first as a list of frames; the buttons only move along it.
+let frames = [], at = 0, timer = 0;
+function show() {
+  const f = frames[at];
+  $('msg').className = 'msg ' + (f.kind || ''); $('msg').innerHTML = f.msg;
+  $('count').textContent = `step ${at} of ${frames.length - 1}`;
+  $('bBack').setAttribute('aria-disabled', at === 0);
+  $('bStep').setAttribute('aria-disabled', at === frames.length - 1);
+  $('bEnd').setAttribute('aria-disabled', at === frames.length - 1);
+  if (f.code) $('code').innerHTML = '<code>' + f.code.map((l, i) =>
+    `<div${i === f.line ? ' class="on" aria-current="step"' : ''}>${esc(l) || ' '}</div>`).join('') + '</code>';
+  draw(f);
+}
+function stop() { clearInterval(timer); timer = 0; $('bPlay').textContent = 'Play'; }
+function go(i) { at = Math.max(0, Math.min(frames.length - 1, i)); show(); if (timer && at === frames.length - 1) stop(); }
+function load(fs) { stop(); frames = fs; go(0); }
+function play() {
+  if (timer) return stop();
+  if (at === frames.length - 1) go(0);
+  $('bPlay').textContent = 'Pause';
+  timer = setInterval(() => go(at + 1), +$('speed').value);
+}
+function toStage() { if (innerWidth < 900) document.querySelector('.stage').scrollIntoView({ block: 'start' }); }
+$('bBack').onclick = () => { stop(); go(at - 1); };
+$('bStep').onclick = () => { stop(); go(at + 1); };
+$('bEnd').onclick = () => { stop(); go(frames.length - 1); };
+$('bPlay').onclick = play;
+$('bReset').onclick = () => { stop(); reset(); };
+$('speed').onchange = () => { if (timer) { stop(); play(); } };
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; if (frames.length) draw(frames[at]); } });
+const same = (got, want, what) => { if (String(got) !== String(want)) throw new Error(`${what}: got ${got}, want ${want}`); };
+// ---- Python numbers and values. int = BigInt, float = Number, so 2 and 2.0 stay different. ----
+class PyErr extends Error { constructor(type, msg) { super(msg); this.type = type; } }  // an error real Python gives too
+class Limit extends Error {}                                                            // something this page does not support
+const isInt = v => typeof v === 'bigint', isFloat = v => typeof v === 'number', isStr = v => typeof v === 'string';
+const isNum = v => isInt(v) || isFloat(v) || typeof v === 'boolean';
+const typeName = v => v === null ? 'NoneType' : isInt(v) ? 'int' : isFloat(v) ? 'float' : isStr(v) ? 'str' : typeof v === 'boolean' ? 'bool' : v.k;
+function floatRepr(x) {
+  if (x === 0) return Object.is(x, -0) ? '-0.0' : '0.0';
+  const [m, e] = Math.abs(x).toExponential().split('e'), d = m.replace('.', ''), k = +e;
+  const s = k < -4 || k >= 16 ? d[0] + (d.length > 1 ? '.' + d.slice(1) : '') + 'e' + (k < 0 ? '-' : '+') + String(Math.abs(k)).padStart(2, '0')
+    : k < 0 ? '0.' + '0'.repeat(-k - 1) + d
+    : d.length <= k + 1 ? d.padEnd(k + 1, '0') + '.0' : d.slice(0, k + 1) + '.' + d.slice(k + 1);
+  return (x < 0 ? '-' : '') + s;
+}
+function strRepr(s) {
+  const q = s.includes("'") && !s.includes('"') ? '"' : "'";
+  return q + [...s].map(c => c === q || c === '\\' ? '\\' + c : c === '\n' ? '\\n' : c === '\t' ? '\\t' : c === '\r' ? '\\r'
+    : c !== ' ' && /[\p{C}\p{Z}]/u.test(c) ? (n => n < 256 ? '\\x' + n.toString(16).padStart(2, '0') : '\\u' + n.toString(16).padStart(4, '0'))(c.codePointAt(0)) : c).join('') + q;
+}
+function repr(v) {
+  if (v === null) return 'None';
+  if (typeof v === 'boolean') return v ? 'True' : 'False';
+  if (isInt(v)) return String(v);
+  if (isFloat(v)) return floatRepr(v);
+  if (isStr(v)) return strRepr(v);
+  if (v.k === 'tuple') return '(' + v.v.map(repr).join(', ') + (v.v.length === 1 ? ',' : '') + ')';
+  if (v.k === 'list') return '[' + v.v.map(repr).join(', ') + ']';
+  if (v.k === 'range') return `range(${v.a[0]}, ${v.a[1]}${v.a[2] === 1n ? '' : ', ' + v.a[2]})`;
+  return `<function ${v.name}>`;
+}
+const str = v => isStr(v) ? v : repr(v);
+const truth = v => v === null ? false : typeof v === 'boolean' ? v : isInt(v) ? v !== 0n : isFloat(v) ? v !== 0 : isStr(v) ? v !== '' : v.v ? v.v.length > 0 : true;
+const bits = n => (n < 0n ? -n : n).toString(2).length;
+const abs = n => n < 0n ? -n : n;
+// n / d as the nearest float, worked out with whole numbers so that no rounding step is lost
+function ratio(n, d) {
+  const neg = (n < 0n) !== (d < 0n); n = abs(n); d = abs(d);
+  if (n === 0n) return neg ? -0 : 0;
+  const k = bits(n) - bits(d) - 66, a = k < 0 ? n << BigInt(-k) : n, b = k > 0 ? d << BigInt(k) : d;
+  if (Math.abs(k) > 900) throw new Limit('That result is too large or too small for this page.');
+  let q = a / b; if (a % b) q |= 1n;
+  return (neg ? -1 : 1) * Number(q) * 2 ** k;
+}
+function exact(x) { let d = 1n; while (!Number.isInteger(x)) { x *= 2; d *= 2n; } return [BigInt(x), d]; }
+function floorDiv(a, b) { const q = a / b; return a % b && (a < 0n) !== (b < 0n) ? q - 1n : q; }
+function ok(v) { // keep results small enough to read; Python itself has no limit for int
+  if (isInt(v) && abs(v) >= 10n ** 40n) throw new Limit('That whole number has more than 40 digits. Python can handle it, but this page cannot show it. Use smaller numbers.');
+  if (isFloat(v) && !Number.isFinite(v)) throw new Limit('That number is too large for this page. Use smaller numbers.');
+  return v;
+}
+function power(a, b) {
+  if (isFloat(b) && b === 0.5 && a >= 0) return Math.sqrt(Number(a));
+  if (!isInt(b) && !Number.isInteger(b)) throw new Limit('This page works out powers with a whole number, or 0.5, on the right of **.');
+  const asInt = isInt(a) && isInt(b) && b >= 0n, e = BigInt(b), zero = isInt(a) ? a === 0n : a === 0;
+  if (zero && e < 0n) throw new PyErr('ZeroDivisionError', '0.0 cannot be raised to a negative power');
+  if (zero && !asInt) return e === 0n ? 1 : e % 2n ? Number(a) : 0;
+  const [n, d] = isInt(a) ? [a, 1n] : exact(a), m = abs(e);
+  if (m * BigInt(Math.max(bits(n), bits(d))) > 20000n) { if (bits(n) === 1 && d === 1n) { const r = n === 0n ? 0n : n ** (m % 2n || 2n); return asInt ? r : Number(r); } throw new Limit('That power is too large for this page. Use smaller numbers.'); }
+  return asInt ? n ** m : e < 0n ? ratio(d ** m, n ** m) : ratio(n ** m, d ** m);
+}
+function less(op, a, b) {
+  if (isStr(a)) { const x = [...a], y = [...b]; let i = 0; while (i < x.length && i < y.length && x[i] === y[i]) i++;
+    const p = i < x.length ? x[i].codePointAt(0) : -1, q = i < y.length ? y[i].codePointAt(0) : -1; return less(op, BigInt(p), BigInt(q)); }
+  return op === '<' ? a < b : op === '>' ? a > b : op === '<=' ? a <= b : a >= b;
+}
+const unbool = v => typeof v === 'boolean' ? (v ? 1n : 0n) : v;
+function equal(a, b) {
+  if (isNum(a) && isNum(b)) return unbool(a) == unbool(b);   // == compares 2 and 2.0 by value, exactly
+  if (typeName(a) !== typeName(b)) return false;
+  if (a === null || isStr(a)) return a === b;
+  if (a.v && b.v) return a.v.length === b.v.length && a.v.every((x, i) => equal(x, b.v[i]));
+  return a === b;
+}
+function contains(x, box) {
+  if (isStr(box)) { if (!isStr(x)) throw new PyErr('TypeError', `'in <string>' requires string as left operand, not ${typeName(x)}`); return box.includes(x); }
+  if (box && box.v) return box.v.some(y => equal(x, y));
+  throw new PyErr('TypeError', `argument of type '${typeName(box)}' is not iterable`);
+}
+function compare(op, a, b) {
+  if (op === '==') return equal(a, b);
+  if (op === '!=') return !equal(a, b);
+  if (op === 'in') return contains(a, b);
+  if (op === 'not in') return !contains(a, b);
+  if (isNum(a) && isNum(b)) return less(op, unbool(a), unbool(b));
+  if (isStr(a) && isStr(b)) return less(op, a, b);
+  if (typeName(a) === typeName(b) && (a?.k === 'list' || a?.k === 'tuple')) throw new Limit('This page does not compare whole lists or tuples with < or >.');
+  throw new PyErr('TypeError', `'${op}' not supported between instances of '${typeName(a)}' and '${typeName(b)}'`);
+}
+function binary(op, x, y, shown = op) {
+  const bad = () => new PyErr('TypeError', `unsupported operand type(s) for ${shown === '**' ? '** or pow()' : shown}: '${typeName(x)}' and '${typeName(y)}'`);
+  if (!isNum(x) || !isNum(y)) {
+    const seq = v => isStr(v) || v?.k === 'list' || v?.k === 'tuple', whole = v => isInt(v) || typeof v === 'boolean';
+    if (op === '%' && isStr(x)) throw new Limit('This page does not support % with text.');
+    if (op === '+' && seq(x)) {
+      if (typeName(x) !== typeName(y)) throw new PyErr('TypeError', `can only concatenate ${typeName(x)} (not "${typeName(y)}") to ${typeName(x)}`);
+      return isStr(x) ? x + y : { k: x.k, v: [...x.v, ...y.v] };
+    }
+    if (op === '*' && (seq(x) || seq(y))) {
+      const [s, n] = seq(x) ? [x, y] : [y, x];
+      if (!whole(n)) throw new PyErr('TypeError', `can't multiply sequence by non-int of type '${typeName(n)}'`);
+      const t = Number(unbool(n)) < 0 ? 0 : Number(unbool(n));
+      if (t * (isStr(s) ? s.length : s.v.length) > 500) throw new Limit('That text is too long for this page.');
+      return isStr(s) ? s.repeat(t) : { k: s.k, v: Array(t).fill(s.v).flat() };
+    }
+    throw bad();
+  }
+  const a = unbool(x), b = unbool(y), ints = isInt(a) && isInt(b);
+  if ('&|^<<>>'.includes(op)) {
+    if (!ints) throw bad();
+    if (op === '<<' || op === '>>') {
+      if (b < 0n) throw new PyErr('ValueError', 'negative shift count');
+      if (b > 200n) throw new Limit('Please shift by 200 places or fewer.');
+      return ok(op === '<<' ? a << b : a >> b);
+    }
+    const r = op === '&' ? a & b : op === '|' ? a | b : a ^ b;
+    return typeof x === 'boolean' && typeof y === 'boolean' ? r === 1n : r;
+  }
+  if (op === '**') return ok(power(a, b));
+  if ('/%'.includes(op[0]) && b == 0) {
+    throw new PyErr('ZeroDivisionError', op === '/' ? (ints ? 'division by zero' : 'float division by zero')
+      : op === '//' ? (ints ? 'integer division or modulo by zero' : 'float floor division by zero') : (ints ? 'integer modulo by zero' : 'float modulo'));
+  }
+  if (ints) return ok(op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : op === '/' ? ratio(a, b)
+    : op === '//' ? floorDiv(a, b) : a - floorDiv(a, b) * b);
+  const p = Number(a), q = Number(b);
+  if (op === '+') return ok(p + q); if (op === '-') return ok(p - q); if (op === '*') return ok(p * q); if (op === '/') return ok(p / q);
+  let m = p % q, d = (p - m) / q;                       // the same steps as Python's float floor division
+  if (m) { if ((q < 0) !== (m < 0)) { m += q; d -= 1; } } else m = q < 0 ? -0 : 0;
+  if (op === '%') return m;
+  if (!d) return p / q < 0 || Object.is(p / q, -0) ? -0 : 0;
+  const f = Math.floor(d); return ok(d - f > 0.5 ? f + 1 : f);
+}
+function unary(op, x) {
+  if (op === 'not') return !truth(x);
+  const v = unbool(x);
+  if (!isNum(x) || (op === '~' && !isInt(v))) throw new PyErr('TypeError', `bad operand type for unary ${op}: '${typeName(x)}'`);
+  return op === '-' ? -v : op === '~' ? ~v : v;
+}
+// round(x, n): to the nearest; an exact tie goes to the even digit, as in Python
+function pyRound(x, n) {
+  if (!isNum(x)) throw new PyErr('TypeError', `type ${typeName(x)} doesn't define __round__ method`);
+  x = unbool(x); const [p, q] = isInt(x) ? [x, 1n] : exact(x), k = n === undefined ? 0n : n;
+  if (k < 0n || k > 15n) throw new Limit('This page rounds to 0 to 15 decimal places.');
+  if (isInt(x)) return x;
+  const t = p * 10n ** k; let r = floorDiv(t, q); const twice = 2n * (t - r * q);
+  if (twice > q || (twice === q && r % 2n)) r += 1n;
+  return n === undefined ? r : r === 0n ? (x < 0 || Object.is(x, -0) ? -0 : 0) : ratio(r, 10n ** k);
+}
+// ---- reading Python text: a tokenizer and an expression parser (no eval) ----
+const WORDS = new Set('and or not in is if elif else while for break continue pass def return global nonlocal True False None class import from with as try except finally raise del lambda yield assert async await'.split(' '));
+function tokens(src) {
+  const out = []; let i = 0;
+  while (i < src.length) {
+    const rest = src.slice(i); let m;
+    if ((m = /^[ ]+/.exec(rest))) { i += m[0].length; continue; }
+    if (rest[0] === '#') break;
+    if ((m = /^(\d[\w.]*|\.\d\w*)/.exec(rest))) {
+      const t = m[0]; let v;
+      if (/^(0|[1-9]\d*|0+)$/.test(t)) v = BigInt(t);
+      else if (/^0[bB][01]+$/.test(t)) v = BigInt(t);
+      else if (/^(\d+\.\d*|\.\d+)$/.test(t)) v = Number(t);
+      else if (/^0\d+$/.test(t)) throw new Limit(`Python does not allow a whole number to start with 0: ${t}`);
+      else throw new Limit(`This page cannot read the number ${t}.`);
+      ok(v); out.push({ k: 'num', v, t, s: i, e: i += t.length }); continue;
+    }
+    if ((m = /^[fFrRbBuU]{1,2}(?=["'])/.exec(rest))) throw new Limit(`This page does not support ${m[0]}"..." text. Use plain quotes.`);
+    if ((m = /^("""|''')(.*?)\1/.exec(rest)) && !m[2].includes('\\')) { out.push({ k: 'str', v: m[2], t: m[0], s: i, e: i += m[0].length }); continue; }
+    if (/^("""|''')/.test(rest)) throw new Limit('This page supports text in triple quotes only when it starts and ends on the same line.');
+    if ((m = /^[A-Za-z_]\w*/.exec(rest))) { out.push({ k: WORDS.has(m[0]) ? 'op' : 'name', t: m[0], s: i, e: i += m[0].length }); continue; }
+    if (rest[0] === '"' || rest[0] === "'") {
+      const q = rest[0]; let j = 1, v = '';
+      while (j < rest.length && rest[j] !== q) {
+        if (rest[j] === '\\') {
+          const c = rest[j + 1], x = { n: '\n', t: '\t', '\\': '\\', "'": "'", '"': '"' }[c];
+          if (x === undefined) throw new Limit('In text, this page knows only the escapes \\n \\t \\\\ \\\' and \\".');
+          v += x; j += 2;
+        } else v += rest[j++];
+      }
+      if (j >= rest.length) throw new Limit('A text starts with a quote but has no closing quote.');
+      out.push({ k: 'str', v, t: rest.slice(0, j + 1), s: i, e: i += j + 1 }); continue;
+    }
+    if ((m = /^(\*\*=|\/\/=|<<=|>>=|\*\*|\/\/|<<|>>|<=|>=|==|!=|[-+*\/%&|^]=|[-+*\/%&|^~<>()\[\],:.=])/.exec(rest))) { out.push({ k: 'op', t: m[0], s: i, e: i += m[0].length }); continue; }
+    throw new Limit(`This page cannot read the character ${rest[0]}`);
+  }
+  out.push({ k: 'end', t: 'the end of the line', s: src.length, e: src.length });
+  return out;
+}
+const LEVEL = { '**': 2, '*': 4, '/': 4, '//': 4, '%': 4, '+': 5, '-': 5, '<<': 6, '>>': 6, '&': 7, '^': 8, '|': 9 };
+class Parser {
+  constructor(src) { this.src = src; this.ts = tokens(src); this.i = 0; }
+  get t() { return this.ts[this.i]; }
+  is(...w) { return this.t.k === 'op' && w.includes(this.t.t); }
+  take(w) { if (this.is(w)) return this.ts[this.i++]; return null; }
+  need(w) { const t = this.take(w); if (!t) throw new Limit(`Expected ${w} but found ${this.t.t}.`); return t; }
+  done() { if (this.t.k !== 'end') throw new Limit(`This page cannot read the text from "${this.src.slice(this.t.s).trim()}".`); }
+  node(s, o) { return { ...o, s, e: this.ts[this.i - 1].e }; }
+  list(close) { // a, b, c  with an optional last comma
+    const xs = []; while (!this.is(close)) { xs.push(this.or()); if (!this.take(',')) break; } this.need(close); return xs;
+  }
+  tuple() { // a, b  without brackets
+    const s = this.t.s, x = this.or(); if (!this.is(',')) return x;
+    const xs = [x]; while (this.take(',')) { if (this.t.k === 'end' || this.is('=')) break; xs.push(this.or()); }
+    return this.node(s, { t: 'tuple', xs });
+  }
+  or() { const s = this.t.s; let l = this.and(); while (this.take('or')) l = { t: 'or', l, r: this.and(), s, e: this.ts[this.i - 1].e };
+    if (this.is('if')) throw new Limit('This page does not support "x if test else y".'); return l; }
+  and() { const s = this.t.s; let l = this.not(); while (this.take('and')) l = { t: 'and', l, r: this.not(), s, e: this.ts[this.i - 1].e }; return l; }
+  not() { const s = this.t.s; return this.take('not') ? this.node(s, { t: 'un', op: 'not', x: this.not() }) : this.cmp(); }
+  cmpOp() {
+    if (this.is('<', '>', '<=', '>=', '==', '!=', 'in')) return this.ts[this.i++].t;
+    if (this.is('not')) { this.i++; this.need('in'); return 'not in'; }
+    if (this.is('is')) throw new Limit('This page does not support is.');
+    return null;
+  }
+  cmp() { const s = this.t.s, xs = [this.bin(9)], ops = []; let o; while ((o = this.cmpOp())) { ops.push(o); xs.push(this.bin(9)); }
+    return ops.length ? this.node(s, { t: 'cmp', ops, xs }) : xs[0]; }
+  bin(lv) { // levels 9 to 4 of the precedence table, all left to right
+    if (lv < 4) return this.unary();
+    const s = this.t.s; let l = this.bin(lv - 1);
+    while (this.t.k === 'op' && LEVEL[this.t.t] === lv) { const op = this.ts[this.i++].t; l = this.node(s, { t: 'bin', op, l, r: this.bin(lv - 1) }); }
+    return l;
+  }
+  unary() { const s = this.t.s; if (this.is('-', '+', '~')) { const op = this.ts[this.i++].t; return this.node(s, { t: 'un', op, x: this.unary() }); } return this.pow(); }
+  pow() { const s = this.t.s, l = this.post(); return this.take('**') ? this.node(s, { t: 'bin', op: '**', l, r: this.unary() }) : l; }
+  post() {
+    const s = this.t.s; let x = this.atom();
+    for (;;) {
+      if (this.take('(')) {
+        const args = [], kw = [];
+        while (!this.is(')')) {
+          if (this.t.k === 'name' && this.ts[this.i + 1].t === '=') { const n = this.t.t; this.i += 2; kw.push([n, this.or()]); }
+          else { if (kw.length) throw new Limit('SyntaxError: positional argument follows keyword argument'); args.push(this.or()); }
+          if (!this.take(',')) break;
+        }
+        this.need(')'); x = this.node(s, { t: 'call', f: x, args, kw });
+      } else if (this.take('[')) {
+        const i = this.or(); if (this.is(':')) throw new Limit('This page does not support slices.');
+        this.need(']'); x = this.node(s, { t: 'index', x, i });
+      } else if (this.take('.')) { if (this.t.k !== 'name') throw new Limit('Expected a name after the dot.'); const name = this.ts[this.i++].t; x = this.node(s, { t: 'attr', x, name }); }
+      else return x;
+    }
+  }
+  atom() {
+    const t = this.t, s = t.s;
+    if (t.k === 'num' || t.k === 'str') { this.i++; return this.node(s, { t: 'val', v: t.v }); }
+    if (t.k === 'name') { this.i++; return this.node(s, { t: 'name', n: t.t }); }
+    if (t.k === 'op' && ['True', 'False', 'None'].includes(t.t)) { this.i++; return this.node(s, { t: 'val', v: { True: true, False: false, None: null }[t.t] }); }
+    if (this.take('(')) {
+      if (this.take(')')) return this.node(s, { t: 'tuple', xs: [] });
+      const x = this.or(); if (this.take(')')) return this.node(s, { t: 'paren', x });
+      if (!this.is(',')) this.need(')'); this.need(','); return this.node(s, { t: 'tuple', xs: [x, ...this.list(')')] });
+    }
+    if (this.take('[')) { const xs = this.list(']'); return this.node(s, { t: 'list', xs }); }
+    throw new Limit(t.k === 'end' ? 'Something is missing at the end of the line.' : `This page did not expect ${t.t} here.`);
+  }
+}
+// ---- running a small Python program one line at a time ----
+// can: the set of statement kinds and extras this page accepts
+function parseProgram(text, can) {
+  const lines = text.replace(/\t/g, '    ').split('\n'), root = []; let i = 0;
+  const fail = (n, e) => { if (e instanceof Limit && !/^Line \d/.test(e.message)) throw new Limit(`Line ${n + 1}: ${e.message}`); throw e; };
+  const rows = lines.map((l, n) => ({ n, ind: /^ */.exec(l)[0].length, src: l })).filter(r => r.src.trim() && r.src.trim()[0] !== '#');
+  function simple(p, n, o) {
+    const at = p.t.s;
+    if (p.take('break')) o = { t: 'break' };
+    else if (p.take('continue')) o = { t: 'continue' };
+    else if (p.take('pass')) o = { t: 'pass' };
+    else if (p.take('return')) o = { t: 'return', x: p.t.k === 'end' ? null : p.tuple() };
+    else if (p.is('global')) { p.i++; const ns = []; do { if (p.t.k !== 'name') throw new Limit('Expected a name after global.'); ns.push(p.ts[p.i++].t); } while (p.take(',')); o = { t: 'global', ns }; }
+    else {
+      if (p.t.k === 'op' && WORDS.has(p.t.t) && !['not', 'True', 'False', 'None'].includes(p.t.t)) throw new Limit(`This page does not support ${p.t.t} here.`);
+      const x = p.tuple(), aug = /^(\*\*|\/\/|<<|>>|[-+*\/%&|^])=$/.exec(p.t.t);
+      if (aug) { if (x.t !== 'name') throw new Limit('The left side must be one name.'); p.i++; o = { t: 'aug', nm: x.n, op: aug[1], x: p.tuple() }; }
+      else if (p.is('=')) {
+        const parts = [x]; while (p.take('=')) parts.push(p.tuple());
+        const v = parts.pop(), ts = parts.map(q => {
+          const ns = q.t === 'tuple' ? q.xs : [q];
+          if (ns.some(y => y.t === 'val')) throw new Limit('SyntaxError: cannot assign to literal. The left side of = must be a name.');
+          if (!ns.length || ns.some(y => y.t !== 'name')) throw new Limit('The left side of = must be a name, or names with commas.');
+          return { many: q.t === 'tuple', ns: ns.map(y => y.n) };
+        });
+        o = { t: 'assign', ts, x: v };
+      } else o = { t: 'expr', x };
+    }
+    p.done(); if (!can.has(o.t)) throw new Limit(`This page does not support this kind of line (${p.src.slice(at).trim()}).`);
+    return { ...o, n, src: p.src };
+  }
+  function block(ind) {
+    const out = [];
+    while (i < rows.length && rows[i].ind === ind) {
+      const { n, src } = rows[i];
+      try {
+        const p = new Parser(src), key = p.t.t; let st;
+        if (['if', 'while', 'for', 'def', 'elif', 'else'].includes(key) && p.t.k === 'op') {
+          if (key === 'elif' || key === 'else') throw new Limit(`${key} has no matching if or loop at this indentation.`);
+          if (!can.has(key)) throw new Limit(`This page does not support ${key}.`);
+          p.i++;
+          if (key === 'def') {
+            if (p.t.k !== 'name') throw new Limit('Expected a function name after def.');
+            const name = p.ts[p.i++].t, ps = []; p.need('(');
+            while (!p.is(')')) {
+              if (p.t.k !== 'name') throw new Limit('This page supports only plain parameters, with or without a default.');
+              const q = { n: p.ts[p.i++].t }; if (p.take('=')) q.d = p.or(); else if (ps.some(z => z.d)) throw new Limit('SyntaxError: a parameter without a default cannot follow one with a default.');
+              ps.push(q); if (!p.take(',')) break;
+            }
+            p.need(')'); st = { t: 'def', name, ps };
+          } else if (key === 'for') {
+            const ns = []; do { if (p.t.k !== 'name') throw new Limit('Expected a name after for.'); ns.push(p.ts[p.i++].t); } while (p.take(','));
+            p.need('in'); st = { t: 'for', target: { many: ns.length > 1, ns }, x: p.tuple() };
+          } else st = { t: key, x: p.or() };
+          p.need(':'); Object.assign(st, { n, src, body: suite(p, ind, n) });
+          if (key !== 'def') st.orelse = tail(ind, key);
+          out.push(st); continue;
+        }
+        out.push(simple(p, n)); i++;
+      } catch (e) { fail(n, e); }
+    }
+    if (i < rows.length && rows[i].ind > ind) throw new Limit(`Line ${rows[i].n + 1}: IndentationError: unexpected indent. This line has more spaces than the line above needs.`);
+    return out;
+  }
+  function suite(p, ind, n) { // the indented block, or one statement after the colon
+    if (p.t.k !== 'end') { const q = new Parser(p.src.slice(0, 0) + ' '.repeat(p.t.s) + p.src.slice(p.t.s)); i++; return [simple(q, n)]; }
+    i++; if (i >= rows.length || rows[i].ind <= ind) throw new Limit('IndentationError: expected an indented block after this line.');
+    return block(rows[i].ind);
+  }
+  function tail(ind, key) {
+    if (i >= rows.length || rows[i].ind !== ind) return null;
+    const { n, src } = rows[i], p = new Parser(src);
+    if (key === 'if' && p.take('elif')) { const x = p.or(); p.need(':'); const body = suite(p, ind, n); return [{ t: 'if', elif: true, x, n, src, body, orelse: tail(ind, 'if') }]; }
+    if (p.take('else')) { p.need(':'); const b = suite(p, ind, n); b.elseLine = n; return b; }
+    return null;
+  }
+  if (rows.length && rows[0].ind) throw new Limit(`Line ${rows[0].n + 1}: IndentationError: the first line must not start with spaces.`);
+  const prog = block(0);
+  if (i < rows.length) throw new Limit(`Line ${rows[i].n + 1}: IndentationError: the spaces at the start do not match any line above.`);
+  if (!prog.length) throw new Limit('Type at least one line of code.');
+  (function check(b, loop, fn) { for (const s of b || []) {
+    if ((s.t === 'break' || s.t === 'continue') && !loop) throw new Limit(`Line ${s.n + 1}: SyntaxError: ${s.t} can be used only inside a loop.`);
+    if ((s.t === 'return') && !fn) throw new Limit(`Line ${s.n + 1}: SyntaxError: 'return' outside function`);
+    check(s.body, s.t === 'def' ? false : loop || s.t === 'while' || s.t === 'for', fn || s.t === 'def'); check(s.orelse, loop, fn);
+  } })(prog, false, false);
+  (function order(b) { for (const d of b || []) { // Python refuses a global line that comes after the name is used
+    if (d.t === 'def') { const seen = new Map(d.ps.map(p => [p.n, 'parameter'])), see = (n, how) => (!seen.has(n) || how === 'used' && seen.get(n) !== 'parameter') && seen.set(n, how);
+      (function go(b) { for (const s of b || []) {
+        if (s.t === 'global') for (const n of s.ns) if (seen.has(n)) throw new Limit(`Line ${s.n + 1}: SyntaxError: name '${n}' is ${seen.get(n) === 'parameter' ? 'parameter and global' : `${seen.get(n)} ${seen.get(n) === 'used' ? 'prior to' : 'before'} global declaration. Put the global line first in the function.`}`);
+        if (s.t === 'def') { see(s.name, 'assigned to'); continue; }
+        (function names(x) { if (x && typeof x === 'object') { if (x.t === 'name') see(x.n, 'used'); Object.values(x).forEach(names); } })(s.x);
+        if (s.t === 'for') s.target.ns.forEach(n => see(n, 'assigned to')); if (s.t === 'aug') see(s.nm, 'assigned to'); if (s.t === 'assign') s.ts.forEach(t => t.ns.forEach(n => see(n, 'assigned to')));
+        go(s.body); go(s.orelse); } })(d.body); }
+    order(d.body); order(d.orelse); } })(prog);
+  return { prog, lines };
+}
+function assigned(body, out = []) { // names that get a value inside a block, in order
+  const add = n => { if (!out.includes(n)) out.push(n); };
+  for (const s of body || []) {
+    if (s.t === 'assign') s.ts.forEach(t => t.ns.forEach(add));
+    if (s.t === 'aug') add(s.nm); if (s.t === 'def') add(s.name); if (s.t === 'for') s.target.ns.forEach(add);
+    if (s.t !== 'def') { assigned(s.body, out); assigned(s.orelse, out); }
+  }
+  return out;
+}
+const BUILTINS = ['print', 'int', 'str', 'float', 'len', 'range', 'input', 'round', 'list', 'abs', 'bool', 'min', 'max'];
+const OTHERS = 'type eval sum sorted reversed enumerate zip map filter any all id bin hex oct ord chr set dict tuple frozenset open help dir divmod pow repr format complex bytes isinstance iter next object super vars globals locals exec hash ascii callable slice'.split(' ');
+const code = s => `<code>${esc(s)}</code>`;
+
+class Machine {
+  // note(event) is called after every step; the page copies what it wants to draw
+  constructor({ prog }, { inputs = [], fine = false, limit = 400 } = {}) {
+    Object.assign(this, { prog, inputs: [...inputs], fine, limit, out: '', steps: 0, used: [], table: null, depth: 0, seq: null, pair: null });
+    this.env = this.globals = { name: 'global', vars: new Map(), locals: new Set(), globals: new Set(), up: null };
+    this.stack = [this.globals];
+  }
+  find(n, env = this.env) { // Local, Enclosing, Global, Built-in: the first match wins
+    let e = env, where = 'Local';
+    if (e !== this.globals && !e.globals.has(n)) {
+      for (; e && e !== this.globals; e = e.up, where = 'Enclosing') {
+        if (e.vars.has(n)) return { where, v: e.vars.get(n), env: e };
+        if (e.locals.has(n)) throw where === 'Local' ? new PyErr('UnboundLocalError', `cannot access local variable '${n}' where it is not associated with a value`)
+          : new PyErr('NameError', `cannot access free variable '${n}' where it is not associated with a value in enclosing scope`);
+        if (e.globals.has(n)) break;
+      }
+    }
+    if (this.globals.vars.has(n)) return { where: 'Global', v: this.globals.vars.get(n), env: this.globals };
+    if (OTHERS.includes(n)) throw new Limit(`Python has ${n}(), but this page does not support it.`);
+    if (BUILTINS.includes(n)) return { where: 'Built-in', v: { k: 'builtin_function_or_method', name: n, b: n } };
+    throw new PyErr('NameError', `name '${n}' is not defined`);
+  }
+  name(n) { const r = this.find(n); this.used.push({ n, ...r }); return r.v; }
+  bind(n, v) {
+    const e = this.env.globals.has(n) ? this.globals : this.env; e.vars.set(n, v); this.changed = { n, env: e };
+    if (this.table?.row) this.table.row.touched.add(n);
+    return e;
+  }
+  // the source text of a node with each variable replaced by its value now
+  filled(node, src, only) {
+    let s = src.slice(node.s, node.e), names = [];
+    (function walk(x) { if (!x || typeof x !== 'object') return; if (x.t === 'name') names.push(x); if (x.t === 'call') { if (x.f.t !== 'name') walk(x.f); x.args.forEach(walk); x.kw.forEach(k => walk(k[1])); }
+      else for (const k of ['x', 'l', 'r', 'i']) walk(x[k]); (x.xs || []).forEach(walk); })(node);
+    for (const x of names.sort((a, b) => b.s - a.s)) {
+      if (only && !only(x.n)) continue;
+      let v; try { v = this.find(x.n).v; } catch { continue; }
+      if (v !== null && typeof v === 'object' && !v.v) continue;
+      const neg = isNum(v) && repr(v)[0] === '-' && /^\s*\*\*/.test(src.slice(x.e));
+      s = s.slice(0, x.s - node.s) + (neg ? `(${repr(v)})` : repr(v)) + s.slice(x.e - node.s);
+    }
+    return s;
+  }
+  // "`i <= n` is `1 <= 4`, which is `True`"
+  worked(node, src, filled, v) {
+    const a = src.slice(node.s, node.e), r = repr(v);
+    return a === r ? code(r) : filled === a || filled === r ? `${code(a)} is <b>${esc(r)}</b>` : `${code(a)} is ${code(filled)}, which is <b>${esc(r)}</b>`;
+  }
+  *step(s, msg, kind = '', extra = {}) {
+    this.line = s.n; yield { msg, kind, line: s.n, ...extra }; this.used = []; this.changed = null;
+    if (++this.steps >= this.limit) { this.line = s.n; throw new Endless(); }
+  }
+  *ev(x) {
+    switch (x.t) {
+      case 'val': return x.v;
+      case 'name': return this.name(x.n);
+      case 'paren': return yield* this.ev(x.x);
+      case 'tuple': case 'list': { const v = []; for (const y of x.xs) v.push(yield* this.ev(y)); return { k: x.t, v }; }
+      case 'un': return unary(x.op, yield* this.ev(x.x));
+      case 'bin': { const l = yield* this.ev(x.l); return binary(x.op, l, yield* this.ev(x.r)); }
+      case 'and': { const l = yield* this.ev(x.l); return truth(l) ? yield* this.ev(x.r) : l; }
+      case 'or': { const l = yield* this.ev(x.l); return truth(l) ? l : yield* this.ev(x.r); }
+      case 'cmp': { let l = yield* this.ev(x.xs[0]), r = true; for (let i = 0; i < x.ops.length; i++) { const b = yield* this.ev(x.xs[i + 1]); r = compare(x.ops[i], l, b); if (!r) return r; l = b; } return r; }
+      case 'index': { const a = yield* this.ev(x.x), i = unbool(yield* this.ev(x.i)), s = isStr(a) ? [...a] : a?.v;
+        if (!s) throw new PyErr('TypeError', `'${typeName(a)}' object is not subscriptable`);
+        if (!isInt(i)) throw new PyErr('TypeError', isStr(a) ? `string indices must be integers, not '${typeName(i)}'` : `${typeName(a)} indices must be integers or slices, not ${typeName(i)}`);
+        const j = Number(i) < 0 ? Number(i) + s.length : Number(i);
+        if (j < 0 || j >= s.length) throw new PyErr('IndexError', `${a.k === 'range' ? 'range object' : isStr(a) ? 'string' : a.k} index out of range`);
+        return s[j]; }
+      case 'attr': throw new Limit('This page knows only the list method .append(x).');
+      case 'call': return yield* this.call(x);
+    }
+    throw new Limit('This page does not support that expression.');
+  }
+  *call(x) {
+    if (x.f.t === 'attr') {
+      const o = yield* this.ev(x.f.x);
+      if (o?.k !== 'list' || x.f.name !== 'append' || x.args.length !== 1 || x.kw.length) throw new Limit('This page knows only the list method .append(x).');
+      const v = yield* this.ev(x.args[0]); o.v.push(v); return null;
+    }
+    const f = yield* this.ev(x.f), args = [], kw = [];
+    for (const a of x.args) args.push(yield* this.ev(a));
+    for (const [n, a] of x.kw) kw.push([n, yield* this.ev(a)]);
+    if (f?.b) return this.builtin(f.b, args, kw);
+    if (f?.k !== 'function') throw new PyErr('TypeError', `'${typeName(f)}' object is not callable`);
+    return yield* this.enter(f, args, kw);
+  }
+  *enter(f, args, kw) {
+    const vars = new Map(), ps = f.ps, q = n => `'${n}'`, many = l => l.length > 2 ? l.slice(0, -1).join(', ') + ', and ' + l.at(-1) : l.join(' and ');
+    const req = ps.filter(p => !('dv' in p)).length;
+    for (const [n] of kw) if (!ps.some(p => p.n === n)) throw new PyErr('TypeError', `${f.full}() got an unexpected keyword argument '${n}'`);
+    for (const [n] of kw) if (ps.findIndex(p => p.n === n) < args.length) throw new PyErr('TypeError', `${f.full}() got multiple values for argument '${n}'`);
+    if (args.length > ps.length) throw new PyErr('TypeError', `${f.full}() takes ${req < ps.length ? `from ${req} to ${ps.length}` : ps.length} positional argument${ps.length === 1 && req === 1 ? '' : 's'} but ${args.length} ${args.length === 1 ? 'was' : 'were'} given`);
+    const how = []; ps.forEach((p, i) => {
+      const k = kw.find(y => y[0] === p.n);
+      if (i < args.length) { vars.set(p.n, args[i]); how.push(`${code(p.n + ' = ' + repr(args[i]))} (by position)`); }
+      else if (k) { vars.set(p.n, k[1]); how.push(`${code(p.n + ' = ' + repr(k[1]))} (by name)`); }
+      else if ('dv' in p) { vars.set(p.n, p.dv); how.push(`${code(p.n + ' = ' + repr(p.dv))} (the default)`); }
+    });
+    const miss = ps.filter(p => !vars.has(p.n)).map(p => q(p.n));
+    if (miss.length) throw new PyErr('TypeError', `${f.full}() missing ${miss.length} required positional argument${miss.length > 1 ? 's' : ''}: ${many(miss)}`);
+    if (this.stack.length > 8) throw new Limit('This page shows at most 8 calls inside one another.');
+    const gl = new Set(), seen = b => { for (const s of b || []) { if (s.t === 'global') s.ns.forEach(n => gl.add(n)); if (s.t !== 'def') { seen(s.body); seen(s.orelse); } } }; seen(f.body);
+    const env = { name: f.name, vars, globals: gl, locals: new Set([...ps.map(p => p.n), ...assigned(f.body)].filter(n => !gl.has(n))), up: f.env };
+    const back = this.env, line = this.at; this.env = env; this.stack.push(env);
+    yield* this.step(f.def, `Call ${code(f.name + '(' + [...args.map(repr), ...kw.map(k => k[0] + '=' + repr(k[1]))].join(', ') + ')')}. Python makes a new box for its local names${how.length ? ': ' + how.join(', ') : '. It is empty'}.`, '', { call: true });
+    const r = yield* this.block(f.body), v = r?.ret ? r.v : null;
+    if (!r?.ret) yield* this.step(f.body.at(-1), `The function body ends. There is no ${code('return')}, so the call gives <b>None</b>. The box for ${code(f.name)} and its local names are about to be removed.`, '', { gone: true });
+    this.stack.pop(); this.env = back; this.at = line; return v;
+  }
+  builtin(b, a, kw) {
+    const n = (lo, hi) => { if (a.length < lo || a.length > hi || (kw.length && b !== 'print')) throw new Limit(`This page supports ${b}() only with ${lo === hi ? lo : `${lo} to ${hi}`} plain value${hi === 1 ? '' : 's'} in the brackets.`); };
+    if (b === 'print') {
+      let sep = ' ', end = '\n';
+      for (const [k, v] of kw) { if (k !== 'sep' && k !== 'end') throw new Limit(`This page knows only sep= and end= in print().`); if (v !== null && !isStr(v)) throw new PyErr('TypeError', `${k} must be None or a string, not ${typeName(v)}`); if (v !== null) k === 'sep' ? sep = v : end = v; }
+      const s = a.map(str).join(sep) + end; this.out += s; this.printed = s; if (this.table?.row) this.table.row.printed += s; return null;
+    }
+    if (b === 'input') {
+      n(0, 1); const p = a.length ? str(a[0]) : '';
+      if (!this.inputs.length) throw new Limit(`The program is waiting for the user to type a value (${p.trim() || 'input()'}), but the "Typed input" box has no more values. Add one there.`);
+      const v = this.inputs.shift(); this.out += p + v + '\n'; return v;
+    }
+    const x = a[0];
+    if (b === 'range') {
+      n(1, 3); for (const v of a) if (!isInt(unbool(v))) throw new PyErr('TypeError', `'${typeName(v)}' object cannot be interpreted as an integer`);
+      const [s, e, d] = (a.length === 1 ? [0n, a[0], 1n] : [a[0], a[1], a[2] ?? 1n]).map(unbool); if (d === 0n) throw new PyErr('ValueError', 'range() arg 3 must not be zero');
+      const v = []; for (let i = s; d > 0n ? i < e : i > e; i += d) { v.push(i); if (v.length > 1000) throw new Limit('That range is too long for this page. Use at most 1000 numbers.'); } return { k: 'range', v, a: [s, e, d] };
+    }
+    n(...{ round: [1, 2], min: [2, 9], max: [2, 9], int: [0, 1], str: [0, 1], float: [0, 1], bool: [0, 1], list: [0, 1] }[b] || [1, 1]);
+    if (!a.length) return { int: 0n, str: '', float: 0, bool: false, list: { k: 'list', v: [] } }[b];
+    if (b === 'str') return str(x); if (b === 'bool') return truth(x);
+    if (b === 'len') { if (isStr(x)) return BigInt([...x].length); if (x?.v) return BigInt(x.v.length); throw new PyErr('TypeError', `object of type '${typeName(x)}' has no len()`); }
+    if (b === 'list') return { k: 'list', v: this.items(x) };
+    if (b === 'abs') { if (!isNum(x)) throw new PyErr('TypeError', `bad operand type for abs(): '${typeName(x)}'`); const v = unbool(x); return v < 0 ? -v : Object.is(v, -0) ? 0 : v; }
+    if (b === 'round') { if (a.length > 1 && a[1] !== null && !isInt(unbool(a[1]))) throw new PyErr('TypeError', `'${typeName(a[1])}' object cannot be interpreted as an integer`); return pyRound(x, a[1] == null ? undefined : unbool(a[1])); }
+    if (b === 'min' || b === 'max') return a.reduce((m, v) => compare(b === 'min' ? '<' : '>', v, m) ? v : m);
+    if (b === 'int') {
+      if (isStr(x)) { if (!/^\s*[+-]?\d+\s*$/.test(x)) throw new PyErr('ValueError', `invalid literal for int() with base 10: ${repr(x)}`); return ok(BigInt(x.trim().replace(/^\+/, ''))); }
+      if (isFloat(x)) { const [p, q] = exact(Math.trunc(x)); return ok(p / q); }
+      if (isNum(x)) return unbool(x); throw new PyErr('TypeError', `int() argument must be a string, a bytes-like object or a real number, not '${typeName(x)}'`);
+    }
+    if (isStr(x)) { if (!/^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$/.test(x)) throw new PyErr('ValueError', `could not convert string to float: ${repr(x)}`); return ok(Number(x)); }
+    if (isNum(x)) return Number(unbool(x)); throw new PyErr('TypeError', `float() argument must be a string or a real number, not '${typeName(x)}'`);
+  }
+  items(v) { if (isStr(v)) return [...v]; if (v?.v) return v.k === 'list' ? [...v.v] : v.v; throw new PyErr('TypeError', `'${typeName(v)}' object is not iterable`); }
+  split(t, v) { // match values to names
+    if (!t.many) return [[t.ns[0], v]];
+    if (!isStr(v) && !v?.v) throw new PyErr('TypeError', `cannot unpack non-iterable ${typeName(v)} object`);
+    const xs = this.items(v), n = t.ns.length;
+    if (xs.length > n) throw new PyErr('ValueError', `too many values to unpack (expected ${n})`);
+    if (xs.length < n) throw new PyErr('ValueError', `not enough values to unpack (expected ${n}, got ${xs.length})`);
+    return t.ns.map((m, i) => [m, xs[i]]);
+  }
+  *block(body) { for (const s of body || []) { const r = yield* this.exec(s); if (r) return r; } return null; }
+  *exec(s) {
+    this.at = this.line = s.n; const src = s.src;
+    const where = () => this.stack.length > 1 && this.changed.env === this.globals ? 'global ' : '';
+    switch (s.t) {
+      case 'pass': yield* this.step(s, `${code('pass')} does nothing. Python goes on.`); return null;
+      case 'break': if (this.table?.row && this.depth === 1) this.table.row.how = ' (break)';
+        yield* this.step(s, `${code('break')}: leave the nearest loop at once.`, 'warn'); return { brk: true };
+      case 'continue': if (this.table?.row && this.depth === 1) this.table.row.how = ' (continue)';
+        yield* this.step(s, `${code('continue')}: skip the rest of this iteration and go back to the top of the loop.`, 'warn'); return { cont: true };
+      case 'global': yield* this.step(s, `From now on, ${s.ns.map(code).join(', ')} in this function means the <b>global</b> name, not a new local one.`); return null;
+      case 'def': {
+        for (const p of s.ps) if (p.d) p.dv = yield* this.ev(p.d);
+        this.at = this.line = s.n; const up = this.env === this.globals ? null : this.env;
+        this.bind(s.name, { k: 'function', name: s.name, full: up ? `${this.env.full || this.env.name}.<locals>.${s.name}` : s.name, ps: s.ps.map(p => ({ ...p })), body: s.body, env: up, def: s });
+        yield* this.step(s, `Python stores the function ${code(s.name)}. Its body does <b>not</b> run yet.`); return null;
+      }
+      case 'return': {
+        const f = s.x && this.filled(s.x, src), v = s.x ? yield* this.ev(s.x) : null; this.at = this.line = s.n;
+        yield* this.step(s, `${s.x ? this.worked(s.x, src, f, v) + '. ' : ''}Return <b>${esc(repr(v))}</b> to the line that made the call. The box for ${code(this.env.name)} and its local names are about to be removed.`, 'ok', { gone: true });
+        return { ret: true, v };
+      }
+      case 'expr': {
+        if (s.x.t === 'val' && isStr(s.x.v)) return null;   // a docstring only explains
+        const f = this.filled(s.x, src), n = this.out.length; this.printed = null; const v = yield* this.ev(s.x); this.line = s.n;
+        const pr = s.x.t === 'call' && s.x.f.t === 'name' && s.x.f.n === 'print';
+        yield* this.step(s, pr ? (this.printed === '\n' ? 'Print an empty line: the output moves to a new line.' : `Print ${code(this.printed.replace(/\n$/, ''))}${this.printed.endsWith('\n') ? ' and go to a new line' : ' and stay on the same line'}.`)
+          : s.x.t === 'call' ? `The call ${code(src.slice(s.x.s, s.x.e))} is finished${v === null ? '' : `. It gave ${code(repr(v))}, but nothing keeps that value`}.` : `${this.worked(s.x, src, f, v)}. A script does not show it; use ${code('print()')}.`);
+        return null;
+      }
+      case 'aug': {
+        const old = this.name(s.nm), fx = this.filled(s.x, src), x = yield* this.ev(s.x); this.line = s.n;
+        if (old?.k === 'list') throw new Limit('This page does not support this short form with a list.');
+        const v = binary(s.op, old, x, s.op + '='); this.bind(s.nm, v);
+        const p = (t, y) => isNum(y) && repr(y)[0] === '-' && s.op === '**' || /[^\w.'"]/.test(t) && s.x.t !== 'val' && s.x.t !== 'call' && s.x.t !== 'name' ? `(${t})` : t;
+        yield* this.step(s, `${code(`${s.nm} ${s.op}= ${src.slice(s.x.s, s.x.e)}`)} is short for ${code(`${s.nm} = ${s.nm} ${s.op} ${p(src.slice(s.x.s, s.x.e))}`)}: ${code(`${isNum(old) && repr(old)[0] === '-' && s.op === '**' ? `(${repr(old)})` : repr(old)} ${s.op} ${p(fx)}`)} is <b>${esc(repr(v))}</b>. ${where()}${code(s.nm)} is now ${esc(repr(v))}.`);
+        return null;
+      }
+      case 'assign': {
+        const f = this.filled(s.x, src), v = yield* this.ev(s.x); this.line = s.n;
+        const w = this.worked(s.x, src, f, v);
+        if (this.fine && s.x.t !== 'val') { this.pair = v; yield* this.step(s, `First the <b>right side</b>: ${w}. No name has changed yet.`, 'warn', { rhs: true }); }
+        const all = [];
+        for (const t of s.ts) {
+          for (const [n, x] of this.split(t, v)) {
+            const old = this.env.vars.has(n) ? this.env.vars.get(n) : undefined;
+            this.bind(n, x); all.push(`${where()}${code(n)} is now <b>${esc(repr(x))}</b>`);
+            if (this.fine) yield* this.step(s, `${s.x.t === 'val' ? 'The right side is already a value.' : 'Now the <b>left side</b>:'} ${code(n)} points to ${esc(repr(x))}. ${old === undefined ? 'The name is new.' : equal(old, x) && typeName(old) === typeName(x) ? 'That is the same value as before.' : `Its arrow moved away from ${esc(repr(old))}.`}`, '', { bound: n });
+          }
+        }
+        this.pair = null;
+        if (!this.fine) yield* this.step(s, `${s.x.t === 'val' ? '' : w + '. '}${all.join(', ')}.`.replace(/^\w/, c => c.toUpperCase()));
+        return null;
+      }
+      case 'if': {
+        const f = this.filled(s.x, src), v = yield* this.ev(s.x); this.line = s.n; const t = truth(v);
+        yield* this.step(s, `Test: ${this.worked(s.x, src, f, v)}. ${t ? 'Run the indented block.' : !s.orelse ? 'Skip the indented block.' : s.orelse[0]?.elif ? 'Skip this block and try the next test.' : 'Skip this block and run the else block.'}`, t ? 'ok' : '');
+        return yield* this.block(t ? s.body : s.orelse);
+      }
+      case 'while': case 'for': return yield* this.loop(s);
+    }
+  }
+  *loop(s) {
+    const src = s.src, top = this.depth === 0, wh = s.t === 'while', inside = assigned(s.body); let seq, i = 0;
+    const keep = this.seq;
+    if (!wh) {
+      const f = this.filled(s.x, src), v = yield* this.ev(s.x); this.line = s.n; seq = this.items(v); const list = { text: src.slice(s.x.s, s.x.e), v: seq, i: -1, name: s.target.ns.join(', ') }; this.seq = list;
+      yield* this.step(s, `${code(src.slice(s.x.s, s.x.e))} gives ${seq.length ? `${seq.length} item${seq.length > 1 ? 's' : ''}: ${esc(seq.slice(0, 12).map(repr).join(', '))}${seq.length > 12 ? ', …' : ''}` : 'no items, so the body will not run'}.`);
+    } else this.seq = null;
+    const mine = this.seq;
+    if (top) {
+      const test = [], has = n => inside.includes(n);
+      if (wh) (function names(x) { if (!x || typeof x !== 'object') return; if (x.t === 'name' && has(x.n) && !test.includes(x.n)) test.push(x.n);
+        for (const k of ['x', 'l', 'r', 'i']) names(x[k]); for (const k of ['xs', 'args']) (x[k] || []).forEach(names); })(s.x);
+      this.table = { wh, start: test, cond: wh && !(s.x.t === 'val') ? this.filled(s.x, src, n => !has(n)) + '?' : null, loopVars: wh ? [] : s.target.ns, after: inside.filter(n => wh || !s.target.ns.includes(n)),
+        prints: (function p(b) { return (b || []).some(q => q.t === 'expr' && q.x.t === 'call' && q.x.f.n === 'print' || p(q.body) || p(q.orelse)); })(s.body), rows: [], row: null };
+    }
+    const val = n => this.env.vars.has(n) ? repr(this.env.vars.get(n)) : '–';
+    const row = label => { if (!top) return; const t = this.table; t.row = { label, start: t.start.map(val), loop: [], cond: '', touched: new Set(), printed: '', how: '' }; t.rows.push(t.row); };
+    const close = () => { if (!top || !this.table.row) return; const r = this.table.row; r.after = this.table.after.map(val); this.table.row = null; };
+    let broke = false;
+    for (let n = 1; ; n++) {
+      this.at = this.line = s.n; this.seq = mine;
+      if (wh) {
+        row(String(n)); const f = this.filled(s.x, src), v = yield* this.ev(s.x), t = truth(v); this.line = s.n;
+        if (top) { this.table.row.cond = repr(v); if (!t) { this.table.row.label = 'end'; close(); } }
+        yield* this.step(s, `Test: ${this.worked(s.x, src, f, v)}. ${t ? `Run the body (iteration ${n}).` : 'The loop ends.'}`, t ? 'ok' : 'warn');
+        if (!t) break;
+      } else {
+        if (i >= seq.length) { if (mine) mine.i = seq.length; yield* this.step(s, `No items left. The loop ends${seq.length ? '' : ' at once'}.`, 'warn'); break; }
+        mine.i = i; row(String(n));
+        for (const [m, x] of this.split(s.target, seq[i++])) this.bind(m, x);
+        if (top) this.table.row.loop = s.target.ns.map(val);
+        yield* this.step(s, `Take the next item: ${s.target.ns.map(m => code(m) + ' is now <b>' + esc(val(m)) + '</b>').join(', ')}. Run the body (iteration ${n}).`, 'ok');
+      }
+      this.depth++; const r = yield* this.block(s.body); this.depth--;
+      close();
+      if (r?.ret) { this.seq = keep; return r; }
+      if (r?.brk) { broke = true; break; }
+    }
+    this.seq = keep;
+    if (s.orelse && !broke) {
+      yield* this.step({ n: s.orelse.elseLine }, `The loop ended <b>without</b> ${code('break')}, so its ${code('else')} block runs.`, 'ok');
+      return yield* this.block(s.orelse);
+    }
+    return null;
+  }
+  // run everything, calling look(event, machine) after each step; ends with a closing event
+  run(look) {
+    try {
+      for (const ev of this.block(this.prog)) look(ev, this);
+      this.line = null; look({ msg: 'The program has ended.', kind: 'ok', line: null, end: true }, this);
+    } catch (e) {
+      const line = this.line ?? null;
+      if (e instanceof Endless) look({ msg: `<b>This page stopped after ${this.limit} steps.</b> On your computer the program would keep going. If a loop never ends, its test never becomes False: press <b>Ctrl+C</b> to stop it, then look for the missing update.`, kind: 'bad', line, stopped: true }, this);
+      else if (e instanceof PyErr) look({ msg: `The program stops with an error: <b>${e.type}: ${esc(e.message)}</b>`, kind: 'bad', line, error: `${e.type}: ${e.message}` }, this);
+      else if (e instanceof Limit) look({ msg: `<b>This page must stop here.</b> ${esc(e.message)}`, kind: 'bad', line, limit: true }, this);
+      else throw e;
+    }
+  }
+}
+class Endless extends Error {}
+
+const EX = {
+  'Same name, two scopes': 'rate = 5\n\ndef interest(amount):\n    rate = 8\n    return amount * rate / 100\n\nprint(interest(1000))\nprint(rate)',
+  'Reading a global (VAT)': 'VAT = 0.13                       # global variable\n\ndef price_with_vat(price):\n    return round(price * (1 + VAT), 2)    # reads the global VAT\n\nprint(price_with_vat(200))',
+  'Changing a global': 'visitors = 0               # global counter\n\ndef new_visitor():\n    global visitors        # use the global visitors, not a new local one\n    visitors = visitors + 1\n\nnew_visitor()\nnew_visitor()\nnew_visitor()\nprint("Visitors today:", visitors)',
+  'Forgetting global (error)': 'visitors = 0\n\ndef new_visitor():\n    visitors = visitors + 1\n\nnew_visitor()',
+  'Local names disappear (error)': 'def make_tea():\n    cups = 4              # local variable\n    print("Inside:", cups)\n\nmake_tea()\nprint(cups)',
+  'Local, enclosing, global, built-in': 'x = "global x"\n\ndef outer():\n    x = "enclosing x"\n    def inner():\n        print(x)          # not in L (inner), so found in E (outer)\n    inner()\n\nouter()\nprint(x)                  # found in G\nprint(len("momo"))        # len is found in B, the built-in scope',
+  'Your turn: add_bonus()': 'total = 100\n\ndef add_bonus():\n    global total\n    total = total + 20\n\nadd_bonus()\nadd_bonus()\nprint(total)',
+  'Arguments and parameters (5.3)': 'def bus_fare(km, student=False):\n    fare = 20 + 2 * km\n    if student:\n        fare = fare * 0.55\n    return round(fare)\n\nprint(bus_fare(10))                 # student uses the default, False\nprint(bus_fare(10, True))           # positional\nprint(bus_fare(10, student=True))   # keyword',
+};
+const CAN = new Set(['assign', 'aug', 'expr', 'if', 'while', 'for', 'break', 'continue', 'pass', 'def', 'return', 'global']);
+
+function begin() {
+  $('err').textContent = '';
+  try {
+    const p = parseProgram($('src').value.replace(/\s+$/, ''), CAN); if (p.lines.length > 25) throw new Limit('Use at most 25 lines here.');
+    const m = new Machine(p, { limit: 300 }), fs = [];
+    const look = ev => fs.push({ ...ev, code: p.lines, out: m.out, used: m.used.map(u => ({ n: u.n, where: u.where, v: u.v?.k === 'function' ? 'a function' : u.v?.b ? 'a function of Python' : repr(u.v), at: m.stack.indexOf(u.env) })),
+      boxes: m.stack.map((e, i) => ({ name: e.name, i, gone: ev.gone && i === m.stack.length - 1, globals: [...e.globals], vars: [...e.vars].map(([n, v]) => ({ n, v: v?.k === 'function' ? 'function' : repr(v), now: m.changed?.env === e && m.changed.n === n, used: m.used.some(u => u.env === e && u.n === n) })) })) });
+    look({ msg: 'No line has run yet. Predict the output, then press Step.', line: null });
+    m.run(look); load(fs); return true;
+  } catch (e) { if (!(e instanceof Limit)) throw e; $('err').textContent = e.message; return false; }
+}
+function draw(f) {
+  $('out').textContent = f.out;
+  $('boxes').innerHTML = f.boxes.map((b, i) => `<div class="box${i ? ' call' : ''}${b.gone ? ' gone' : i === f.boxes.length - 1 ? ' run' : ''}"><h3>${i ? `Local names of ${esc(b.name)}()` : 'Global names'}${b.gone ? ' <small>about to be removed</small>' : i && i === f.boxes.length - 1 ? ' <small>running now</small>' : i ? ' <small>waiting</small>' : ''}</h3><div class="nv">${
+    b.vars.map(v => `<span class="${v.now ? 'now' : v.used ? 'used' : ''}">${esc(v.n)} = ${esc(v.v)}</span>`).join('') || '<em>none</em>'}${b.globals.length ? `<em>${esc(b.globals.join(', '))}: use the global one</em>` : ''}</div></div>`).join('');
+  const seen = new Set(), list = f.used.filter(u => !seen.has(u.n + u.where) && seen.add(u.n + u.where)), word = { Local: 'L, Local', Enclosing: 'E, Enclosing', Global: 'G, Global', 'Built-in': 'B, Built-in' };
+  $('look').innerHTML = list.map(u => `<li><code>${esc(u.n)}</code>: <b>${word[u.where]}</b>, ${esc(u.v)}</li>`).join('') || `<li class="hint">${f.error ? 'See the message above.' : 'This line did not read any name.'}</li>`;
+}
+$('ex').innerHTML = Object.keys(EX).map(k => `<option>${esc(k)}</option>`).join('');
+function reset() { $('src').value = EX[$('ex').value]; begin(); }
+$('ex').onchange = reset;
+$('bStart').onclick = () => { if (begin()) toStage(); };
+reset();
+
+window.selfTest = async () => {
+  const run = t => { $('src').value = t; if (!begin()) return $('err').textContent; while (at < frames.length - 1) $('bStep').click(); return $('out').textContent; };
+  const pick = k => run(EX[Object.keys(EX).find(x => x.startsWith(k))]), last = () => $('msg').textContent;
+  same(pick('Same name'), '80.0\n5\n', 'scope example of the notes');
+  const inside = frames.find(f => f.gone); same(inside.boxes.map(b => b.vars.filter(v => v.v !== 'function').map(v => v.n + '=' + v.v).join(' ')).join(' | '), 'rate=5 | amount=1000 rate=8', 'two rates at once');
+  same(inside.used.map(u => u.n + ':' + u.where).join(' '), 'amount:Local rate:Local', 'LEGB');
+  same(run(EX['Same name, two scopes'].replace('    rate = 8', '    global rate\n    rate = 8')), '80.0\n8\n', 'callout: with global');
+  same(/assigned to before global declaration/.test(run(EX['Same name, two scopes'].replace('    rate = 8', '    rate = 8\n    global rate'))), true, 'global after the assignment'); same(/parameter and global/.test(run('def f(x):\n    global x\nf(1)')), true, 'parameter and global');
+  same(pick('Reading'), '226.0\n', 'VAT'); same(pick('Changing'), 'Visitors today: 3\n', 'visitors');
+  pick('Forgetting'); same(last(), "The program stops with an error: UnboundLocalError: cannot access local variable 'visitors' where it is not associated with a value", 'UnboundLocalError');
+  same(pick('Local names'), 'Inside: 4\n', 'tea'); same(last(), "The program stops with an error: NameError: name 'cups' is not defined", 'NameError');
+  same(pick('Local, enc'), 'enclosing x\nglobal x\n4\n', 'LEGB example'); same(frames.some(f => f.used.some(u => u.n === 'x' && u.where === 'Enclosing')), true, 'enclosing');
+  same(frames.some(f => f.used.some(u => u.n === 'len' && u.where === 'Built-in')), true, 'built-in');
+  same(pick('Your turn'), '140\n', 'add_bonus'); same(pick('Arguments'), '40\n22\n22\n', 'bus fare');
+  run('def intro(name, city):\n    print(name, "lives in", city)\nintro("Sita")'); same(/intro\(\) missing 1 required positional argument: 'city'/.test(last()), true, 'missing argument');
+  same(run('def f():\n    pass\nprint(f())'), 'None\n', 'no return gives None');
+  run('def f():\n    f()\nf()'); same(/at most 8 calls/.test(last()), true, 'endless recursion is stopped');
+  same(/outside function/.test(run('return 5')), true, 'return outside');
+  run('len = 3\nprint(len("abc"))'); same(/TypeError: 'int' object is not callable/.test(last()), true, 'check 3');
+  $('ex').selectedIndex = 0; reset();
+};
+}
+</script>
+</body>
+</html>

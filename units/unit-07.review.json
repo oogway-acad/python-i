@@ -1,0 +1,49 @@
+{
+  "unit": 7,
+  "verdict": "PASS",
+  "score": 8.8,
+  "criteria": {"accuracy": 9, "coverage": 9, "clarity": 8, "active_learning": 9, "examples_visuals": 9, "exam_readiness": 9},
+  "verify_script": "exit 0 with system python3 (3.12.3) in both modes: Linux/macOS and simulated Windows (\\r\\n). Under 3.13.14, 3.14.6 and 3.15.0b3 it exits 1, because the script compares script tracebacks in full and 3.13+ draws '~~~^^^^^^' carets (see the minor traceback issue below). I ran my own Windows simulation independently of the script, in two ways: (1) files written with newline='\\r\\n' and read with universal newlines; (2) _pyio.open with os.linesep='\\r\\n' for the w+/r+/a+ cases. Results (Linux/macOS vs Windows): city.txt read(4)='Kath', tell()=4/4, pos=10/11, seek(0,2)=18/20, seek(10)+readline()='Pokhara\\n'/'\\n'; menu.txt pos=5/6; tasks.txt w+ write()=29 and tell()=29/31; marks.txt getsize=15/20; '1000000\\n'=8/9 bytes; counter.py leaves b'100\\n'/b'100\\r\\n'; the r+ misconception reads '700\\n' on both; greet.txt write()=14, tell()=26, seek(9) gives UnicodeDecodeError on byte 0xa4 on both; 'Rs 1500' -> 'Rs 9000' on both; above_average gives 73.6 and 78/92/88. All of these match the notes. I also rechecked: Q4=13; Q14 269/4=67.25; expense total 440.50 (momo 330.00); prices total 405.75; draft.txt getsize 0 then 11 on 3.12 and 3.15. Every issue from r1 is resolved: Windows sizes and positions are labelled per system, and the city try uses a saved pos; the tell() and text-mode wording follows the io docs ('opaque', 'undefined behaviour', 'usually the byte position'); the [verify] markers and the PEP reference are gone; the carets are 40; the <frozen codecs> frame is present with a version note; max(key=) is explained; raw string is defined before its demo; truncate has both meanings; the nested-dictionary read keeps the Unit 6 promise; Connections now says 'a later Python course'; the Downey chapter number is removed.",
+  "issues": [
+    {
+      "severity": "minor",
+      "location": "7.1 'Closing a file: close() and the buffer', paragraph after the draft.txt demo: '(A buffer holds a few thousand characters, so a big write may reach the disk earlier; ...)'",
+      "problem": "This holds for 3.12 to 3.14 (io.DEFAULT_BUFFER_SIZE = 8192). In Python 3.15, which the notes name as the current version, io.DEFAULT_BUFFER_SIZE is 131072. I tested it: on 3.15.0b3 a single 100,000-character write still leaves getsize() at 0, while on 3.12 a 20,000-character write is already on the disk.",
+      "fix": "Write: '(A buffer holds thousands of characters, over 100,000 in Python 3.15, so a very big write may reach the disk earlier; you cannot rely on either.)' Or simply: '(When the buffer is full, Python sends it to the disk early; you cannot rely on either.)'"
+    },
+    {
+      "severity": "minor",
+      "location": "7.1 line-ending note (line ~85: 'file sizes and file positions are different if the file has more than one line') and 7.5 'Characters versus bytes' (line ~1310: 'The text here is one line, so the numbers are the same on every system')",
+      "problem": "The real condition is whether the file contains a line ending, not how many lines it has. A one-line file that ends in \\n already differs: 'Fee: Rs 4500\\n' is 13 bytes on Linux and 14 on Windows, and visits.txt '100\\n' is 4 vs 5 bytes. A student who learns 'one line = same size' will mis-predict these. The greet.txt numbers are the same only because no \\n is written.",
+      "fix": "Line ~85: '... file sizes and file positions are different whenever the file contains a line ending (\\n).' Line ~1310: 'The text here has no line ending, so the numbers are the same on every system.'"
+    },
+    {
+      "severity": "minor",
+      "location": "7.5 positions.py (line ~1256, print(repr(f.read()))) and the city.txt try box ('Print each string with repr() ...')",
+      "problem": "repr() is not taught in Units 1-6 (grep finds no 'repr' there) and is never defined in Unit 7. The try box says what it is for, but positions.py uses it first without a word of explanation. This breaks the course rule that every term is defined before use.",
+      "fix": "Before positions.py, add: '`repr(s)` returns the string as the shell would show it, with quotes and with `\\n` visible, so an empty string prints as `''`.' Also add repr() to Key terms."
+    },
+    {
+      "severity": "minor",
+      "location": "7.5 'Rewriting part of a file with r+', paragraph after counter.py: '... or when Windows line endings make the old text one byte longer. The misconception below shows why.'",
+      "problem": "No case in the notes shows Windows line endings making the old text longer. On one system, \\n always becomes the same bytes when reading and writing, so this happens only when a file made on Windows is changed on Linux/macOS. The misconception below (100 -> 700) has nothing to do with line endings, so 'shows why' points at the wrong thing. An ESL beginner will be confused.",
+      "fix": "Delete 'or when Windows line endings make the old text one byte longer'. The sentence becomes: 'It is needed when the new text is shorter than the old text, for example when a count goes down from 100 to 99. The misconception below shows what happens without it.'"
+    },
+    {
+      "severity": "minor",
+      "location": "7.3 marks_bug.py and open_missing.py tracebacks; every '>>>' traceback in the unit (7.1 FileExistsError and ValueError, 7.2 TypeError x2, 7.3 ValueError, 7.5 seek and UnicodeDecodeError)",
+      "problem": "All of these are Python 3.12 output. On 3.13, 3.14 and 3.15 the caret lines read '~~~^^^^^^' and '~~~~^^^...^' instead of all '^', and the interactive shell also shows the source line with markers under it, for example '    f.read()' then '    ~~~~~~^^'. Unit 1 sets a course-wide rule ('Read the last line of an error first; the others vary between versions'), so students are warned, but Unit 7 never repeats it. The verify script also fails on 3.13+ for this reason.",
+      "fix": "After the first traceback (7.1 FileExistsError), add once: '(Python 3.13 and newer also show the line of code with ~ and ^ marks under it. As Unit 1 said, read the last line first; it is the same in every version.)' Optionally make the verify script compare script tracebacks on the last line when sys.version_info >= (3, 13)."
+    },
+    {
+      "severity": "minor",
+      "location": "7.1 'The encoding argument': 'On Windows, Python 3.14 and earlier used an older Windows encoding ...'",
+      "problem": "The past tense suggests that this is history. Many students will have 3.12 to 3.14 installed, and those versions still behave this way today.",
+      "fix": "'On Windows, Python 3.14 and earlier use an older Windows encoding (usually cp1252) ...'"
+    }
+  ],
+  "strengths": [
+    "Every size and position that depends on the system is now given for both Linux/macOS and Windows. I checked each one independently and found them all correct. The city.txt try was rebuilt around a saved tell() value, so its printed output really does not depend on the platform.",
+    "The text-mode seek()/tell() explanation now matches the io documentation (opaque marker, 'undefined behaviour', nonzero relative seeks raise io.UnsupportedOperation). It is grounded in a real UTF-8 demo (seek(9) inside न) that ESL beginners can follow."
+  ]
+}

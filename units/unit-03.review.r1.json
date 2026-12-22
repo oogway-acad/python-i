@@ -1,0 +1,63 @@
+{
+  "unit": 3,
+  "verdict": "FAIL",
+  "score": 8.7,
+  "criteria": {"accuracy": 8, "coverage": 9, "clarity": 9, "active_learning": 9, "examples_visuals": 9, "exam_readiness": 9},
+  "verify_script": "exit 0 (all checks passed: repl 16, script 3, bits 13, table_rows 33; Python 3.12.3). Independently recomputed in a separate interpreter: Q9 = 8, Q13 (a) 3.0 / (b) True / (c) 11, 3.2 try = 19, 3.2 check 1 = 6, 3.3 try (1, 13, 12, -10, 18, 4), -9 // 4 = -3 and -9 % 4 = 3, 7 % -2 = -1, ~20 = -21, 5 << 3 = 40, savings trace 366, Q11 12/3/4, 3.1 try 1 h 2 min 5 s, 3.4 try (True, 'Guest', True, True, 0). All match the notes.",
+  "issues": [
+    {
+      "severity": "critical",
+      "location": "3.3 'Bitwise NOT: ~x = -(x + 1)', first paragraph ('Python stores negative integers in a form called two's complement'), and Key terms row 'Two's complement'",
+      "problem": "This is wrong as a fact about Python. CPython stores an int as a sign and a magnitude, not in two's complement. The language only defines bitwise operators to act *as if* negative numbers were in two's complement with an unlimited number of bits. The code block right below it shows bin(-13) as '-0b1101', which is sign-magnitude, so an alert student sees the text contradict itself. The rule the unit teaches, ~x == -(x + 1), is correct. Also, 'You only need the rule' leaves students with no binary working for ~, and exams that say 'show the binary working' (Q10 does) often ask for it.",
+      "fix": "Replace the sentence with: 'For negative numbers, Python's bitwise operators act as if the number were written in **two's complement**: a way of writing negative integers in binary where flipping every bit of x gives -(x + 1).' Add a short 8-bit illustration in a text block: '12 = 00001100; ~12 = 11110011, which in 8-bit two's complement is -13.' Change the Key terms row to 'a way of writing negative integers in binary; Python's bitwise operators act as if it were used, so ~x equals -(x + 1)'. After bin(-13), add one sentence saying bin() shows the sign and size, not the two's-complement bits."
+    },
+    {
+      "severity": "major",
+      "location": "Further reading, Chun bullet ([verify])",
+      "problem": "The 3rd edition of Chun's book (Prentice Hall/Pearson, 2012) is titled 'Core Python Applications Programming'. It is an intermediate-to-advanced book on applications (regular expressions, networking, GUI, web, databases). It does not have the language-fundamentals 'Numbers' chapter on numeric operators, bit operators and precedence. That chapter is in the 2nd edition ('Core Python Programming', 2006, chapter 'Numbers') and in 'Core Python Language Fundamentals'. As written, the bullet sends students to a chapter that their edition does not have.",
+      "fix": "Remove [verify] and use neutral wording: 'W. J. Chun, *Core Python Programming* (Prentice Hall): the chapter on numbers (numeric operators, bit operators, operator precedence) in the editions that cover the core language. The 3rd edition, titled *Core Python Applications Programming*, covers applications rather than operators.' Or ask the teacher which edition the library holds and cite only that one."
+    },
+    {
+      "severity": "minor",
+      "location": "3.1 'Negative numbers' and Q4/3.1 check 2",
+      "problem": "Section 3.2 teaches that -2 ** 2 is -(2 ** 2). A student who applies that idea to -7 // 2 could read it as -(7 // 2) = -3. The unit never says that unary minus binds tighter than //, *, / and %, so -7 // 2 is (-7) // 2.",
+      "fix": "In 3.2 'Unary minus and power', add one sentence: 'Unary minus is above * / // %, so -7 // 2 means (-7) // 2 = -4; only ** beats it.'"
+    },
+    {
+      "severity": "minor",
+      "location": "3.4 'Compound assignment operators', sentence 'Every arithmetic and bitwise operator has one'",
+      "problem": "The unary bitwise operator ~ has no compound form (there is no ~=), so 'every' is not true.",
+      "fix": "Write 'Every binary arithmetic and bitwise operator has one (unary ~ has none)'."
+    },
+    {
+      "severity": "minor",
+      "location": "3.4 'Relational operators', paragraph on 0.1 + 0.2",
+      "problem": "The text says 0.1 + 0.2 'is stored as 0.30000000000000004'. That is what Python shows. The stored value is a binary approximation.",
+      "fix": "Write 'because 0.1 + 0.2 works out to 0.30000000000000004, a tiny bit more than 0.3'."
+    },
+    {
+      "severity": "minor",
+      "location": "3.2 precedence table, row 10, compared with the Q13 model-answer table",
+      "problem": "The body table lists only the six comparisons at level 10. The Q13 model answer adds `in` and `is` to that level. The body mentions this only in prose at the end of 3.4, so the two tables do not match.",
+      "fix": "In the body table, row 10, add '`in`, `is` (3.4)', or remove them from the Q13 table."
+    },
+    {
+      "severity": "minor",
+      "location": "3.4 compound assignment definition, and 'Comparing strings' (code point, ord())",
+      "problem": "This is a cross-unit consistency point. Unit 2 (2.3 Tokens) tells students that the official grammar calls `=`, `+=` and `-=` delimiters, and that many textbooks call them assignment operators. Unit 2.1 already teaches ord() and the Unicode code point. Unit 3 introduces both as if they were new, without linking back to Unit 2.",
+      "fix": "Add to the compound-assignment paragraph: '(Unit 2 noted that Python's grammar calls these delimiters; the syllabus and most textbooks call them operators.)' In 'Comparing strings', write 'its code point, which ord() shows (Unit 2)'."
+    },
+    {
+      "severity": "minor",
+      "location": "Throughout: floor division, modulo, concatenation, two's complement, lexicographic order, code point, truthy/falsy, short-circuit evaluation",
+      "problem": "The template asks that every Key-terms entry first appears in a `definition` callout. These terms are defined only in bold inline prose. The definitions are clear, but the boxed layout that students use to revise is incomplete.",
+      "fix": "Move the inline definitions of floor division and modulo into the 3.1 definition callout. Add truthy/falsy and short-circuit evaluation to the 3.4 callout."
+    }
+  ],
+  "strengths": [
+    "Every operator claim checked is correct for Python 3: floor/modulo with negatives and the sign-of-divisor rule, the precedence order and associativity (including ** versus unary minus on the left and on the right), chained comparisons, string comparison by code point, and and/or returning an operand.",
+    "All hand-worked binary columns and all outputs are correct, and the verify script extracts them from the notes themselves.",
+    "The practice set fits the 2/5/10 exam pattern well. Mark splits add up, model answers use only facts the body teaches, and Q14's bug-hunt is a strong Evaluate-level question.",
+    "Short sentences and everyday Nepali contexts suit ESL beginners and match Unit 1's tone."
+  ]
+}

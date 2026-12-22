@@ -1,0 +1,63 @@
+{
+  "unit": 6,
+  "verdict": "PASS",
+  "score": 8.3,
+  "criteria": {"accuracy": 8, "coverage": 8, "clarity": 8, "active_learning": 9, "examples_visuals": 9, "exam_readiness": 9},
+  "verify_script": "exit 0 under Python 3.12.3 (all checks passed: repl 28, script 40, question 2, facts 63; repeated under PYTHONHASHSEED 0, 1, 2, 42, 12345). Independently rechecked: weekly temperatures (sum 149, mean 21.29 / 21.3), try 6.2 average 70.6, tie-break sort key (-marks, name), Q13 percentages (84.33, 62.33, 42.33, 34.33), check 6.7 Q2 popitem output ('y', 2) {'x': 5}, set pop of {2,3,4,5,6} returning 2 (int hashing, not seed-dependent). All match. No printed output depends on string-set hash order: every string set is printed through sorted().",
+  "issues": [
+    {
+      "severity": "major",
+      "location": "6.1 'Immutability: a tuple cannot be changed' (and the knock-on statements in 6.1 'Why use a tuple instead of a list?' bullet 3, 6.7 'Rules for keys' bullet 2, Connections para 1, Q14 model answer 'Immutability' paragraph)",
+      "problem": "The unit never shows a tuple that contains a list. Students are not told that the tuple's elements cannot be replaced but a mutable element inside it can still change (t = ([1, 2], 3); t[0].append(9) works and gives ([1, 2, 9], 3)), nor that such a tuple is not hashable. Several sentences then over-generalise: 'A tuple can [be a key or set element]; a list cannot', 'numbers, strings and tuples are fine' as keys, 'immutable types (numbers, strings, tuples) can be keys', and Q14's 'Immutability ... makes tuples hashable, so they can be dictionary keys'. A student trusting these would expect {([1], 2): 'x'} to work; it raises TypeError: unhashable type: 'list'. The precise wording exists only in the 6.6 hashable definition ('tuples of these') and in two answers.",
+      "fix": "Add a short subsection at the end of the 6.1 immutability part, e.g. '### A tuple that contains a list': show `t = ([70, 85], 'Sita')`, `t[0].append(90)`, `print(t)` -> `([70, 85, 90], 'Sita')`, and `t[0] = [1]` -> TypeError; explain that the tuple holds the same list object, which itself is mutable. In 6.6 after the unhashable-list example add `>>> {([1, 2], 3)}` -> `TypeError: unhashable type: 'list'`. Change the over-general statements to 'a tuple of numbers or strings' / 'tuples whose elements are all hashable' (6.1 bullet 3, 6.7 'Rules for keys', Connections, Q14 model answer). Optionally add a check question: 'Can a tuple ever change? Explain with t = ([1], 2).' Add the new outputs to unit-06.verify.py."
+    },
+    {
+      "severity": "minor",
+      "location": "6.3 'You can read a slice, but not assign to one', first sentence",
+      "problem": "Says 'With a list, marks[0:2] = [1, 2] replaces two elements (Unit 5, topic 5.9)'. Unit 5 topic 5.9 never teaches slice assignment (its only 'nums[1:4] = [20, 30, 40]' is a diagram label meaning 'the slice equals'). The cross-reference is false, and the list feature is new to students.",
+      "fix": "Drop '(Unit 5, topic 5.9)' and present it as new: 'With a list you can even assign to a slice: after marks = [55, 72, 90], marks[0:2] = [1, 2] makes marks [1, 2, 90].' Or remove the list comparison and keep only the tuple TypeError."
+    },
+    {
+      "severity": "minor",
+      "location": "6.6 'The Python set class': method table (rows remove and pop) and the KeyError definition just after it",
+      "problem": "The table uses 'raises KeyError' twice before KeyError is defined in the callout that follows; style_notes require every term, including in tables, to be defined before use.",
+      "fix": "Move the KeyError definition callout above the method table."
+    },
+    {
+      "severity": "minor",
+      "location": "6.7 'Comparing two dictionaries': sentence after the first output ('keys() is explained below; key collections can be compared like sets'), and example 'Comparing two price lists' step 2",
+      "problem": "keys() and its set-like behaviour are used before the 'view' definition (which comes later under 'Methods of the dictionary class'). Also, 6.6 states 'The operators need both sides to be sets', yet the price-list example applies - and & to dict_keys views, which are not sets; a careful student will see a contradiction.",
+      "fix": "Either move the definition of a view (and one line on keys()) to before 'Comparing two dictionaries', or move the price-list example after the methods table. In 6.6 change the sentence to 'The operators need set-like objects on both sides (sets, frozensets, or the key views of topic 6.7); a list is not allowed.'"
+    },
+    {
+      "severity": "minor",
+      "location": "6.7 'Choosing the right collection', first misconception (dict.fromkeys with a shared list)",
+      "problem": "The shared-mutable-value trap of fromkeys is only described in words; there is no code and output, although style_notes ask every example to show its output and this is a classic exam trap.",
+      "fix": "Add inside the misconception or just before it: `groups = dict.fromkeys(['BCA', 'BIT'], [])`, `groups['BCA'].append('Sita')`, `print(groups)` -> `{'BCA': ['Sita'], 'BIT': ['Sita']}`, then the setdefault fix with its output. Add both to unit-06.verify.py."
+    },
+    {
+      "severity": "minor",
+      "location": "6.7 'Traversing a dictionary', RuntimeError example",
+      "problem": "RuntimeError appears without a definition, unlike ValueError, AttributeError and KeyError, which are each glossed at first use.",
+      "fix": "Add after the traceback: 'A RuntimeError is an error raised while the program is running that does not fit the other error types; here it means the dictionary changed size during the loop.'"
+    },
+    {
+      "severity": "minor",
+      "location": "6.6 paragraph after the set-method example ('pop() removes and returns an arbitrary element')",
+      "problem": "'arbitrary' is a hard word for ESL beginners and is not glossed.",
+      "fix": "Write 'removes and returns one element, and you cannot know in advance which one'."
+    },
+    {
+      "severity": "minor",
+      "location": "6.5 'Unequal lengths' and the 6.5 misconception (strict=True)",
+      "problem": "A version-dependent fact is given without its year ('Since Python 3.10'), and the template asks for the year.",
+      "fix": "Write 'Since Python 3.10 (released in 2021)'."
+    }
+  ],
+  "strengths": [
+    "All Python claims checked are correct: the one-element trap, packing and unpacking, set operators and their method forms, subset and superset, frozenset, popitem LIFO, setdefault and update return values, 3.7 insertion order, dict == ignoring order, zip truncation and one-pass behaviour, zip(*).",
+    "The verify script extracts every code block from the notes and replays it under five hash seeds, so output and hash-order safety are proven rather than claimed.",
+    "Unit 5 cross-references are accurate apart from the slice-assignment one (swap 5.8, return several values 5.2, lambda/key and stability 5.6, enumerate 5.10, aliasing 5.8, comprehension 5.7, filter 5.6), and model answers use only taught material.",
+    "Depth follows topic weight (6.7 about 3,100 words, 6.6 about 2,200, tuple topics 950 to 1,350 words each), and the comparison table plus the decision flowchart directly serve exam questions."
+  ]
+}

@@ -1,0 +1,322 @@
+{
+  "course": {
+    "title": "Introduction to Programming",
+    "code": "BT101CO",
+    "slug": "python-I",
+    "objectives": [
+      "The main objective of this course is to familiarize students with the fundamental concepts of Python scripting language so as to enable them to develop small applications using Python programming language."
+    ]
+  },
+  "class": {
+    "id": "bt101co-year1-sem1",
+    "institution": "",
+    "programme": "Bachelor's (Computer)",
+    "year": "I",
+    "semester": "I",
+    "teacher": "",
+    "students": "First-year computer students with no prior programming experience; comfortable using a computer but have never written code. English is a second language for most.",
+    "session_minutes": 60,
+    "exam_pattern": [
+      {
+        "type": "Short answer",
+        "marks": 2,
+        "words": 60
+      },
+      {
+        "type": "Medium answer",
+        "marks": 5,
+        "words": 250
+      },
+      {
+        "type": "Long answer",
+        "marks": 10,
+        "words": 500
+      }
+    ],
+    "notes": "Assessment: internal theory 20, internal practical 20, final theory 60 (total 100), same as BT202CO. 45 theory hours over 7 units."
+  },
+  "options": {
+    "words_per_hour": 900,
+    "answer_key": "inline",
+    "teacher_guide": true,
+    "pdf": true,
+    "style_notes": [
+      "All code is Python 3 (current version); standard library only. Every code example shows its exact output, and outputs must come from actually running the code.",
+      "Students are complete beginners: introduce every term before using it, keep sentences short and plain for second-language English readers.",
+      "Syllabus typos to interpret: 2.7 'fuction' -> function; 4.1 'if-elseif-else' -> Python's if-elif-else.",
+      "Pilot Unit 1 approved as is (2026-11-27): match its tone, box layout, everyday Nepali contexts in examples (Rs, momo, college lab), and ~165% of word budget is acceptable when the extra is code/output.",
+      "Model answers may use only facts taught in the unit body; every technical term (including in tables) is defined before use.",
+      "Further reading: the syllabus lists Chun 'Core Python Programming' 3rd ed., but the 3rd edition (2012) is 'Core Python Applications Programming' (advanced topics only). Cite it as: W. J. Chun, *Core Python Programming* (2nd Edition, Prentice Hall; the 3rd edition, *Core Python Applications Programming*, covers advanced topics only): the chapter on <topic>. No chapter numbers; don't invent chapter titles for any book."
+    ]
+  },
+  "reference_books": [
+    {
+      "authors": "W. J. Chun",
+      "title": "Core Python Programming",
+      "edition": "3rd Edition, Prentice Hall"
+    },
+    {
+      "authors": "Allen Downey",
+      "title": "Think Python",
+      "edition": "Green Tea Press"
+    },
+    {
+      "authors": "Kenneth A. Lambert",
+      "title": "Fundamentals of Python",
+      "edition": "Cengage"
+    },
+    {
+      "authors": "Ashok Namdev Kamthane, Amit Ashok Kamthane",
+      "title": "Programming and Problem Solving with Python",
+      "edition": "McGraw Hill Education"
+    }
+  ],
+  "units": [
+    {
+      "id": 1,
+      "title": "Introduction to Python",
+      "hours": 4,
+      "status": "passed",
+      "rounds": 1,
+      "review_score": 8.3,
+      "topics": [
+        {
+          "id": "1.1",
+          "title": "What is Python?"
+        },
+        {
+          "id": "1.2",
+          "title": "History of Python"
+        },
+        {
+          "id": "1.3",
+          "title": "Downloading and Installing Python"
+        },
+        {
+          "id": "1.4",
+          "title": "Running Python"
+        },
+        {
+          "id": "1.5",
+          "title": "Python Documentation"
+        },
+        {
+          "id": "1.6",
+          "title": "Comparing Python"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Data Types, Input/ Output",
+      "hours": 5,
+      "status": "passed",
+      "rounds": 1,
+      "review_score": 8.9,
+      "topics": [
+        {
+          "id": "2.1",
+          "title": "Python Character Set"
+        },
+        {
+          "id": "2.2",
+          "title": "Python Core Data Types"
+        },
+        {
+          "id": "2.3",
+          "title": "Tokens"
+        },
+        {
+          "id": "2.4",
+          "title": "Variables"
+        },
+        {
+          "id": "2.5",
+          "title": "Assignment of values to variables"
+        },
+        {
+          "id": "2.6",
+          "title": "The input() function"
+        },
+        {
+          "id": "2.7",
+          "title": "print() function"
+        },
+        {
+          "id": "2.8",
+          "title": "The eval() function"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Operators",
+      "hours": 3,
+      "status": "passed",
+      "rounds": 1,
+      "review_score": 9.0,
+      "topics": [
+        {
+          "id": "3.1",
+          "title": "Arithmetic Operators"
+        },
+        {
+          "id": "3.2",
+          "title": "Operator Precedence and Associativity"
+        },
+        {
+          "id": "3.3",
+          "title": "Bitwise Operator"
+        },
+        {
+          "id": "3.4",
+          "title": "The Compound Assignment Operator, Boolean Operator, Relational Operator"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Control Statements",
+      "hours": 7,
+      "status": "passed",
+      "rounds": 1,
+      "review_score": 8.9,
+      "topics": [
+        {
+          "id": "4.1",
+          "title": "Decision making statement-if-else, if-elif-else"
+        },
+        {
+          "id": "4.2",
+          "title": "Loop Control Statements- while loop, for loop"
+        },
+        {
+          "id": "4.3",
+          "title": "Continue, assert, pass, return statements"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Functions and Lists",
+      "hours": 9,
+      "status": "passed",
+      "rounds": 1,
+      "review_score": 8.7,
+      "topics": [
+        {
+          "id": "5.1",
+          "title": "Syntax and basics of a function"
+        },
+        {
+          "id": "5.2",
+          "title": "Use of a function"
+        },
+        {
+          "id": "5.3",
+          "title": "Parameters and Arguments in a function"
+        },
+        {
+          "id": "5.4",
+          "title": "The local and global scope of a variable"
+        },
+        {
+          "id": "5.5",
+          "title": "Recursive functions"
+        },
+        {
+          "id": "5.6",
+          "title": "The lambda function"
+        },
+        {
+          "id": "5.7",
+          "title": "Creating Lists"
+        },
+        {
+          "id": "5.8",
+          "title": "Accessing the elements of a List"
+        },
+        {
+          "id": "5.9",
+          "title": "List Slicing"
+        },
+        {
+          "id": "5.10",
+          "title": "Python in-built functions for Lists"
+        },
+        {
+          "id": "5.11",
+          "title": "List methods"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Tuples, Sets and Dictionaries",
+      "hours": 9,
+      "status": "passed",
+      "rounds": 0,
+      "review_score": 8.3,
+      "topics": [
+        {
+          "id": "6.1",
+          "title": "Creating Tuples"
+        },
+        {
+          "id": "6.2",
+          "title": "tuple() function, Inbuilt functions for tuples"
+        },
+        {
+          "id": "6.3",
+          "title": "Indexing and Slicing"
+        },
+        {
+          "id": "6.4",
+          "title": "Sort tuples, Traverse Tuples from a list"
+        },
+        {
+          "id": "6.5",
+          "title": "The Zip() function, The Inverse Zip(*) function"
+        },
+        {
+          "id": "6.6",
+          "title": "Sets, Python Set Class, Set Operations"
+        },
+        {
+          "id": "6.7",
+          "title": "Dictionaries — Creating a dictionary, Comparing two Dictionaries, Methods of dictionary Class, Traversing dictionaries, Nested dictionaries, Traversing Nested Dictionaries"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Files",
+      "hours": 8,
+      "status": "passed",
+      "rounds": 1,
+      "review_score": 8.8,
+      "topics": [
+        {
+          "id": "7.1",
+          "title": "Opening a file, Writing Text, Closing files"
+        },
+        {
+          "id": "7.2",
+          "title": "Writing numbers to a file"
+        },
+        {
+          "id": "7.3",
+          "title": "Reading numbers from a file"
+        },
+        {
+          "id": "7.4",
+          "title": "Appending data"
+        },
+        {
+          "id": "7.5",
+          "title": "seek() function"
+        }
+      ]
+    }
+  ]
+}

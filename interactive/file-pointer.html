@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The file pointer: read, write, seek, tell</title>
+<meta name="description" content="See every byte of a small file and the file pointer between them. Run read, readline, write, seek, tell and truncate in different modes, and see why reading after writing gives nothing.">
+<meta name="topic" content="7.5">
+<style>
+:root {
+  --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #dddbd5;
+  --accent: #2f6fdb; --accent-soft: #e3ecfb; --ok: #1f8a4c; --ok-soft: #e1f3e8;
+  --bad: #c8372d; --bad-soft: #fbe4e2; --warn: #96610f; --warn-soft: #fbf0dc;
+  --code-bg: #f1f0ec; --hl: #fff3b0; --on-accent: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141416; --panel: #1e1e21; --ink: #ececee; --muted: #9a9aa2; --line: #333338;
+    --accent: #6ea0ff; --accent-soft: #1f2c45; --ok: #4cc584; --ok-soft: #18321f;
+    --bad: #ff6b60; --bad-soft: #3a1d1b; --warn: #e3a94a; --warn-soft: #3a2d15;
+    --code-bg: #18181b; --hl: #4a4220; --on-accent: #10131a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { padding: 16px 16px 2px; max-width: 1180px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 2px; }
+header p { margin: 0; color: var(--muted); }
+main { max-width: 1180px; margin: 0 auto; padding: 12px 16px 32px;
+  display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.stage { order: -1; }
+@media (min-width: 900px) {
+  main { grid-template-columns: 270px minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+  .ctl { grid-row: 1 / span 2; }
+  .stage { order: 0; grid-column: 2 / span 2; }
+}
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+.panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+.panel h2:not(:first-child) { margin-top: 16px; }
+label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+input[type=text], input[type=number], select, textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--ink); font: inherit; min-width: 0; }
+.field { margin-bottom: 10px; }
+.row { display: flex; gap: 8px; margin-bottom: 10px; }
+.row > * { flex: 1; min-width: 0; }
+button { font: inherit; font-weight: 600; padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.wide { width: 100%; }
+.hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.err { color: var(--bad); font-size: 14px; margin: 8px 0 0; min-height: 0; }
+.err:empty { display: none; }
+.err, .msg, .ready, .box, #look, .v b { overflow-wrap: anywhere; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.bar button { min-width: 74px; }
+.bar select { width: auto; }
+.bar .count { color: var(--muted); font-size: 13px; margin-left: auto; white-space: nowrap; }
+.msg { min-height: 66px; width: 100%; padding: 9px 12px; border-radius: 8px; margin-bottom: 8px;
+  background: var(--accent-soft); font-size: 15px; }
+.msg.ok { background: var(--ok-soft); }
+.msg.bad { background: var(--bad-soft); }
+.msg.warn { background: var(--warn-soft); }
+@media (max-width: 899px) { .msg { min-height: 94px; } .bar button { flex: 1; } .bar button, .bar select { min-height: 42px; } }
+.legend { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+code { font: .93em ui-monospace, monospace; }
+.state { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font: 13px/1.5 ui-monospace, monospace; margin: 0; }
+.state dt { color: var(--muted); }
+.state dd { margin: 0; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border-radius: 8px; padding: 8px 0; margin: 0; overflow-x: auto;
+  font: 13px/1.55 ui-monospace, monospace; }
+pre code { display: block; width: max-content; min-width: 100%; font: inherit; }
+pre div { padding: 0 12px 0 9px; white-space: pre; border-left: 3px solid transparent; }
+pre div.on { background: var(--hl); border-left-color: var(--warn); }
+.log { font: 13px/1.5 ui-monospace, monospace; margin: 0; padding-left: 22px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line); }
+textarea { font: 13px/1.5 ui-monospace, monospace; resize: vertical; white-space: pre; }
+.two { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.two > div { min-width: 0; }
+.stage h2:not(:first-child) { margin-top: 14px; }
+.out { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 36px; padding: 8px 12px; }
+@media (max-width: 899px) { .stick { position: sticky; top: 0; z-index: 3; background: var(--panel); margin: -14px -14px 8px; padding: 10px 14px 1px; border-radius: 12px; } .stick .msg { max-height: 130px; overflow-y: auto; } }
+.file { display: flex; flex-wrap: wrap; gap: 26px 3px; padding: 18px 0 4px; min-height: 96px; }
+.ch { text-align: center; position: relative; }
+.ch .g { display: flex; align-items: center; justify-content: center; height: 34px; min-width: 25px; padding: 0 4px; border: 1.5px solid var(--line); border-radius: 6px; font: 600 16px ui-monospace, "Noto Sans Devanagari", monospace; background: var(--panel); }
+.ch.nl .g { color: var(--muted); font-size: 13px; }
+.ch.rd .g { background: var(--accent-soft); border-color: var(--accent); }
+.ch.wr .g { background: var(--ok-soft); border-color: var(--ok); border-width: 2.5px; }
+.ch .p { display: flex; } .ch .p i { flex: 1; min-width: 19px; font: 11px/1.5 ui-monospace, monospace; color: var(--muted); position: relative; }
+.ptr { position: absolute; left: -3px; top: -18px; height: 72px; border-left: 4px solid var(--bad); z-index: 1; }
+.ptr::before { content: "▼"; position: absolute; left: -10px; top: -8px; color: var(--bad); font: 14px/1 system-ui; }
+.ch .p .ptr { top: -53px; height: 70px; }
+.ch.eof .g { border-style: dashed; font: 600 12px system-ui, sans-serif; color: var(--muted); }
+.gave { font: 600 15px/1.5 ui-monospace, "Noto Sans Devanagari", monospace; padding: 8px 12px; background: var(--code-bg); border-radius: 8px; margin: 8px 0 0; overflow-wrap: anywhere; }
+pre .g { color: var(--muted); }
+@media (max-width: 899px) { .ctl { order: 1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>The file pointer: read, write, seek, tell</h1>
+  <p>Every read and write starts at the file pointer and moves it forward. <code>seek()</code> moves it without reading.</p>
+</header>
+
+<main>
+  <section class="panel ctl" aria-label="Controls">
+    <h2>File and program</h2>
+    <div class="field"><label for="ex">Example from the notes</label><select id="ex"></select></div>
+    <div class="field"><label for="text">Text in the file before opening</label><textarea id="text" rows="3" style="width:100%" spellcheck="false"></textarea></div>
+    <div class="field"><label for="have"><input id="have" type="checkbox"> the file exists</label></div>
+    <div class="row">
+      <div><label for="mode">Mode</label><select id="mode"><option>r</option><option>w</option><option>a</option><option>r+</option><option>w+</option><option>a+</option><option>rb</option></select></div>
+      <div><label for="os">Line ending</label><select id="os"><option value="n">Linux/Mac</option><option value="rn">Windows</option></select></div>
+    </div>
+    <div class="field"><label for="src">Lines to run</label><textarea id="src" rows="9" style="width:100%" spellcheck="false" autocapitalize="off"></textarea></div>
+    <button id="bStart" class="primary wide">Open and start</button>
+    <p class="err" id="err" role="alert"></p>
+    <p class="hint">You can use <code>f.read()</code>, <code>f.read(n)</code>, <code>f.readline()</code>, <code>f.write("text")</code>, <code>f.tell()</code>, <code>f.seek(n)</code>, <code>f.seek(n, whence)</code>, <code>f.truncate()</code>, <code>f.close()</code> and <code>pos = f.tell()</code>. Write a new line as <code>\n</code>.</p>
+  </section>
+
+  <section class="panel stage" aria-label="Bytes of the file">
+    <div class="stick"><div class="bar">
+      <button id="bBack">Back</button><button id="bStep" class="primary">Step</button><button id="bPlay">Play</button>
+      <button id="bEnd">End</button><button id="bReset">Reset</button>
+      <select id="speed" aria-label="Speed"><option value="3200">Slow</option><option value="1800" selected>Normal</option><option value="700">Fast</option></select>
+      <span class="count" id="count"></span>
+    </div>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div></div>
+    <div class="file" id="file"></div>
+    <p class="gave" id="gave"></p>
+    <p class="hint">Red line with ▼: the file pointer. Small numbers: byte positions. <code>\n</code> is the end of a line; on Windows it is stored as two bytes, <code>\r\n</code>. Blue: just read. Green, thick border: just written.</p>
+  </section>
+
+  <section class="panel" aria-label="Lines and results">
+    <h2>As in the &gt;&gt;&gt; shell</h2><pre id="code" tabindex="0" aria-label="Lines and their results"></pre>
+  </section>
+  <section class="panel" aria-label="State">
+    <h2>State</h2>
+    <dl class="state"><dt>mode</dt><dd id="sM"></dd><dt>f.tell() now</dt><dd id="sP"></dd><dt>bytes in file</dt><dd id="sN"></dd><dt>names</dt><dd id="sV"></dd></dl>
+  </section>
+</main>
+
+<script>
+{ // block scope: short global names clash with the browser's own
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = n => String(n).replace('-', '−');
+
+// Every run is worked out first as a list of frames; the buttons only move along it.
+let frames = [], at = 0, timer = 0;
+function show() {
+  const f = frames[at];
+  $('msg').className = 'msg ' + (f.kind || ''); $('msg').innerHTML = f.msg;
+  $('count').textContent = `step ${at} of ${frames.length - 1}`;
+  $('bBack').setAttribute('aria-disabled', at === 0);
+  $('bStep').setAttribute('aria-disabled', at === frames.length - 1);
+  $('bEnd').setAttribute('aria-disabled', at === frames.length - 1);
+  if (f.code) $('code').innerHTML = '<code>' + f.code.map((l, i) =>
+    `<div${i === f.line ? ' class="on" aria-current="step"' : ''}>${esc(l) || ' '}</div>`).join('') + '</code>';
+  draw(f);
+}
+function stop() { clearInterval(timer); timer = 0; $('bPlay').textContent = 'Play'; }
+function go(i) { at = Math.max(0, Math.min(frames.length - 1, i)); show(); if (timer && at === frames.length - 1) stop(); }
+function load(fs) { stop(); frames = fs; go(0); }
+function play() {
+  if (timer) return stop();
+  if (at === frames.length - 1) go(0);
+  $('bPlay').textContent = 'Pause';
+  timer = setInterval(() => go(at + 1), +$('speed').value);
+}
+function toStage() { if (innerWidth < 900) document.querySelector('.stage').scrollIntoView({ block: 'start' }); }
+$('bBack').onclick = () => { stop(); go(at - 1); };
+$('bStep').onclick = () => { stop(); go(at + 1); };
+$('bEnd').onclick = () => { stop(); go(frames.length - 1); };
+$('bPlay').onclick = play;
+$('bReset').onclick = () => { stop(); reset(); };
+$('speed').onchange = () => { if (timer) { stop(); play(); } };
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; if (frames.length) draw(frames[at]); } });
+const same = (got, want, what) => { if (String(got) !== String(want)) throw new Error(`${what}: got ${got}, want ${want}`); };
+// ---- Python numbers and values. int = BigInt, float = Number, so 2 and 2.0 stay different. ----
+class PyErr extends Error { constructor(type, msg) { super(msg); this.type = type; } }  // an error real Python gives too
+class Limit extends Error {}                                                            // something this page does not support
+const isInt = v => typeof v === 'bigint', isFloat = v => typeof v === 'number', isStr = v => typeof v === 'string';
+const isNum = v => isInt(v) || isFloat(v) || typeof v === 'boolean';
+const typeName = v => v === null ? 'NoneType' : isInt(v) ? 'int' : isFloat(v) ? 'float' : isStr(v) ? 'str' : typeof v === 'boolean' ? 'bool' : v.k;
+function floatRepr(x) {
+  if (x === 0) return Object.is(x, -0) ? '-0.0' : '0.0';
+  const [m, e] = Math.abs(x).toExponential().split('e'), d = m.replace('.', ''), k = +e;
+  const s = k < -4 || k >= 16 ? d[0] + (d.length > 1 ? '.' + d.slice(1) : '') + 'e' + (k < 0 ? '-' : '+') + String(Math.abs(k)).padStart(2, '0')
+    : k < 0 ? '0.' + '0'.repeat(-k - 1) + d
+    : d.length <= k + 1 ? d.padEnd(k + 1, '0') + '.0' : d.slice(0, k + 1) + '.' + d.slice(k + 1);
+  return (x < 0 ? '-' : '') + s;
+}
+function strRepr(s) {
+  const q = s.includes("'") && !s.includes('"') ? '"' : "'";
+  return q + [...s].map(c => c === q || c === '\\' ? '\\' + c : c === '\n' ? '\\n' : c === '\t' ? '\\t' : c === '\r' ? '\\r'
+    : c !== ' ' && /[\p{C}\p{Z}]/u.test(c) ? (n => n < 256 ? '\\x' + n.toString(16).padStart(2, '0') : '\\u' + n.toString(16).padStart(4, '0'))(c.codePointAt(0)) : c).join('') + q;
+}
+function repr(v) {
+  if (v === null) return 'None';
+  if (typeof v === 'boolean') return v ? 'True' : 'False';
+  if (isInt(v)) return String(v);
+  if (isFloat(v)) return floatRepr(v);
+  if (isStr(v)) return strRepr(v);
+  if (v.k === 'tuple') return '(' + v.v.map(repr).join(', ') + (v.v.length === 1 ? ',' : '') + ')';
+  if (v.k === 'list') return '[' + v.v.map(repr).join(', ') + ']';
+  if (v.k === 'range') return `range(${v.a[0]}, ${v.a[1]}${v.a[2] === 1n ? '' : ', ' + v.a[2]})`;
+  return `<function ${v.name}>`;
+}
+const str = v => isStr(v) ? v : repr(v);
+const truth = v => v === null ? false : typeof v === 'boolean' ? v : isInt(v) ? v !== 0n : isFloat(v) ? v !== 0 : isStr(v) ? v !== '' : v.v ? v.v.length > 0 : true;
+const bits = n => (n < 0n ? -n : n).toString(2).length;
+const abs = n => n < 0n ? -n : n;
+// n / d as the nearest float, worked out with whole numbers so that no rounding step is lost
+function ratio(n, d) {
+  const neg = (n < 0n) !== (d < 0n); n = abs(n); d = abs(d);
+  if (n === 0n) return neg ? -0 : 0;
+  const k = bits(n) - bits(d) - 66, a = k < 0 ? n << BigInt(-k) : n, b = k > 0 ? d << BigInt(k) : d;
+  if (Math.abs(k) > 900) throw new Limit('That result is too large or too small for this page.');
+  let q = a / b; if (a % b) q |= 1n;
+  return (neg ? -1 : 1) * Number(q) * 2 ** k;
+}
+function exact(x) { let d = 1n; while (!Number.isInteger(x)) { x *= 2; d *= 2n; } return [BigInt(x), d]; }
+function floorDiv(a, b) { const q = a / b; return a % b && (a < 0n) !== (b < 0n) ? q - 1n : q; }
+function ok(v) { // keep results small enough to read; Python itself has no limit for int
+  if (isInt(v) && abs(v) >= 10n ** 40n) throw new Limit('That whole number has more than 40 digits. Python can handle it, but this page cannot show it. Use smaller numbers.');
+  if (isFloat(v) && !Number.isFinite(v)) throw new Limit('That number is too large for this page. Use smaller numbers.');
+  return v;
+}
+function power(a, b) {
+  if (isFloat(b) && b === 0.5 && a >= 0) return Math.sqrt(Number(a));
+  if (!isInt(b) && !Number.isInteger(b)) throw new Limit('This page works out powers with a whole number, or 0.5, on the right of **.');
+  const asInt = isInt(a) && isInt(b) && b >= 0n, e = BigInt(b), zero = isInt(a) ? a === 0n : a === 0;
+  if (zero && e < 0n) throw new PyErr('ZeroDivisionError', '0.0 cannot be raised to a negative power');
+  if (zero && !asInt) return e === 0n ? 1 : e % 2n ? Number(a) : 0;
+  const [n, d] = isInt(a) ? [a, 1n] : exact(a), m = abs(e);
+  if (m * BigInt(Math.max(bits(n), bits(d))) > 20000n) { if (bits(n) === 1 && d === 1n) { const r = n === 0n ? 0n : n ** (m % 2n || 2n); return asInt ? r : Number(r); } throw new Limit('That power is too large for this page. Use smaller numbers.'); }
+  return asInt ? n ** m : e < 0n ? ratio(d ** m, n ** m) : ratio(n ** m, d ** m);
+}
+function less(op, a, b) {
+  if (isStr(a)) { const x = [...a], y = [...b]; let i = 0; while (i < x.length && i < y.length && x[i] === y[i]) i++;
+    const p = i < x.length ? x[i].codePointAt(0) : -1, q = i < y.length ? y[i].codePointAt(0) : -1; return less(op, BigInt(p), BigInt(q)); }
+  return op === '<' ? a < b : op === '>' ? a > b : op === '<=' ? a <= b : a >= b;
+}
+const unbool = v => typeof v === 'boolean' ? (v ? 1n : 0n) : v;
+function equal(a, b) {
+  if (isNum(a) && isNum(b)) return unbool(a) == unbool(b);   // == compares 2 and 2.0 by value, exactly
+  if (typeName(a) !== typeName(b)) return false;
+  if (a === null || isStr(a)) return a === b;
+  if (a.v && b.v) return a.v.length === b.v.length && a.v.every((x, i) => equal(x, b.v[i]));
+  return a === b;
+}
+function contains(x, box) {
+  if (isStr(box)) { if (!isStr(x)) throw new PyErr('TypeError', `'in <string>' requires string as left operand, not ${typeName(x)}`); return box.includes(x); }
+  if (box && box.v) return box.v.some(y => equal(x, y));
+  throw new PyErr('TypeError', `argument of type '${typeName(box)}' is not iterable`);
+}
+function compare(op, a, b) {
+  if (op === '==') return equal(a, b);
+  if (op === '!=') return !equal(a, b);
+  if (op === 'in') return contains(a, b);
+  if (op === 'not in') return !contains(a, b);
+  if (isNum(a) && isNum(b)) return less(op, unbool(a), unbool(b));
+  if (isStr(a) && isStr(b)) return less(op, a, b);
+  if (typeName(a) === typeName(b) && (a?.k === 'list' || a?.k === 'tuple')) throw new Limit('This page does not compare whole lists or tuples with < or >.');
+  throw new PyErr('TypeError', `'${op}' not supported between instances of '${typeName(a)}' and '${typeName(b)}'`);
+}
+function binary(op, x, y, shown = op) {
+  const bad = () => new PyErr('TypeError', `unsupported operand type(s) for ${shown === '**' ? '** or pow()' : shown}: '${typeName(x)}' and '${typeName(y)}'`);
+  if (!isNum(x) || !isNum(y)) {
+    const seq = v => isStr(v) || v?.k === 'list' || v?.k === 'tuple', whole = v => isInt(v) || typeof v === 'boolean';
+    if (op === '%' && isStr(x)) throw new Limit('This page does not support % with text.');
+    if (op === '+' && seq(x)) {
+      if (typeName(x) !== typeName(y)) throw new PyErr('TypeError', `can only concatenate ${typeName(x)} (not "${typeName(y)}") to ${typeName(x)}`);
+      return isStr(x) ? x + y : { k: x.k, v: [...x.v, ...y.v] };
+    }
+    if (op === '*' && (seq(x) || seq(y))) {
+      const [s, n] = seq(x) ? [x, y] : [y, x];
+      if (!whole(n)) throw new PyErr('TypeError', `can't multiply sequence by non-int of type '${typeName(n)}'`);
+      const t = Number(unbool(n)) < 0 ? 0 : Number(unbool(n));
+      if (t * (isStr(s) ? s.length : s.v.length) > 500) throw new Limit('That text is too long for this page.');
+      return isStr(s) ? s.repeat(t) : { k: s.k, v: Array(t).fill(s.v).flat() };
+    }
+    throw bad();
+  }
+  const a = unbool(x), b = unbool(y), ints = isInt(a) && isInt(b);
+  if ('&|^<<>>'.includes(op)) {
+    if (!ints) throw bad();
+    if (op === '<<' || op === '>>') {
+      if (b < 0n) throw new PyErr('ValueError', 'negative shift count');
+      if (b > 200n) throw new Limit('Please shift by 200 places or fewer.');
+      return ok(op === '<<' ? a << b : a >> b);
+    }
+    const r = op === '&' ? a & b : op === '|' ? a | b : a ^ b;
+    return typeof x === 'boolean' && typeof y === 'boolean' ? r === 1n : r;
+  }
+  if (op === '**') return ok(power(a, b));
+  if ('/%'.includes(op[0]) && b == 0) {
+    throw new PyErr('ZeroDivisionError', op === '/' ? (ints ? 'division by zero' : 'float division by zero')
+      : op === '//' ? (ints ? 'integer division or modulo by zero' : 'float floor division by zero') : (ints ? 'integer modulo by zero' : 'float modulo'));
+  }
+  if (ints) return ok(op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : op === '/' ? ratio(a, b)
+    : op === '//' ? floorDiv(a, b) : a - floorDiv(a, b) * b);
+  const p = Number(a), q = Number(b);
+  if (op === '+') return ok(p + q); if (op === '-') return ok(p - q); if (op === '*') return ok(p * q); if (op === '/') return ok(p / q);
+  let m = p % q, d = (p - m) / q;                       // the same steps as Python's float floor division
+  if (m) { if ((q < 0) !== (m < 0)) { m += q; d -= 1; } } else m = q < 0 ? -0 : 0;
+  if (op === '%') return m;
+  if (!d) return p / q < 0 || Object.is(p / q, -0) ? -0 : 0;
+  const f = Math.floor(d); return ok(d - f > 0.5 ? f + 1 : f);
+}
+function unary(op, x) {
+  if (op === 'not') return !truth(x);
+  const v = unbool(x);
+  if (!isNum(x) || (op === '~' && !isInt(v))) throw new PyErr('TypeError', `bad operand type for unary ${op}: '${typeName(x)}'`);
+  return op === '-' ? -v : op === '~' ? ~v : v;
+}
+// round(x, n): to the nearest; an exact tie goes to the even digit, as in Python
+function pyRound(x, n) {
+  if (!isNum(x)) throw new PyErr('TypeError', `type ${typeName(x)} doesn't define __round__ method`);
+  x = unbool(x); const [p, q] = isInt(x) ? [x, 1n] : exact(x), k = n === undefined ? 0n : n;
+  if (k < 0n || k > 15n) throw new Limit('This page rounds to 0 to 15 decimal places.');
+  if (isInt(x)) return x;
+  const t = p * 10n ** k; let r = floorDiv(t, q); const twice = 2n * (t - r * q);
+  if (twice > q || (twice === q && r % 2n)) r += 1n;
+  return n === undefined ? r : r === 0n ? (x < 0 || Object.is(x, -0) ? -0 : 0) : ratio(r, 10n ** k);
+}
+// ---- reading Python text: a tokenizer and an expression parser (no eval) ----
+const WORDS = new Set('and or not in is if elif else while for break continue pass def return global nonlocal True False None class import from with as try except finally raise del lambda yield assert async await'.split(' '));
+function tokens(src) {
+  const out = []; let i = 0;
+  while (i < src.length) {
+    const rest = src.slice(i); let m;
+    if ((m = /^[ ]+/.exec(rest))) { i += m[0].length; continue; }
+    if (rest[0] === '#') break;
+    if ((m = /^(\d[\w.]*|\.\d\w*)/.exec(rest))) {
+      const t = m[0]; let v;
+      if (/^(0|[1-9]\d*|0+)$/.test(t)) v = BigInt(t);
+      else if (/^0[bB][01]+$/.test(t)) v = BigInt(t);
+      else if (/^(\d+\.\d*|\.\d+)$/.test(t)) v = Number(t);
+      else if (/^0\d+$/.test(t)) throw new Limit(`Python does not allow a whole number to start with 0: ${t}`);
+      else throw new Limit(`This page cannot read the number ${t}.`);
+      ok(v); out.push({ k: 'num', v, t, s: i, e: i += t.length }); continue;
+    }
+    if ((m = /^[fFrRbBuU]{1,2}(?=["'])/.exec(rest))) throw new Limit(`This page does not support ${m[0]}"..." text. Use plain quotes.`);
+    if ((m = /^("""|''')(.*?)\1/.exec(rest)) && !m[2].includes('\\')) { out.push({ k: 'str', v: m[2], t: m[0], s: i, e: i += m[0].length }); continue; }
+    if (/^("""|''')/.test(rest)) throw new Limit('This page supports text in triple quotes only when it starts and ends on the same line.');
+    if ((m = /^[A-Za-z_]\w*/.exec(rest))) { out.push({ k: WORDS.has(m[0]) ? 'op' : 'name', t: m[0], s: i, e: i += m[0].length }); continue; }
+    if (rest[0] === '"' || rest[0] === "'") {
+      const q = rest[0]; let j = 1, v = '';
+      while (j < rest.length && rest[j] !== q) {
+        if (rest[j] === '\\') {
+          const c = rest[j + 1], x = { n: '\n', t: '\t', '\\': '\\', "'": "'", '"': '"' }[c];
+          if (x === undefined) throw new Limit('In text, this page knows only the escapes \\n \\t \\\\ \\\' and \\".');
+          v += x; j += 2;
+        } else v += rest[j++];
+      }
+      if (j >= rest.length) throw new Limit('A text starts with a quote but has no closing quote.');
+      out.push({ k: 'str', v, t: rest.slice(0, j + 1), s: i, e: i += j + 1 }); continue;
+    }
+    if ((m = /^(\*\*=|\/\/=|<<=|>>=|\*\*|\/\/|<<|>>|<=|>=|==|!=|[-+*\/%&|^]=|[-+*\/%&|^~<>()\[\],:.=])/.exec(rest))) { out.push({ k: 'op', t: m[0], s: i, e: i += m[0].length }); continue; }
+    throw new Limit(`This page cannot read the character ${rest[0]}`);
+  }
+  out.push({ k: 'end', t: 'the end of the line', s: src.length, e: src.length });
+  return out;
+}
+const LEVEL = { '**': 2, '*': 4, '/': 4, '//': 4, '%': 4, '+': 5, '-': 5, '<<': 6, '>>': 6, '&': 7, '^': 8, '|': 9 };
+class Parser {
+  constructor(src) { this.src = src; this.ts = tokens(src); this.i = 0; }
+  get t() { return this.ts[this.i]; }
+  is(...w) { return this.t.k === 'op' && w.includes(this.t.t); }
+  take(w) { if (this.is(w)) return this.ts[this.i++]; return null; }
+  need(w) { const t = this.take(w); if (!t) throw new Limit(`Expected ${w} but found ${this.t.t}.`); return t; }
+  done() { if (this.t.k !== 'end') throw new Limit(`This page cannot read the text from "${this.src.slice(this.t.s).trim()}".`); }
+  node(s, o) { return { ...o, s, e: this.ts[this.i - 1].e }; }
+  list(close) { // a, b, c  with an optional last comma
+    const xs = []; while (!this.is(close)) { xs.push(this.or()); if (!this.take(',')) break; } this.need(close); return xs;
+  }
+  tuple() { // a, b  without brackets
+    const s = this.t.s, x = this.or(); if (!this.is(',')) return x;
+    const xs = [x]; while (this.take(',')) { if (this.t.k === 'end' || this.is('=')) break; xs.push(this.or()); }
+    return this.node(s, { t: 'tuple', xs });
+  }
+  or() { const s = this.t.s; let l = this.and(); while (this.take('or')) l = { t: 'or', l, r: this.and(), s, e: this.ts[this.i - 1].e };
+    if (this.is('if')) throw new Limit('This page does not support "x if test else y".'); return l; }
+  and() { const s = this.t.s; let l = this.not(); while (this.take('and')) l = { t: 'and', l, r: this.not(), s, e: this.ts[this.i - 1].e }; return l; }
+  not() { const s = this.t.s; return this.take('not') ? this.node(s, { t: 'un', op: 'not', x: this.not() }) : this.cmp(); }
+  cmpOp() {
+    if (this.is('<', '>', '<=', '>=', '==', '!=', 'in')) return this.ts[this.i++].t;
+    if (this.is('not')) { this.i++; this.need('in'); return 'not in'; }
+    if (this.is('is')) throw new Limit('This page does not support is.');
+    return null;
+  }
+  cmp() { const s = this.t.s, xs = [this.bin(9)], ops = []; let o; while ((o = this.cmpOp())) { ops.push(o); xs.push(this.bin(9)); }
+    return ops.length ? this.node(s, { t: 'cmp', ops, xs }) : xs[0]; }
+  bin(lv) { // levels 9 to 4 of the precedence table, all left to right
+    if (lv < 4) return this.unary();
+    const s = this.t.s; let l = this.bin(lv - 1);
+    while (this.t.k === 'op' && LEVEL[this.t.t] === lv) { const op = this.ts[this.i++].t; l = this.node(s, { t: 'bin', op, l, r: this.bin(lv - 1) }); }
+    return l;
+  }
+  unary() { const s = this.t.s; if (this.is('-', '+', '~')) { const op = this.ts[this.i++].t; return this.node(s, { t: 'un', op, x: this.unary() }); } return this.pow(); }
+  pow() { const s = this.t.s, l = this.post(); return this.take('**') ? this.node(s, { t: 'bin', op: '**', l, r: this.unary() }) : l; }
+  post() {
+    const s = this.t.s; let x = this.atom();
+    for (;;) {
+      if (this.take('(')) {
+        const args = [], kw = [];
+        while (!this.is(')')) {
+          if (this.t.k === 'name' && this.ts[this.i + 1].t === '=') { const n = this.t.t; this.i += 2; kw.push([n, this.or()]); }
+          else { if (kw.length) throw new Limit('SyntaxError: positional argument follows keyword argument'); args.push(this.or()); }
+          if (!this.take(',')) break;
+        }
+        this.need(')'); x = this.node(s, { t: 'call', f: x, args, kw });
+      } else if (this.take('[')) {
+        const i = this.or(); if (this.is(':')) throw new Limit('This page does not support slices.');
+        this.need(']'); x = this.node(s, { t: 'index', x, i });
+      } else if (this.take('.')) { if (this.t.k !== 'name') throw new Limit('Expected a name after the dot.'); const name = this.ts[this.i++].t; x = this.node(s, { t: 'attr', x, name }); }
+      else return x;
+    }
+  }
+  atom() {
+    const t = this.t, s = t.s;
+    if (t.k === 'num' || t.k === 'str') { this.i++; return this.node(s, { t: 'val', v: t.v }); }
+    if (t.k === 'name') { this.i++; return this.node(s, { t: 'name', n: t.t }); }
+    if (t.k === 'op' && ['True', 'False', 'None'].includes(t.t)) { this.i++; return this.node(s, { t: 'val', v: { True: true, False: false, None: null }[t.t] }); }
+    if (this.take('(')) {
+      if (this.take(')')) return this.node(s, { t: 'tuple', xs: [] });
+      const x = this.or(); if (this.take(')')) return this.node(s, { t: 'paren', x });
+      if (!this.is(',')) this.need(')'); this.need(','); return this.node(s, { t: 'tuple', xs: [x, ...this.list(')')] });
+    }
+    if (this.take('[')) { const xs = this.list(']'); return this.node(s, { t: 'list', xs }); }
+    throw new Limit(t.k === 'end' ? 'Something is missing at the end of the line.' : `This page did not expect ${t.t} here.`);
+  }
+}
+
+// [name, text before (null: no file), mode, lines]
+const EX = [
+  ['Write, then read (tasks.txt)', null, 'w+', 'f.write("Pay college fee\\nBuy notebook\\n")\nf.read()\nf.seek(0)\nf.read()'],
+  ['Remember a place (menu.txt)', 'Momo\nChowmein\nThukpa\n', 'r', 'f.tell()\nf.readline()\npos = f.tell()\nf.readline()\nf.seek(0, 2)\nf.read()\nf.seek(pos)\nf.readline()'],
+  ['Append and read (log_a.txt)', 'Day 1\nDay 2\n', 'a+', 'f.read()\nf.seek(0)\nf.read()'],
+  ['Visitor counter (visits.txt)', '99\n', 'r+', 'f.read()\nf.seek(0)\nf.write("100\\n")\nf.truncate()'],
+  ['r+ only overwrites (visits.txt)', '100\n', 'r+', 'f.write("7")\nf.seek(0)\nf.read()'],
+  ['Back from the end: text mode (error)', 'Momo\nChowmein\nThukpa\n', 'r', 'f.seek(-7, 2)'],
+  ['Back from the end: binary (roll.bin)', 'ROLL-2026-042', 'rb', 'f.seek(-3, 2)\nf.read()'],
+  ['Characters and bytes (greet.txt)', null, 'w+', 'f.write("Namaste नमस्ते")\nf.tell()\nf.seek(8)\nf.read()\nf.seek(9)\nf.read()'],
+  ['Your turn (city.txt)', 'Kathmandu\nPokhara\n', 'r', 'f.read(4)\nf.tell()\nf.readline()\npos = f.tell()\nf.readline()\nf.seek(0, 2)\nf.read()\nf.seek(pos)\nf.readline()'],
+];
+const code = s => `<code>${esc(s)}</code>`;
+const bytesRepr = b => { const s = b.map(x => x === 10 ? '\\n' : x === 13 ? '\\r' : x === 9 ? '\\t' : x === 92 ? '\\\\' : x >= 32 && x < 127 ? String.fromCharCode(x) : '\\x' + x.toString(16).padStart(2, '0')).join('');
+  return s.includes("'") && !s.includes('"') ? `b"${s}"` : `b'${s.replace(/'/g, "\\'")}'`; };
+const size = b => b < 0x80 ? 1 : b >= 0xc2 && b < 0xe0 ? 2 : b >= 0xe0 && b < 0xf0 ? 3 : b >= 0xf0 && b < 0xf5 ? 4 : 0;
+
+class File {
+  constructor(mode, text, os) {
+    this.mode = mode; this.nl = os === 'rn' ? [13, 10] : [10]; this.bin = mode === 'rb';
+    this.data = text === null || mode[0] === 'w' ? [] : this.encode(text);
+    this.pos = mode[0] === 'a' ? this.data.length : 0; this.ahead = null; this.open = true;
+  }
+  encode(s) { return [...s].flatMap(c => c === '\n' ? this.nl : [...new TextEncoder().encode(c)]); }
+  get reads() { return this.mode === 'r' || this.mode === 'rb' || this.mode.includes('+'); }
+  get writes() { return !['r', 'rb'].includes(this.mode); }
+  check() { // a text file must hold whole characters from the pointer on
+    for (let i = this.pos; i < this.data.length;) {
+      const n = size(this.data[i]), b = this.data.slice(i, i + n), rel = i - this.pos, hex = '0x' + this.data[i].toString(16);
+      let k = 1; while (k < n && k < b.length && (b[k] & 0xc0) === 0x80) k++;
+      if (n === 0 || k < n) { const why = n === 0 ? 'invalid start byte' : k >= b.length ? 'unexpected end of data' : 'invalid continuation byte';
+        throw new PyErr('UnicodeDecodeError', `'utf-8' codec can't decode ${k > 1 ? `bytes in position ${rel}-${rel + k - 1}` : `byte ${hex} in position ${rel}`}: ${why}`); }
+      i += n;
+    }
+  }
+  take(max, line) { // read forward; returns the value and the bytes used
+    if (!this.reads) throw new PyErr('io.UnsupportedOperation', 'not readable');
+    const from = this.pos, d = this.data; let out = '', n = 0;
+    if (this.bin) { let e = from; while (e < d.length && e - from < max) { if (line && d[e++] === 10) break; if (!line) e++; } this.pos = Math.max(from, e); return [bytesRepr(d.slice(from, this.pos)), from]; }
+    if (max > 0) this.check();
+    while (this.pos < d.length && n < max) {
+      const crlf = d[this.pos] === 13, w = crlf ? (d[this.pos + 1] === 10 ? 2 : 1) : size(d[this.pos]);
+      const c = crlf ? '\n' : new TextDecoder().decode(new Uint8Array(d.slice(this.pos, this.pos + w))); this.pos += w; out += c; n++; if (line && c === '\n') break;
+    }
+    if (max > 0) this.ahead = d.length;   // Python reads a text file ahead in large pieces
+    return [strRepr(out), from];
+  }
+  write(s) {
+    if (!this.writes) throw new PyErr('io.UnsupportedOperation', this.bin ? 'write' : 'not writable');
+    const jump = this.mode[0] === 'a' ? this.data.length : this.ahead ?? this.pos, from = jump, moved = jump !== this.pos, b = this.encode(s);
+    if (s) { this.data.splice(from, b.length, ...b); this.pos = from + b.length; } else this.pos = this.ahead ?? this.pos;
+    this.ahead = null; return { from: s ? from : this.pos, moved: moved && s !== '', n: [...s].length };
+  }
+  seek(n, w) {
+    const end = this.data.length;
+    if (![0, 1, 2].includes(w)) throw new PyErr('ValueError', this.bin ? `whence value ${w} unsupported` : `invalid whence (${w}, should be 0, 1 or 2)`);
+    if (!this.bin && w === 1 && n) throw new PyErr('io.UnsupportedOperation', "can't do nonzero cur-relative seeks");
+    if (!this.bin && w === 2 && n) throw new PyErr('io.UnsupportedOperation', "can't do nonzero end-relative seeks");
+    if (!this.bin && w === 0 && n < 0) throw new PyErr('ValueError', `negative seek position ${n}`);
+    const to = (w === 0 ? 0 : w === 1 ? this.pos : end) + n;
+    if (to < 0) throw new PyErr('OSError', '[Errno 22] Invalid argument');
+    if (to > end) throw new Limit(`Position ${to} is past the end of the file (${end} bytes). Python allows it, but this page shows only positions 0 to ${end}.`);
+    this.pos = to; this.ahead = null; return to;
+  }
+  truncate() {
+    if (!this.writes) throw new PyErr('io.UnsupportedOperation', 'truncate');
+    const to = this.ahead ?? this.pos, cut = this.data.length - to, early = to !== this.pos; this.data.length = to; return { to, cut, early };
+  }
+}
+function parseLine(src) {
+  const p = new Parser(src), name = p.t.k === 'name' && p.ts[1].t === '=' ? p.t.t : null; if (name) p.i = 2;
+  const x = p.or(); p.done();
+  if (name === 'f') throw new Limit('The name f is already the file. Use another name, such as pos.');
+  if (x.t !== 'call' || x.f.t !== 'attr' || x.f.x.t !== 'name' || x.f.x.n !== 'f' || x.kw.length) throw new Limit('Each line must use the file f, such as f.read() or pos = f.tell().');
+  const lim = { read: [0, 1], readline: [0, 0], write: [1, 1], tell: [0, 0], seek: [1, 2], truncate: [0, 0], close: [0, 0] }[x.f.name];
+  if (!lim) throw new Limit(`This page does not know f.${x.f.name}().`);
+  if (x.args.length < lim[0] || x.args.length > lim[1]) throw new Limit(`f.${x.f.name}() has the wrong number of values in the brackets for this page.`);
+  return { src, name, m: x.f.name, args: x.args };
+}
+function begin() {
+  $('err').textContent = '';
+  try {
+    const mode = $('mode').value, text = $('have').checked ? $('text').value : null, lines = $('src').value.split('\n').map(s => s.trim()).filter(s => s && s[0] !== '#');
+    if (!lines.length) throw new Limit('Type at least one line to run.'); if (lines.length > 20) throw new Limit('Use at most 20 lines.');
+    const cmds = lines.map((l, i) => { try { return parseLine(l); } catch (e) { if (e instanceof Limit) e.message = `Line ${i + 1}: ${e.message}`; throw e; } });
+    load(work(mode, text, $('os').value, cmds)); return true;
+  } catch (e) { if (!(e instanceof Limit)) throw e; $('err').textContent = e.message; return false; }
+}
+function work(mode, text, os, cmds) {
+  const out = [], log = [], V = new Map(), fname = mode === 'rb' ? 'data.bin' : 'data.txt'; let f;
+  const push = (msg, o = {}) => out.push({ msg, log: log.map(l => ({ ...l })), data: f ? [...f.data] : [], pos: f ? f.pos : null, mode, vars: [...V], gave: null, ...o });
+  log.push({ t: `>>> f = open("${fname}", "${mode}"${mode === 'rb' ? '' : ', encoding="utf-8"'})` });
+  if (text === null && mode[0] === 'r') { log.push({ t: `FileNotFoundError: [Errno 2] No such file or directory: '${fname}'`, r: 1 }); push(`The file does not exist. Mode ${code(mode)} does not create it, so Python raises <b>FileNotFoundError</b>.`, { kind: 'bad' }); return out; }
+  f = new File(mode, text, os); if (f.data.length > 90) throw new Limit('Please keep the file to 90 bytes or fewer, so that it fits in the picture.');
+  push(`${text === null ? 'The file did not exist, so Python made a new, empty one.' : mode[0] === 'w' ? `Mode ${code(mode)} <b>empties</b> the file when it opens it.` : mode[0] === 'a' ? 'The old text is kept. The pointer starts at the <b>end</b>.' : 'The file is open. The pointer starts at position 0.'} Predict the result of each line, then press Step.`, { kind: text !== null && mode[0] === 'w' && text ? 'warn' : '' });
+  const value = x => x.t === 'val' ? x.v : x.t === 'paren' ? value(x.x) : x.t === 'un' ? unary(x.op, value(x.x)) : x.t === 'bin' ? binary(x.op, value(x.l), value(x.r))
+    : x.t === 'name' ? (V.has(x.n) ? V.get(x.n) : (() => { throw new PyErr('NameError', `name '${x.n}' is not defined`); })()) : (() => { throw new Limit('Use plain numbers, text or a saved name in the brackets.'); })();
+  const whole = v => { if (!isInt(v)) throw new Limit('Use a whole number here.'); return Number(v); };
+  for (const c of cmds) {
+    log.push({ t: '>>> ' + c.src });
+    try {
+      const a = c.args.map(value), done = (v, msg, o) => { if (c.name) { V.set(c.name, v); msg += ` The result is kept in ${code(c.name)}.`; } else if (v !== null) log.push({ t: o?.text ?? repr(v), r: 1 }); push(msg, { gave: v === null ? 'None' : o?.text ?? repr(v), ...o }); };
+      if (!f.open && !(f.bin && c.m === 'write')) throw c.m === 'close' ? null : new PyErr('ValueError', !f.bin ? 'I/O operation on closed file.' : c.m === 'tell' ? 'I/O operation on closed file' : `${c.m} of closed file`);
+      if (c.m === 'read' || c.m === 'readline') {
+        if (c.name) throw new Limit('This page keeps only numbers in names. Write the line without a name.');
+        const max = c.m === 'readline' || !a.length || (a[0] = whole(a[0])) < 0 ? Infinity : a[0], old = f.pos, [t] = f.take(max, c.m === 'readline'), none = t === "''" || t === "b''";
+        done(0n, none ? (max === 0 ? 'You asked for 0 characters, so you get an empty string.' : `The pointer is already at the <b>end of the file</b>, so there is nothing left to read: ${code(t)}.${f.data.length ? ` Use ${code('f.seek(0)')} to go back to the start.` : ''}`)
+          : `${c.m === 'readline' ? 'Read from the pointer to the end of this line' : max === Infinity ? 'Read from the pointer to the end of the file' : `Read ${max} ${f.bin ? 'bytes' : 'characters'} from the pointer`}. The pointer moved from ${old} to <b>${f.pos}</b>.`, { text: t, read: [old, f.pos], kind: none ? 'warn' : '' });
+      } else if (c.m === 'write') {
+        if (!isStr(a[0])) throw new PyErr('TypeError', `write() argument must be str, not ${typeName(a[0])}`);
+        const before = f.data.length, old = f.pos, r = f.write(a[0]); if (f.data.length > 90) throw new Limit('The file is now longer than 90 bytes and does not fit in the picture.');
+        done(BigInt(r.n), `${r.moved ? (mode[0] === 'a' ? `In mode ${code(mode)} every write goes to the <b>end</b>, wherever the pointer was. ` : `Careful: you were reading at position ${old}. Python had already read ahead to the end of the file, so this text goes to the <b>end</b>. Call ${code('f.seek()')} between reading and writing. `) : ''}Wrote ${r.n} character${r.n === 1 ? '' : 's'}, which is ${f.pos - r.from} byte${f.pos - r.from === 1 ? '' : 's'}.${r.from < before ? ' The old text under them is <b>overwritten</b>, not pushed along.' : ''} The pointer is now at <b>${f.pos}</b>.`, { wrote: [r.from, f.pos], kind: r.moved ? 'warn' : '' });
+      } else if (c.m === 'tell') done(BigInt(f.pos), `The pointer is at position <b>${f.pos}</b>. ${code('tell()')} only looks; nothing moves.`);
+      else if (c.m === 'seek') { const n = whole(a[0]), w = a.length > 1 ? whole(a[1]) : 0, old = f.pos; f.seek(n, w); const inside = !f.bin && f.pos < f.data.length && size(f.data[f.pos]) === 0;
+        done(BigInt(f.pos), `Count from the ${['start', 'current position', 'end'][w]}: the pointer moves from ${old} to <b>${f.pos}</b>. Nothing is read or written.${inside ? ' This place is <b>inside</b> a character.' : ''}`, { kind: inside ? 'warn' : '' }); }
+      else if (c.m === 'truncate') { const r = f.truncate(); done(BigInt(r.to), r.cut ? `Cut the file at position ${r.to}: the last ${r.cut} byte${r.cut === 1 ? ' is' : 's are'} deleted.` : r.early ? `Careful: you were in the middle of reading, and Python had already read ahead to the end of the file. So nothing is cut off. Call ${code(`f.seek(${f.pos})`)} first.` : 'There is nothing after the pointer, so nothing is cut off.', { kind: r.early ? 'warn' : '' }); }
+      else { f.open = false; done(null, 'The file is closed. Everything is saved.'); }
+    } catch (e) {
+      if (e === null) { push('The file is already closed. Closing it again does nothing.'); continue; }
+      if (e instanceof PyErr) { log.push({ t: `${e.type}: ${e.message}`, r: 1 }); push(`Python raises <b>${e.type}: ${esc(e.message)}</b>${e.type === 'UnicodeDecodeError' ? ' The pointer is not at the start of a character, or a character was cut in two.' : /relative/.test(e.message) ? ` In text mode, only ${code('seek(0, 1)')} and ${code('seek(0, 2)')} are allowed here. Use mode ${code('rb')} for other moves.` : /not readable/.test(e.message) ? ` Mode ${code(mode)} does not allow reading.` : /not writable|^write$|truncate/.test(e.message) ? ` Mode ${code(mode)} does not allow changes.` : ''}`, { kind: 'bad', gave: `${e.type}: ${e.message}` }); return out; }
+      if (e instanceof Limit) { push(`<b>This page must stop here.</b> ${esc(e.message)}`, { kind: 'bad' }); return out; }
+      throw e;
+    }
+  }
+  return out;
+}
+function draw(f) {
+  const d = f.data, ptr = '<b class="ptr" aria-hidden="true"></b>', parts = [], within = (r, i) => r && i >= r[0] && i < r[1];
+  for (let i = 0; i < d.length;) {
+    let n = f.mode === 'rb' ? 1 : size(d[i]) || 1, g; if (i + n > d.length || d.slice(i + 1, i + n).some(b => (b & 0xc0) !== 0x80)) n = 1;
+    g = d[i] === 10 ? '\\n' : d[i] === 13 ? '\\r' : d[i] === 9 ? '\\t' : d[i] < 128 ? (d[i] === 32 ? '␣' : String.fromCharCode(d[i])) : n > 1 ? new TextDecoder().decode(new Uint8Array(d.slice(i, i + n))) : 'x' + d[i].toString(16);
+    if (/^\p{M}/u.test(g)) g = '◌' + g;
+    parts.push(`<div class="ch${d[i] === 10 || d[i] === 13 ? ' nl' : ''}${within(f.wrote, i) ? ' wr' : within(f.read, i) ? ' rd' : ''}"><span class="g">${esc(g)}</span><span class="p">${Array.from({ length: n }, (_, k) => `<i>${i + k}${f.pos === i + k ? ptr : ''}</i>`).join('')}</span></div>`); i += n;
+  }
+  if (f.pos !== null) parts.push(`<div class="ch eof"><span class="g">end</span><span class="p"><i>${d.length}${f.pos === d.length ? ptr : ''}</i></span></div>`);
+  $('file').innerHTML = parts.join(''); $('file').setAttribute('role', 'img'); $('file').setAttribute('aria-label', f.pos === null ? 'no file' : `${d.length} bytes, pointer at ${f.pos}`);
+  $('gave').textContent = f.gave === null ? 'Result: –' : 'Result: ' + f.gave;
+  $('code').innerHTML = '<code>' + f.log.map((l, i) => `<div class="${l.r ? '' : i === f.log.map(x => !x.r).lastIndexOf(true) ? 'on' : ''}">${esc(l.t)}</div>`).join('') + '</code>'; $('code').scrollTop = 1e6;
+  $('sM').textContent = f.mode; $('sP').textContent = f.pos ?? '–'; $('sN').textContent = d.length; $('sV').textContent = f.vars.map(([k, v]) => `${k} = ${v}`).join(', ') || '–';
+}
+$('ex').innerHTML = EX.map(x => `<option>${esc(x[0])}</option>`).join('');
+function reset() { const x = EX[$('ex').selectedIndex]; $('text').value = x[1] ?? ''; $('have').checked = x[1] !== null; $('mode').value = x[2]; $('src').value = x[3]; begin(); }
+$('ex').onchange = reset; $('os').onchange = begin; $('mode').onchange = begin; $('have').onchange = begin;
+$('text').addEventListener('input', () => { $('have').checked = true; });
+$('bStart').onclick = () => { if (begin()) toStage(); };
+reset();
+
+window.selfTest = async () => {
+  const results = () => { if ($('err').textContent) return $('err').textContent; const r = []; while (at < frames.length - 1) { $('bStep').click(); r.push($('gave').textContent.replace('Result: ', '')); } return r.join(' | '); };
+  const pick = (k, os = 'n') => { $('os').value = os; $('ex').selectedIndex = EX.findIndex(x => x[0].includes(k)); reset(); return results(); };
+  const run = (text, mode, src, os = 'n') => { $('os').value = os; $('text').value = text ?? ''; $('have').checked = text !== null; $('mode').value = mode; $('src').value = src; begin(); return results(); };
+  const all = "'Pay college fee\\nBuy notebook\\n'";
+  same(pick('tasks'), `29 | '' | 0 | ${all}`, 'tasks.txt'); same(pick('tasks', 'rn'), `29 | '' | 0 | ${all}`, 'tasks.txt on Windows');
+  go(1); same($('sP').textContent, '31', 'tell() on Windows'); pick('tasks'); go(1); same($('sP').textContent, '29', 'tell() on Linux');
+  same(pick('log_a'), "'' | 0 | 'Day 1\\nDay 2\\n'", 'log_a.txt');
+  same(pick('menu'), "0 | 'Momo\\n' | 5 | 'Chowmein\\n' | 21 | '' | 5 | 'Chowmein\\n'", 'menu.txt'); same(pick('menu', 'rn').split(' | ')[2], '6', 'menu.txt on Windows');
+  same(pick('counter'), "'99\\n' | 0 | 4 | 4", 'counter'); same(pick('overwrites'), "1 | 0 | '700\\n'", '700');
+  same(pick('text mode'), "io.UnsupportedOperation: can't do nonzero end-relative seeks", 'text mode'); same(pick('roll.bin'), "10 | b'042'", 'binary');
+  same(pick('greet'), "14 | 26 | 8 | 'नमस्ते' | 9 | UnicodeDecodeError: 'utf-8' codec can't decode byte 0xa4 in position 0: invalid start byte", 'greet.txt');
+  same(pick('city'), "'Kath' | 4 | 'mandu\\n' | 10 | 'Pokhara\\n' | 18 | '' | 10 | 'Pokhara\\n'", 'city.txt'); same(pick('city', 'rn'), "'Kath' | 4 | 'mandu\\n' | 11 | 'Pokhara\\n' | 20 | '' | 11 | 'Pokhara\\n'", 'city.txt on Windows');
+  same(run('Kathmandu\nPokhara\n', 'r', 'f.seek(10)\nf.readline()', 'rn'), "10 | '\\n'", 'typing the number is wrong on Windows');
+  same(run('100\n', 'r+', 'f.write("99\\n")\nf.seek(0)\nf.read()'), "3 | 0 | '99\\n\\n'", 'callout: without truncate');
+  same(run('100\n', 'r+', 'f.write("99\\n")\nf.truncate()\nf.seek(0)\nf.read()'), "3 | 3 | 0 | '99\\n'", 'callout: with truncate');
+  same(run('न', 'r+', 'f.write("7")\nf.read(0)'), "1 | ''", 'read(0) reads no bytes');
+  same(run('Rs 1500', 'r+', 'f.write("Rs 900")\nf.seek(0)\nf.read()'), "6 | 0 | 'Rs 9000'", 'check 3');
+  begin(); $('have').checked = false; $('mode').value = 'r'; begin(); same(/FileNotFoundError/.test($('msg').textContent), true, 'missing file');
+  same(run('abc', 'w', 'f.read()'), 'io.UnsupportedOperation: not readable', 'w cannot read'); same(run('abc', 'r', 'f.write("x")'), 'io.UnsupportedOperation: not writable', 'r cannot write');
+  same(run('abc', 'r', 'f.close()\nf.read()'), 'None | ValueError: I/O operation on closed file.', 'closed file'); same(/does not know f.readlines/.test(run('a', 'r', 'f.readlines()')), true, 'unknown method');
+  $('os').value = 'n'; $('ex').selectedIndex = 0; reset();
+};
+}
+</script>
+</body>
+</html>

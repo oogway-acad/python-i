@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitwise operators on bits</title>
+<meta name="description" content="Choose two whole numbers and an operator, and work out the answer one column of bits at a time. Covers and, or, xor, not, left shift and right shift.">
+<meta name="topic" content="3.3">
+<style>
+:root {
+  --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #dddbd5;
+  --accent: #2f6fdb; --accent-soft: #e3ecfb; --ok: #1f8a4c; --ok-soft: #e1f3e8;
+  --bad: #c8372d; --bad-soft: #fbe4e2; --warn: #96610f; --warn-soft: #fbf0dc;
+  --code-bg: #f1f0ec; --hl: #fff3b0; --on-accent: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141416; --panel: #1e1e21; --ink: #ececee; --muted: #9a9aa2; --line: #333338;
+    --accent: #6ea0ff; --accent-soft: #1f2c45; --ok: #4cc584; --ok-soft: #18321f;
+    --bad: #ff6b60; --bad-soft: #3a1d1b; --warn: #e3a94a; --warn-soft: #3a2d15;
+    --code-bg: #18181b; --hl: #4a4220; --on-accent: #10131a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { padding: 16px 16px 2px; max-width: 1180px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 2px; }
+header p { margin: 0; color: var(--muted); }
+main { max-width: 1180px; margin: 0 auto; padding: 12px 16px 32px;
+  display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.stage { order: -1; }
+@media (min-width: 900px) {
+  main { grid-template-columns: 270px minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+  .ctl { grid-row: 1 / span 2; }
+  .stage { order: 0; grid-column: 2 / span 2; }
+}
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+.panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+.panel h2:not(:first-child) { margin-top: 16px; }
+label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+input[type=text], input[type=number], select, textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--ink); font: inherit; min-width: 0; }
+.field { margin-bottom: 10px; }
+.row { display: flex; gap: 8px; margin-bottom: 10px; }
+.row > * { flex: 1; min-width: 0; }
+button { font: inherit; font-weight: 600; padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.wide { width: 100%; }
+.hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.err { color: var(--bad); font-size: 14px; margin: 8px 0 0; min-height: 0; }
+.err:empty { display: none; }
+.err, .msg, .ready, .box, #look, .v b { overflow-wrap: anywhere; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.bar button { min-width: 74px; }
+.bar select { width: auto; }
+.bar .count { color: var(--muted); font-size: 13px; margin-left: auto; white-space: nowrap; }
+.msg { min-height: 66px; width: 100%; padding: 9px 12px; border-radius: 8px; margin-bottom: 8px;
+  background: var(--accent-soft); font-size: 15px; }
+.msg.ok { background: var(--ok-soft); }
+.msg.bad { background: var(--bad-soft); }
+.msg.warn { background: var(--warn-soft); }
+@media (max-width: 899px) { .msg { min-height: 94px; } .bar button { flex: 1; } .bar button, .bar select { min-height: 42px; } }
+.legend { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+code { font: .93em ui-monospace, monospace; }
+.state { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font: 13px/1.5 ui-monospace, monospace; margin: 0; }
+.state dt { color: var(--muted); }
+.state dd { margin: 0; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border-radius: 8px; padding: 8px 0; margin: 0; overflow-x: auto;
+  font: 13px/1.55 ui-monospace, monospace; }
+pre code { display: block; width: max-content; min-width: 100%; font: inherit; }
+pre div { padding: 0 12px 0 9px; white-space: pre; border-left: 3px solid transparent; }
+pre div.on { background: var(--hl); border-left-color: var(--warn); }
+.log { font: 13px/1.5 ui-monospace, monospace; margin: 0; padding-left: 22px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line); }
+textarea { font: 13px/1.5 ui-monospace, monospace; resize: vertical; white-space: pre; }
+.two { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.two > div { min-width: 0; }
+.stage h2:not(:first-child) { margin-top: 14px; }
+.out { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 36px; padding: 8px 12px; }
+@media (max-width: 899px) { .stick { position: sticky; top: 0; z-index: 3; background: var(--panel); margin: -14px -14px 8px; padding: 10px 14px 1px; border-radius: 12px; } .stick .msg { max-height: 130px; overflow-y: auto; } }
+.bits { display: grid; grid-template-columns: 58px repeat(var(--n), minmax(0, 46px)); gap: 5px 4px; justify-content: center; align-items: center; margin: 10px 0; }
+.bits.wide { grid-template-columns: 40px repeat(16, minmax(0, 46px)); gap: 5px 2px; }
+.bits > * { text-align: center; font: 600 17px/1 ui-monospace, monospace; }
+.bits .lab { text-align: right; padding-right: 8px; font-size: 15px; overflow-wrap: anywhere; }
+.bits .pv { font-size: 12px; font-weight: 500; color: var(--muted); }
+.bits.wide .lab { font-size: 12px; padding-right: 2px; white-space: nowrap; }
+.bits.wide .pv { writing-mode: vertical-rl; justify-self: center; text-align: right; }
+.bits .b { border: 1.5px solid var(--line); border-radius: 6px; padding: 10px 0; }
+.bits.wide .b { padding: 10px 0; font-size: 14px; }
+.bits .b.one { background: var(--accent-soft); border-color: var(--accent); }
+.bits .b.now { outline: 3px solid var(--warn); outline-offset: 0; }
+.bits .b.q { border-style: dashed; color: var(--muted); }
+.bits .b.out { opacity: .45; text-decoration: line-through; }
+.bits .b.res.one { background: var(--ok-soft); border-color: var(--ok); }
+.bits hr { grid-column: 1 / -1; width: 100%; margin: 4px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bitwise operators on bits</h1>
+  <p>A bitwise operator works on the 0s and 1s of whole numbers, one column at a time.</p>
+</header>
+
+<main>
+  <section class="panel ctl" aria-label="Controls">
+    <h2>Numbers and operator</h2>
+    <div class="row">
+      <div><label for="a">a</label><input id="a" type="text" value="12" autocomplete="off" spellcheck="false"></div>
+      <div id="bBox"><label for="b" id="bName">b</label><input id="b" type="text" value="10" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div class="field"><label for="op">Operator</label><select id="op">
+      <option value="&amp;">a &amp; b : bitwise AND</option><option value="|">a | b : bitwise OR</option><option value="^">a ^ b : bitwise XOR</option>
+      <option value="~">~a : bitwise NOT</option><option value="&lt;&lt;">a &lt;&lt; b : left shift</option><option value="&gt;&gt;">a &gt;&gt; b : right shift</option></select></div>
+    <button id="bStart" class="primary wide">Start</button>
+    <p class="err" id="err" role="alert"></p>
+    <p class="hint">Use whole numbers from −128 to 127, or binary such as <code>0b1010</code>. For shifts, b is the number of places, 0 to 6.</p>
+  </section>
+
+  <section class="panel stage" aria-label="Bits, column by column">
+    <div class="stick"><div class="bar">
+      <button id="bBack">Back</button><button id="bStep" class="primary">Step</button><button id="bPlay">Play</button>
+      <button id="bEnd">End</button><button id="bReset">Reset</button>
+      <select id="speed" aria-label="Speed"><option value="3200">Slow</option><option value="1800" selected>Normal</option><option value="700">Fast</option></select>
+      <span class="count" id="count"></span>
+    </div>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div></div>
+    <div id="bits"></div>
+    <p class="hint" id="note"></p>
+  </section>
+
+  <section class="panel" aria-label="Rule"><h2>Rule</h2><p id="rule" style="margin:0"></p></section>
+  <section class="panel" aria-label="In Python"><h2>In Python</h2><pre class="out" id="py" tabindex="0"></pre></section>
+</main>
+
+<script>
+{ // block scope: short global names clash with the browser's own
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = n => String(n).replace('-', '−');
+
+// Every run is worked out first as a list of frames; the buttons only move along it.
+let frames = [], at = 0, timer = 0;
+function show() {
+  const f = frames[at];
+  $('msg').className = 'msg ' + (f.kind || ''); $('msg').innerHTML = f.msg;
+  $('count').textContent = `step ${at} of ${frames.length - 1}`;
+  $('bBack').setAttribute('aria-disabled', at === 0);
+  $('bStep').setAttribute('aria-disabled', at === frames.length - 1);
+  $('bEnd').setAttribute('aria-disabled', at === frames.length - 1);
+  if (f.code) $('code').innerHTML = '<code>' + f.code.map((l, i) =>
+    `<div${i === f.line ? ' class="on" aria-current="step"' : ''}>${esc(l) || ' '}</div>`).join('') + '</code>';
+  draw(f);
+}
+function stop() { clearInterval(timer); timer = 0; $('bPlay').textContent = 'Play'; }
+function go(i) { at = Math.max(0, Math.min(frames.length - 1, i)); show(); if (timer && at === frames.length - 1) stop(); }
+function load(fs) { stop(); frames = fs; go(0); }
+function play() {
+  if (timer) return stop();
+  if (at === frames.length - 1) go(0);
+  $('bPlay').textContent = 'Pause';
+  timer = setInterval(() => go(at + 1), +$('speed').value);
+}
+function toStage() { if (innerWidth < 900) document.querySelector('.stage').scrollIntoView({ block: 'start' }); }
+$('bBack').onclick = () => { stop(); go(at - 1); };
+$('bStep').onclick = () => { stop(); go(at + 1); };
+$('bEnd').onclick = () => { stop(); go(frames.length - 1); };
+$('bPlay').onclick = play;
+$('bReset').onclick = () => { stop(); reset(); };
+$('speed').onchange = () => { if (timer) { stop(); play(); } };
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; if (frames.length) draw(frames[at]); } });
+const same = (got, want, what) => { if (String(got) !== String(want)) throw new Error(`${what}: got ${got}, want ${want}`); };
+
+const RULE = { '&': ['A result bit is 1 when <b>both</b> bits are 1.', (x, y) => x & y], '|': ['A result bit is 1 when <b>at least one</b> bit is 1.', (x, y) => x | y], '^': ['A result bit is 1 when the two bits are <b>different</b>.', (x, y) => x ^ y],
+  '~': ['Every bit <b>flips</b>: 0 becomes 1 and 1 becomes 0. The answer is always <code>-(a + 1)</code>.'], '<<': ['Every bit moves left. 0s come in on the right. Each place doubles the number: <code>a * 2 ** b</code>.'], '>>': ['Every bit moves right. The rightmost bits are lost: <code>a // 2 ** b</code>.'] };
+const bin = n => (n < 0 ? '-' : '') + '0b' + Math.abs(n).toString(2);
+const code = s => `<code>${esc(s)}</code>`;
+const row = (v, n) => Array.from({ length: n }, (_, i) => (v >> (n - 1 - i)) & 1);   // two's complement, leftmost bit first
+const weight = (i, n) => (i === 0 ? -1 : 1) * 2 ** (n - 1 - i);
+
+function parse(t, what, lo, hi) {
+  const s = t.trim().replace(/−/g, '-'), m = /^(-?)(\d+|0[bB][01]+)$/.exec(s);
+  if (!m) return [`${what} must be a whole number, such as 12 or 0b1100.`];
+  const v = (m[1] ? -1 : 1) * Number(m[2]);
+  if (v < lo || v > hi) return [`${what} must be from ${num(lo)} to ${hi}.`];
+  return [null, v || 0];
+}
+function begin() {
+  const op = $('op').value, shift = op === '<<' || op === '>>', err = m => { $('err').textContent = m; return false; };
+  $('bBox').style.visibility = op === '~' ? 'hidden' : ''; $('bName').textContent = shift ? 'b (places)' : 'b';
+  $('err').textContent = '';
+  const [e1, a] = parse($('a').value, 'a', -128, 127); if (e1) return err(e1);
+  let b = 0; if (op !== '~') { const [e2, v] = parse($('b').value, 'b', shift && !/^\s*[-−]/.test($('b').value) ? 0 : -128, shift ? 6 : 127); if (e2) return err(e2); b = v; }
+  if (shift && b < 0) return err('Python gives ValueError: negative shift count. Use 0 or more places.');
+  load(frame(a, b, op)); return true;
+}
+function frame(a, b, op) {
+  const res = op === '&' ? a & b : op === '|' ? a | b : op === '^' ? a ^ b : op === '~' ? ~a : op === '<<' ? a << b : a >> b;
+  const n = res >= -128 && res <= 127 ? 8 : 16, A = row(a, n), B = row(b, n), R = row(res, n), out = [], name = op === '~' ? '~' + a : `${a} ${op} ${b}`;
+  const base = { a, b, op, n, A, B, name, res }, push = (msg, o) => out.push({ ...base, msg, R: Array(n).fill(null), ...o });
+  const shift = op === '<<' || op === '>>';
+  push(`Work out ${code(name)} with ${n} bits. Predict the answer, then press Step.`);
+  if (shift) {
+    let cur = a;
+    for (let k = 1; k <= b; k++) {
+      const lost = cur & 1; cur = op === '<<' ? cur * 2 : cur >> 1;
+      push(op === '<<' ? `Move ${k} of ${b}: every bit goes one place left and a 0 comes in on the right. The number doubles to <b>${cur}</b>.`
+        : `Move ${k} of ${b}: every bit goes one place right. The rightmost bit, ${lost}, is lost. The number is now <b>${cur}</b>.${cur < 0 ? ' For a negative number, 1s come in on the left.' : ''}`, { R: row(cur, n), moved: k });
+    }
+  } else for (let i = n - 1; i >= 0; i--) {
+    const done = R.map((v, j) => j >= i ? v : null), why = op === '~' ? `${A[i]} flips to <b>${R[i]}</b>.`
+      : `${A[i]} and ${B[i]}: ${op === '&' ? (R[i] ? 'both are 1' : 'not both are 1') : op === '|' ? (R[i] ? 'at least one is 1' : 'neither is 1') : (R[i] ? 'they are different' : 'they are the same')}, so the result bit is <b>${R[i]}</b>.`;
+    push(`Column worth ${num(weight(i, n))}: ${why}`, { R: done, col: i });
+  }
+  const parts = R.map((v, i) => v ? num(weight(i, n)) : '').filter(Boolean);
+  push(`${code(name)} is <b>${num(res)}</b>. Add the columns that hold a 1: ${parts.length > 1 ? parts.join(' + ') + ' = ' : ''}${num(res)}.${res < 0 ? ` The leftmost column counts as ${num(weight(0, n))}, so the number is negative.` : ''}`, { kind: 'ok', R, end: true });
+  return out;
+}
+function draw(f) {
+  const { n, A, B, R, op, a, b } = f, shift = op === '<<' || op === '>>', cells = (v, res) => v.map((x, i) => `<span class="b${x === null ? ' q' : x ? ' one' : ''}${res ? ' res' : ''}${i === f.col ? ' now' : ''}${!res && op === '>>' && i >= n - (f.moved || (f.end ? b : 0)) ? ' out' : ''}">${x ?? '?'}</span>`).join('');
+  $('bits').innerHTML = `<div class="bits${n > 8 ? ' wide' : ''}" style="--n:${n}" role="img" aria-label="a ${A.join('')}, ${op === '~' || shift ? '' : `b ${B.join('')}, `}result ${R.map(x => x ?? '?').join('')}">`
+    + `<span class="pv"></span>${A.map((_, i) => `<span class="pv">${num(weight(i, n))}</span>`).join('')}`
+    + `<span class="lab">${a}</span>${cells(A)}` + (op === '~' || shift ? '' : `<span class="lab">${esc(op)} ${b}</span>${cells(B)}`)
+    + `<hr><span class="lab">${f.end ? f.res : '='}</span>${cells(R, true)}</div>`;
+  $('note').textContent = `The small numbers say what each column is worth. With ${n} bits, the leftmost column is worth ${num(weight(0, n))}; this is how negative numbers are written (two's complement).`;
+  $('rule').innerHTML = `${code(op)} &nbsp;${RULE[op][0]}`;
+  $('py').textContent = `>>> ${f.name}\n${f.end ? f.res : '?'}\n>>> bin(${f.name})\n${f.end ? `'${bin(f.res)}'` : '?'}`;
+}
+function reset() { $('a').value = '12'; $('b').value = '10'; $('op').value = '&'; begin(); }
+$('op').onchange = () => { if (/<<|>>/.test($('op').value) && !(+$('b').value <= 6)) $('b').value = 2; begin(); };
+$('bStart').onclick = () => { if (begin()) toStage(); };
+for (const id of ['a', 'b']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') $('bStart').click(); });
+reset();
+
+window.selfTest = async () => {
+  const run = (a, op, b = '0') => { $('a').value = a; $('b').value = b; $('op').value = op; if (!begin()) return $('err').textContent; while (at < frames.length - 1) $('bStep').click();
+    return frames[at].R.join('').replace(/^0+(?=.)/, '') + ' ' + $('py').textContent.split('\n')[1]; };
+  const want = { '12 & 10': '1000 8', '12 | 10': '1110 14', '12 ^ 10': '110 6', '12 << 2': '110000 48', '12 >> 2': '11 3', '9 & 5': '1 1', '9 | 5': '1101 13', '9 ^ 5': '1100 12', '9 << 1': '10010 18', '9 >> 1': '100 4',
+    '6 & 3': '10 2', '6 | 3': '111 7', '6 ^ 3': '101 5', '5 << 3': '101000 40', '2 ^ 3': '1 1', '13 & 6': '100 4', '13 | 6': '1111 15', '13 ^ 6': '1011 11', '0b1010 | 0b0001': '1011 11', '0b1010 & 0b0100': '0 0', '0b1010 ^ 0b0010': '1000 8' };
+  for (const [k, v] of Object.entries(want)) { const [a, op, b] = k.split(' '); same(run(a, op, b), v, k); }
+  same(run('12', '~'), '11110011 -13', '~12'); same($('py').textContent.split('\n')[3], "'-0b1101'", 'bin(-13)');
+  same(run('13', '~'), '11110010 -14', 'callout'); same(run('0', '~'), '11111111 -1', '~0'); same(run('-5', '~'), '100 4', '~-5'); same(run('20', '~').split(' ')[1], '-21', '~20');
+  same(run('-128', '<<', '6').split(' ')[1], '-8192', '16 bits'); same(run('-7', '>>', '1').split(' ')[1], '-4', 'negative right shift rounds down'); same(run('127', '<<', '6').split(' ')[1], '8128', 'largest');
+  same(/whole number/.test(run('1.5', '&', '2')), true, 'not whole'); same(/from −128 to 127/.test(run('500', '&', '2')), true, 'too large'); same(/negative shift count/.test(run('5', '<<', '-1')), true, 'negative shift');
+  reset();
+};
+}
+</script>
+</body>
+</html>

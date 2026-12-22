@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walking through a nested dictionary</title>
+<meta name="description" content="Step through the student report program. See which inner dictionary each loop variable points to, and how the total, average and top student are built. Change the marks.">
+<meta name="topic" content="6.7">
+<style>
+:root {
+  --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #dddbd5;
+  --accent: #2f6fdb; --accent-soft: #e3ecfb; --ok: #1f8a4c; --ok-soft: #e1f3e8;
+  --bad: #c8372d; --bad-soft: #fbe4e2; --warn: #96610f; --warn-soft: #fbf0dc;
+  --code-bg: #f1f0ec; --hl: #fff3b0; --on-accent: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141416; --panel: #1e1e21; --ink: #ececee; --muted: #9a9aa2; --line: #333338;
+    --accent: #6ea0ff; --accent-soft: #1f2c45; --ok: #4cc584; --ok-soft: #18321f;
+    --bad: #ff6b60; --bad-soft: #3a1d1b; --warn: #e3a94a; --warn-soft: #3a2d15;
+    --code-bg: #18181b; --hl: #4a4220; --on-accent: #10131a;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { padding: 16px 16px 2px; max-width: 1180px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 2px; }
+header p { margin: 0; color: var(--muted); }
+main { max-width: 1180px; margin: 0 auto; padding: 12px 16px 32px;
+  display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.stage { order: -1; }
+@media (min-width: 900px) {
+  main { grid-template-columns: 270px minmax(0, 1.45fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+  .ctl { grid-row: 1 / span 2; }
+  .stage { order: 0; grid-column: 2 / span 2; }
+}
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; min-width: 0; }
+.panel h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; }
+.panel h2:not(:first-child) { margin-top: 16px; }
+label { font-size: 13px; color: var(--muted); display: block; margin-bottom: 4px; }
+input[type=text], input[type=number], select, textarea {
+  width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--ink); font: inherit; min-width: 0; }
+.field { margin-bottom: 10px; }
+.row { display: flex; gap: 8px; margin-bottom: 10px; }
+.row > * { flex: 1; min-width: 0; }
+button { font: inherit; font-weight: 600; padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+button:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, pre:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+button[aria-disabled=true] { opacity: .45; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.wide { width: 100%; }
+.hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.err { color: var(--bad); font-size: 14px; margin: 8px 0 0; min-height: 0; }
+.err:empty { display: none; }
+.err, .msg, .ready, .box, #look, .v b { overflow-wrap: anywhere; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.bar button { min-width: 74px; }
+.bar select { width: auto; }
+.bar .count { color: var(--muted); font-size: 13px; margin-left: auto; white-space: nowrap; }
+.msg { min-height: 66px; width: 100%; padding: 9px 12px; border-radius: 8px; margin-bottom: 8px;
+  background: var(--accent-soft); font-size: 15px; }
+.msg.ok { background: var(--ok-soft); }
+.msg.bad { background: var(--bad-soft); }
+.msg.warn { background: var(--warn-soft); }
+@media (max-width: 899px) { .msg { min-height: 94px; } .bar button { flex: 1; } .bar button, .bar select { min-height: 42px; } }
+.legend { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+code { font: .93em ui-monospace, monospace; }
+.state { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; font: 13px/1.5 ui-monospace, monospace; margin: 0; }
+.state dt { color: var(--muted); }
+.state dd { margin: 0; overflow-wrap: anywhere; }
+pre { background: var(--code-bg); border-radius: 8px; padding: 8px 0; margin: 0; overflow-x: auto;
+  font: 13px/1.55 ui-monospace, monospace; }
+pre code { display: block; width: max-content; min-width: 100%; font: inherit; }
+pre div { padding: 0 12px 0 9px; white-space: pre; border-left: 3px solid transparent; }
+pre div.on { background: var(--hl); border-left-color: var(--warn); }
+.log { font: 13px/1.5 ui-monospace, monospace; margin: 0; padding-left: 22px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid var(--line); }
+textarea { font: 13px/1.5 ui-monospace, monospace; resize: vertical; white-space: pre; }
+.two { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.two > div { min-width: 0; }
+.stage h2:not(:first-child) { margin-top: 14px; }
+.out { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 36px; padding: 8px 12px; }
+@media (max-width: 899px) { .stick { position: sticky; top: 0; z-index: 3; background: var(--panel); margin: -14px -14px 8px; padding: 10px 14px 1px; border-radius: 12px; } .stick .msg { max-height: 130px; overflow-y: auto; } }
+.tree { display: grid; gap: 8px; }
+.st { border: 2px solid var(--line); border-radius: 9px; padding: 7px 9px; }
+.st.now { border-color: var(--accent); background: var(--accent-soft); }
+.st > b, .mk { font: 600 13px/1.5 ui-monospace, monospace; }
+.st .tag { font: 600 12px system-ui, sans-serif; color: var(--accent); float: right; }
+.mks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; align-items: center; }
+.mks > small { font: 13px ui-monospace, monospace; color: var(--muted); }
+.mk { border: 1.5px solid var(--line); background: var(--panel); border-radius: 6px; padding: 2px 7px; }
+.mk.past { border-color: var(--ok); } .mk.past::after { content: " ✓"; color: var(--ok); }
+.mk.now { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+@media (min-width: 900px) { .two.code { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } }
+#out { max-height: 258px; overflow-y: auto; }
+.state dd.ch { background: var(--hl); }
+@media (max-width: 899px) { .ctl { order: 1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Walking through a nested dictionary</h1>
+  <p>The outer loop goes from student to student. The inner loop goes through the marks of that one student.</p>
+</header>
+
+<main>
+  <section class="panel ctl" aria-label="Controls">
+    <h2>Student records</h2>
+    <div class="field"><label for="data">One student on each line: roll number, name, then subject=mark</label>
+      <textarea id="data" rows="6" style="width:100%;white-space:pre-wrap" spellcheck="false"></textarea></div>
+    <button id="bStart" class="primary wide">Use these records</button>
+    <p class="err" id="err" role="alert"></p>
+    <p class="hint">Example: <code>104 Ram Python=70 Maths=64</code>. Marks are whole numbers from 0 to 100. Try a student with no subjects too.</p>
+  </section>
+
+  <section class="panel stage" aria-label="The records and the code">
+    <div class="stick"><div class="bar">
+      <button id="bBack">Back</button><button id="bStep" class="primary">Step</button><button id="bPlay">Play</button>
+      <button id="bEnd">End</button><button id="bReset">Reset</button>
+      <select id="speed" aria-label="Speed"><option value="3200">Slow</option><option value="1800" selected>Normal</option><option value="700">Fast</option></select>
+      <span class="count" id="count"></span>
+    </div>
+    <div id="msg" class="msg" role="status" aria-live="polite"></div></div>
+    <div class="two">
+      <div><h2>students</h2><div class="tree" id="tree"></div></div>
+      <div><h2>Variables now</h2><dl class="state" id="vars"></dl></div>
+    </div>
+    <div class="two code" style="margin-top:14px">
+      <div><h2>Code running</h2><pre id="code" tabindex="0" aria-label="Python code"></pre></div>
+      <div><h2>Output</h2><pre class="out" id="out" tabindex="0" aria-label="Output"></pre></div>
+    </div>
+  </section>
+</main>
+
+<script>
+{ // block scope: short global names clash with the browser's own
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = n => String(n).replace('-', '−');
+
+// Every run is worked out first as a list of frames; the buttons only move along it.
+let frames = [], at = 0, timer = 0;
+function show() {
+  const f = frames[at];
+  $('msg').className = 'msg ' + (f.kind || ''); $('msg').innerHTML = f.msg;
+  $('count').textContent = `step ${at} of ${frames.length - 1}`;
+  $('bBack').setAttribute('aria-disabled', at === 0);
+  $('bStep').setAttribute('aria-disabled', at === frames.length - 1);
+  $('bEnd').setAttribute('aria-disabled', at === frames.length - 1);
+  if (f.code) $('code').innerHTML = '<code>' + f.code.map((l, i) =>
+    `<div${i === f.line ? ' class="on" aria-current="step"' : ''}>${esc(l) || ' '}</div>`).join('') + '</code>';
+  draw(f);
+}
+function stop() { clearInterval(timer); timer = 0; $('bPlay').textContent = 'Play'; }
+function go(i) { at = Math.max(0, Math.min(frames.length - 1, i)); show(); if (timer && at === frames.length - 1) stop(); }
+function load(fs) { stop(); frames = fs; go(0); }
+function play() {
+  if (timer) return stop();
+  if (at === frames.length - 1) go(0);
+  $('bPlay').textContent = 'Pause';
+  timer = setInterval(() => go(at + 1), +$('speed').value);
+}
+function toStage() { if (innerWidth < 900) document.querySelector('.stage').scrollIntoView({ block: 'start' }); }
+$('bBack').onclick = () => { stop(); go(at - 1); };
+$('bStep').onclick = () => { stop(); go(at + 1); };
+$('bEnd').onclick = () => { stop(); go(frames.length - 1); };
+$('bPlay').onclick = play;
+$('bReset').onclick = () => { stop(); reset(); };
+$('speed').onchange = () => { if (timer) { stop(); play(); } };
+let lastW = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== lastW) { lastW = innerWidth; if (frames.length) draw(frames[at]); } });
+const same = (got, want, what) => { if (String(got) !== String(want)) throw new Error(`${what}: got ${got}, want ${want}`); };
+// ---- Python numbers and values. int = BigInt, float = Number, so 2 and 2.0 stay different. ----
+class PyErr extends Error { constructor(type, msg) { super(msg); this.type = type; } }  // an error real Python gives too
+class Limit extends Error {}                                                            // something this page does not support
+const isInt = v => typeof v === 'bigint', isFloat = v => typeof v === 'number', isStr = v => typeof v === 'string';
+const isNum = v => isInt(v) || isFloat(v) || typeof v === 'boolean';
+const typeName = v => v === null ? 'NoneType' : isInt(v) ? 'int' : isFloat(v) ? 'float' : isStr(v) ? 'str' : typeof v === 'boolean' ? 'bool' : v.k;
+function floatRepr(x) {
+  if (x === 0) return Object.is(x, -0) ? '-0.0' : '0.0';
+  const [m, e] = Math.abs(x).toExponential().split('e'), d = m.replace('.', ''), k = +e;
+  const s = k < -4 || k >= 16 ? d[0] + (d.length > 1 ? '.' + d.slice(1) : '') + 'e' + (k < 0 ? '-' : '+') + String(Math.abs(k)).padStart(2, '0')
+    : k < 0 ? '0.' + '0'.repeat(-k - 1) + d
+    : d.length <= k + 1 ? d.padEnd(k + 1, '0') + '.0' : d.slice(0, k + 1) + '.' + d.slice(k + 1);
+  return (x < 0 ? '-' : '') + s;
+}
+function strRepr(s) {
+  const q = s.includes("'") && !s.includes('"') ? '"' : "'";
+  return q + [...s].map(c => c === q || c === '\\' ? '\\' + c : c === '\n' ? '\\n' : c === '\t' ? '\\t' : c === '\r' ? '\\r'
+    : c !== ' ' && /[\p{C}\p{Z}]/u.test(c) ? (n => n < 256 ? '\\x' + n.toString(16).padStart(2, '0') : '\\u' + n.toString(16).padStart(4, '0'))(c.codePointAt(0)) : c).join('') + q;
+}
+function repr(v) {
+  if (v === null) return 'None';
+  if (typeof v === 'boolean') return v ? 'True' : 'False';
+  if (isInt(v)) return String(v);
+  if (isFloat(v)) return floatRepr(v);
+  if (isStr(v)) return strRepr(v);
+  if (v.k === 'tuple') return '(' + v.v.map(repr).join(', ') + (v.v.length === 1 ? ',' : '') + ')';
+  if (v.k === 'list') return '[' + v.v.map(repr).join(', ') + ']';
+  if (v.k === 'range') return `range(${v.a[0]}, ${v.a[1]}${v.a[2] === 1n ? '' : ', ' + v.a[2]})`;
+  return `<function ${v.name}>`;
+}
+const str = v => isStr(v) ? v : repr(v);
+const truth = v => v === null ? false : typeof v === 'boolean' ? v : isInt(v) ? v !== 0n : isFloat(v) ? v !== 0 : isStr(v) ? v !== '' : v.v ? v.v.length > 0 : true;
+const bits = n => (n < 0n ? -n : n).toString(2).length;
+const abs = n => n < 0n ? -n : n;
+// n / d as the nearest float, worked out with whole numbers so that no rounding step is lost
+function ratio(n, d) {
+  const neg = (n < 0n) !== (d < 0n); n = abs(n); d = abs(d);
+  if (n === 0n) return neg ? -0 : 0;
+  const k = bits(n) - bits(d) - 66, a = k < 0 ? n << BigInt(-k) : n, b = k > 0 ? d << BigInt(k) : d;
+  if (Math.abs(k) > 900) throw new Limit('That result is too large or too small for this page.');
+  let q = a / b; if (a % b) q |= 1n;
+  return (neg ? -1 : 1) * Number(q) * 2 ** k;
+}
+function exact(x) { let d = 1n; while (!Number.isInteger(x)) { x *= 2; d *= 2n; } return [BigInt(x), d]; }
+function floorDiv(a, b) { const q = a / b; return a % b && (a < 0n) !== (b < 0n) ? q - 1n : q; }
+function ok(v) { // keep results small enough to read; Python itself has no limit for int
+  if (isInt(v) && abs(v) >= 10n ** 40n) throw new Limit('That whole number has more than 40 digits. Python can handle it, but this page cannot show it. Use smaller numbers.');
+  if (isFloat(v) && !Number.isFinite(v)) throw new Limit('That number is too large for this page. Use smaller numbers.');
+  return v;
+}
+function power(a, b) {
+  if (isFloat(b) && b === 0.5 && a >= 0) return Math.sqrt(Number(a));
+  if (!isInt(b) && !Number.isInteger(b)) throw new Limit('This page works out powers with a whole number, or 0.5, on the right of **.');
+  const asInt = isInt(a) && isInt(b) && b >= 0n, e = BigInt(b), zero = isInt(a) ? a === 0n : a === 0;
+  if (zero && e < 0n) throw new PyErr('ZeroDivisionError', '0.0 cannot be raised to a negative power');
+  if (zero && !asInt) return e === 0n ? 1 : e % 2n ? Number(a) : 0;
+  const [n, d] = isInt(a) ? [a, 1n] : exact(a), m = abs(e);
+  if (m * BigInt(Math.max(bits(n), bits(d))) > 20000n) { if (bits(n) === 1 && d === 1n) { const r = n === 0n ? 0n : n ** (m % 2n || 2n); return asInt ? r : Number(r); } throw new Limit('That power is too large for this page. Use smaller numbers.'); }
+  return asInt ? n ** m : e < 0n ? ratio(d ** m, n ** m) : ratio(n ** m, d ** m);
+}
+function less(op, a, b) {
+  if (isStr(a)) { const x = [...a], y = [...b]; let i = 0; while (i < x.length && i < y.length && x[i] === y[i]) i++;
+    const p = i < x.length ? x[i].codePointAt(0) : -1, q = i < y.length ? y[i].codePointAt(0) : -1; return less(op, BigInt(p), BigInt(q)); }
+  return op === '<' ? a < b : op === '>' ? a > b : op === '<=' ? a <= b : a >= b;
+}
+const unbool = v => typeof v === 'boolean' ? (v ? 1n : 0n) : v;
+function equal(a, b) {
+  if (isNum(a) && isNum(b)) return unbool(a) == unbool(b);   // == compares 2 and 2.0 by value, exactly
+  if (typeName(a) !== typeName(b)) return false;
+  if (a === null || isStr(a)) return a === b;
+  if (a.v && b.v) return a.v.length === b.v.length && a.v.every((x, i) => equal(x, b.v[i]));
+  return a === b;
+}
+function contains(x, box) {
+  if (isStr(box)) { if (!isStr(x)) throw new PyErr('TypeError', `'in <string>' requires string as left operand, not ${typeName(x)}`); return box.includes(x); }
+  if (box && box.v) return box.v.some(y => equal(x, y));
+  throw new PyErr('TypeError', `argument of type '${typeName(box)}' is not iterable`);
+}
+function compare(op, a, b) {
+  if (op === '==') return equal(a, b);
+  if (op === '!=') return !equal(a, b);
+  if (op === 'in') return contains(a, b);
+  if (op === 'not in') return !contains(a, b);
+  if (isNum(a) && isNum(b)) return less(op, unbool(a), unbool(b));
+  if (isStr(a) && isStr(b)) return less(op, a, b);
+  if (typeName(a) === typeName(b) && (a?.k === 'list' || a?.k === 'tuple')) throw new Limit('This page does not compare whole lists or tuples with < or >.');
+  throw new PyErr('TypeError', `'${op}' not supported between instances of '${typeName(a)}' and '${typeName(b)}'`);
+}
+function binary(op, x, y, shown = op) {
+  const bad = () => new PyErr('TypeError', `unsupported operand type(s) for ${shown === '**' ? '** or pow()' : shown}: '${typeName(x)}' and '${typeName(y)}'`);
+  if (!isNum(x) || !isNum(y)) {
+    const seq = v => isStr(v) || v?.k === 'list' || v?.k === 'tuple', whole = v => isInt(v) || typeof v === 'boolean';
+    if (op === '%' && isStr(x)) throw new Limit('This page does not support % with text.');
+    if (op === '+' && seq(x)) {
+      if (typeName(x) !== typeName(y)) throw new PyErr('TypeError', `can only concatenate ${typeName(x)} (not "${typeName(y)}") to ${typeName(x)}`);
+      return isStr(x) ? x + y : { k: x.k, v: [...x.v, ...y.v] };
+    }
+    if (op === '*' && (seq(x) || seq(y))) {
+      const [s, n] = seq(x) ? [x, y] : [y, x];
+      if (!whole(n)) throw new PyErr('TypeError', `can't multiply sequence by non-int of type '${typeName(n)}'`);
+      const t = Number(unbool(n)) < 0 ? 0 : Number(unbool(n));
+      if (t * (isStr(s) ? s.length : s.v.length) > 500) throw new Limit('That text is too long for this page.');
+      return isStr(s) ? s.repeat(t) : { k: s.k, v: Array(t).fill(s.v).flat() };
+    }
+    throw bad();
+  }
+  const a = unbool(x), b = unbool(y), ints = isInt(a) && isInt(b);
+  if ('&|^<<>>'.includes(op)) {
+    if (!ints) throw bad();
+    if (op === '<<' || op === '>>') {
+      if (b < 0n) throw new PyErr('ValueError', 'negative shift count');
+      if (b > 200n) throw new Limit('Please shift by 200 places or fewer.');
+      return ok(op === '<<' ? a << b : a >> b);
+    }
+    const r = op === '&' ? a & b : op === '|' ? a | b : a ^ b;
+    return typeof x === 'boolean' && typeof y === 'boolean' ? r === 1n : r;
+  }
+  if (op === '**') return ok(power(a, b));
+  if ('/%'.includes(op[0]) && b == 0) {
+    throw new PyErr('ZeroDivisionError', op === '/' ? (ints ? 'division by zero' : 'float division by zero')
+      : op === '//' ? (ints ? 'integer division or modulo by zero' : 'float floor division by zero') : (ints ? 'integer modulo by zero' : 'float modulo'));
+  }
+  if (ints) return ok(op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : op === '/' ? ratio(a, b)
+    : op === '//' ? floorDiv(a, b) : a - floorDiv(a, b) * b);
+  const p = Number(a), q = Number(b);
+  if (op === '+') return ok(p + q); if (op === '-') return ok(p - q); if (op === '*') return ok(p * q); if (op === '/') return ok(p / q);
+  let m = p % q, d = (p - m) / q;                       // the same steps as Python's float floor division
+  if (m) { if ((q < 0) !== (m < 0)) { m += q; d -= 1; } } else m = q < 0 ? -0 : 0;
+  if (op === '%') return m;
+  if (!d) return p / q < 0 || Object.is(p / q, -0) ? -0 : 0;
+  const f = Math.floor(d); return ok(d - f > 0.5 ? f + 1 : f);
+}
+function unary(op, x) {
+  if (op === 'not') return !truth(x);
+  const v = unbool(x);
+  if (!isNum(x) || (op === '~' && !isInt(v))) throw new PyErr('TypeError', `bad operand type for unary ${op}: '${typeName(x)}'`);
+  return op === '-' ? -v : op === '~' ? ~v : v;
+}
+// round(x, n): to the nearest; an exact tie goes to the even digit, as in Python
+function pyRound(x, n) {
+  if (!isNum(x)) throw new PyErr('TypeError', `type ${typeName(x)} doesn't define __round__ method`);
+  x = unbool(x); const [p, q] = isInt(x) ? [x, 1n] : exact(x), k = n === undefined ? 0n : n;
+  if (k < 0n || k > 15n) throw new Limit('This page rounds to 0 to 15 decimal places.');
+  if (isInt(x)) return x;
+  const t = p * 10n ** k; let r = floorDiv(t, q); const twice = 2n * (t - r * q);
+  if (twice > q || (twice === q && r % 2n)) r += 1n;
+  return n === undefined ? r : r === 0n ? (x < 0 || Object.is(x, -0) ? -0 : 0) : ratio(r, 10n ** k);
+}
+
+const DATA = '101 Sita Python=78 Maths=85 English=80\n102 Hari Python=91 Maths=72 English=68\n103 Gita Python=65 Maths=90 English=88';
+const CODE = `best_name, best_avg = "", 0
+for roll, info in students.items():
+    print(roll, info["name"])
+    total = 0
+    for subject, mark in info["marks"].items():
+        print("  ", subject, mark)
+        total += mark
+    avg = round(total / len(info["marks"]), 1)
+    print("   Total:", total, "Average:", avg)
+    if avg > best_avg:
+        best_name, best_avg = info["name"], avg
+print("Top student:", best_name, best_avg)`.split('\n');
+const code = s => `<code>${esc(s)}</code>`;
+
+function parse(text) {
+  const rows = text.split('\n').map(s => s.trim()).filter(Boolean), out = [], bad = (i, m) => { throw new Limit(`Line ${i + 1}: ${m}`); };
+  if (rows.length > 5) throw new Limit('Use at most 5 students.');
+  rows.forEach((r, i) => {
+    const [roll, name, ...ms] = r.split(/\s+/), marks = [];
+    if (!/^[1-9]\d{0,5}$/.test(roll)) bad(i, 'start with a roll number, such as 104.');
+    if (!/^[\p{L}\p{M}]{1,12}$/u.test(name || '')) bad(i, 'write a name after the roll number (letters only, at most 12).');
+    if (out.some(s => s.roll === roll)) bad(i, `roll number ${roll} is used twice. The keys of a dictionary must be different.`);
+    if (ms.length > 6) bad(i, 'use at most 6 subjects.');
+    for (const m of ms) { const k = /^([\p{L}\p{M}]{1,12})=(\d{1,3})$/u.exec(m); if (!k || +k[2] > 100) bad(i, `${m} is not in the form Python=78 with a mark from 0 to 100.`); if (marks.some(x => x[0] === k[1])) bad(i, `${k[1]} is there twice.`); marks.push([k[1], BigInt(k[2])]); }
+    out.push({ roll, name, marks });
+  });
+  return out;
+}
+function trace(S) {
+  const out = [], V = {}; let text = '', pos = {}, seen = [], changed = [];
+  const set = o => { Object.assign(V, o); changed = Object.keys(o); }, print = s => { text += s + '\n'; };
+  const push = (line, msg, kind) => { out.push({ S, code: CODE, line, msg, kind, out: text, vars: { ...V }, ch: changed, pos: { ...pos }, seen: [...seen] }); changed = []; };
+  push(-1, 'Predict the last line of the output: who is the top student? Then press Step.');
+  set({ best_name: "''", best_avg: '0' }); let best = ['', 0n]; push(0, 'No student has been seen yet, so the best name is empty and the best average is 0.');
+  for (const [i, s] of S.entries()) {
+    pos = { i }; seen = []; set({ roll: s.roll, info: `{'name': '${s.name}', 'marks': …}` }); push(1, `Outer loop: take the next pair. ${code('roll')} is the key <b>${s.roll}</b>, and ${code('info')} is the whole inner dictionary of ${s.name}.`, 'ok');
+    print(`${s.roll} ${s.name}`); push(2, `${code('info["name"]')} is ${code(`'${s.name}'`)}. Print the roll number and the name.`);
+    let total = 0n; set({ total: '0' }); push(3, `Start a new total for ${s.name}.`);
+    for (const [k, [sub, m]] of s.marks.entries()) {
+      pos = { i, k }; set({ subject: `'${sub}'`, mark: String(m) }); push(4, `Inner loop: ${code('info["marks"]')} is the marks dictionary of ${s.name}. Take the next pair: ${code('subject')} is ${code(`'${sub}'`)} and ${code('mark')} is <b>${m}</b>.`, 'ok');
+      print(`   ${sub} ${m}`); push(5, 'Print the subject and the mark.');
+      const t = total + m; set({ total: String(t) }); push(6, `${total} + ${m} = <b>${t}</b>. ${code('total')} is now ${t}.`); total = t; seen.push(k);
+    }
+    pos = { i }; push(4, s.marks.length ? `No more subjects for ${s.name}. The inner loop ends.` : `${s.name} has no subjects, so the inner loop runs 0 times.`, 'warn');
+    if (!s.marks.length) { push(7, `${code('len(info["marks"])')} is 0, and ${total} / 0 is not possible. The program stops with an error: <b>ZeroDivisionError: division by zero</b>. A real program should test ${code('if info["marks"]:')} first.`, 'bad'); return out; }
+    const n = BigInt(s.marks.length), avg = pyRound(binary('/', total, n), 1n); set({ avg: repr(avg) }); push(7, `${total} / ${n}, rounded to 1 decimal place, is <b>${repr(avg)}</b>.`);
+    print(`   Total: ${total} Average: ${repr(avg)}`); push(8, 'Print the total and the average.');
+    const up = avg > best[1]; push(9, `Is ${repr(avg)} greater than ${repr(best[1])}? <b>${up ? 'True' : 'False'}</b>. ${up ? 'This is the best so far.' : avg == best[1] ? `They are equal, and ${code('>')} is not true for equal values, so ${best[0] || 'the empty name'} stays.` : `${best[0]} stays the best.`}`, up ? 'ok' : '');
+    if (up) { best = [s.name, avg]; set({ best_name: `'${s.name}'`, best_avg: repr(avg) }); push(10, `${code('best_name')} is now ${code(`'${s.name}'`)} and ${code('best_avg')} is ${repr(avg)}.`); }
+  }
+  pos = {}; seen = []; push(1, S.length ? 'No more students. The outer loop ends.' : 'The dictionary is empty, so the loop runs 0 times.', 'warn');
+  print(`Top student: ${best[0]} ${repr(best[1])}`); push(11, `The program prints ${code(text.trim().split('\n').at(-1))}.`, 'ok'); return out;
+}
+function begin() {
+  $('err').textContent = '';
+  try { load(trace(parse($('data').value))); return true; } catch (e) { if (!(e instanceof Limit)) throw e; $('err').textContent = e.message; return false; }
+}
+function draw(f) {
+  $('out').textContent = f.out; $('out').scrollTop = 1e6;
+  $('tree').innerHTML = f.S.map((s, i) => `<div class="st${f.pos.i === i ? ' now' : ''}">${f.pos.i === i ? '<span class="tag">← info</span>' : ''}<b>${s.roll}: 'name': '${esc(s.name)}'</b><div class="mks"><small>'marks':</small>${
+    s.marks.map(([n, m], k) => `<span class="mk${f.pos.i === i ? (f.pos.k === k ? ' now' : f.seen.includes(k) ? ' past' : '') : ''}">${esc(n)}: ${m}</span>`).join('') || '<small>{}</small>'}</div></div>`).join('') || '<span class="hint">{} (no students)</span>';
+  $('vars').innerHTML = ['roll', 'info', 'subject', 'mark', 'total', 'avg', 'best_name', 'best_avg'].map(k => `<dt>${k}</dt><dd class="${f.ch.includes(k) ? 'ch' : ''}">${esc(f.vars[k] ?? '–')}</dd>`).join('');
+}
+function reset() { $('data').value = DATA; begin(); }
+$('bStart').onclick = () => { if (begin()) toStage(); };
+reset();
+
+window.selfTest = async () => {
+  const run = t => { $('data').value = t; if (!begin()) return $('err').textContent; while (at < frames.length - 1) $('bStep').click(); return $('out').textContent; };
+  same(run(DATA), `101 Sita
+   Python 78
+   Maths 85
+   English 80
+   Total: 243 Average: 81.0
+102 Hari
+   Python 91
+   Maths 72
+   English 68
+   Total: 231 Average: 77.0
+103 Gita
+   Python 65
+   Maths 90
+   English 88
+   Total: 243 Average: 81.0
+Top student: Sita 81.0
+`, 'report of the notes');
+  same(run(DATA.replace('English=88', 'English=89')).trim().split('\n').at(-1), 'Top student: Gita 81.3', 'callout');
+  same(/Average: 81.2$/m.test(run('1 A P=81 M=81 E=81 N=82')), true, 'an exact tie rounds to even, as in Python');
+  run('104 Ram'); same(/ZeroDivisionError/.test($('msg').textContent), true, 'no subjects'); same(run(''), 'Top student:  0\n', 'no students');
+  same(/used twice/.test(run('1 A P=1\n1 B P=2')), true, 'same key'); same(/not in the form/.test(run('1 A P=101')), true, 'mark too large'); same(/roll number/.test(run('Ram P=1')), true, 'no roll');
+  reset();
+};
+}
+</script>
+</body>
+</html>

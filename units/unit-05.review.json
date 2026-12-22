@@ -1,0 +1,50 @@
+{
+  "unit": 5,
+  "verdict": "PASS",
+  "score": 8.7,
+  "criteria": {"accuracy": 9, "coverage": 9, "clarity": 8, "active_learning": 9, "examples_visuals": 8, "exam_readiness": 9},
+  "verify_script": "exit 0 on Python 3.12.3 ('all checks passed': 17 REPL, 66 script+output, 2 script-only, 106 prose). Lint: 0 errors, 1 warning (13,408 words, 166%). Independently rechecked in a separate interpreter: the shallow-copy demo gives [['Sita', 99], ['Hari', 91]] and 'False True' (c[1] is students[1] is also True); reset(class_marks) leaves [60, 35, 72]; g.append(2) inside a function changes a global list without `global`; fib(35) makes 29,860,703 calls ('almost 30 million' is right); round(13.375, 2) = 13.38; Q15 365/500*100 = 73.0; Q16 round(37900/7, 2) = 5414.29. Rendered Figure 5.10 with mmdc 11.4.2 (see major issue). All r1 issues checked: the critical (shallow copy) and the major (global rule, reset example) are fixed, and all eight minors are fixed (fib(35) wording, slice-rule condition, 3.11 message caveat, key=len note and truthy filter, details[key], mutable-default pointer in 5.3, recursion table cell, length cuts: second_largest removed and the 5.8 loop section shortened).",
+  "issues": [
+    {
+      "severity": "major",
+      "location": "5.8 'Aliasing: two names, one list', Figure 5.10 (mermaid source) and the sentence after it ('Figure 5.10, left: ... Right: ...')",
+      "problem": "(1) The explanation says 'left' and 'right', but the figure is a flowchart LR with two separate parts, which Mermaid stacks top and bottom: when rendered, a/b/c are at the top and students/c (copy) are below, with nothing on the right. A student reading 'Right: the two outer lists' looks in the wrong place. (2) Only ['Sita', 99] is drawn as shared, but ['Hari', 91] is shared too (c[1] is students[1] is True). A student may conclude that only the changed inner list is shared. (3) The name c appears twice with two meanings ('c' -> [1, 20, 30] and 'c (copy)' -> outer list 2), because the code reuses c. This is the new teaching the unit relies on for Q8 and Q16(e), so the picture must be clear.",
+      "fix": "Change the sentence to 'Figure 5.10, top: `a` and `b` are aliases of one list, while `c` is a separate list. Bottom: the two outer lists are different, but they share both inner lists.' In the mermaid source add `I2[\"['Hari', 91]\"]` with `O1 --> I2` and `O2 --> I2`, and relabel the outer nodes 'outer list (students)' and 'outer list (copy)'. Rename the second copy in the code from `c` to `c2` (code lines `c2 = students.copy()`, `c2[0][1] = 99`, `print(c2 is students, c2[0] is students[0])`, the paragraph after it, the CC node label 'c2', and Q8/its answer if you want them to match), then rerun the verify script."
+    },
+    {
+      "severity": "minor",
+      "location": "5.4 '### The global keyword' first sentence ('To change a global variable inside a function, declare it with the keyword `global` first'); 5.4 misconception last sentence ('The global changes only if you declare it with `global`'); Q10 marking point 4 ('needed to change a global inside a function') and Q10 model answer ('To *change* a global variable inside a function, we must declare it with `global`')",
+      "problem": "The r1 fix corrected the summary, table, key idea and added the note at the end of the subsection, but these four places still use the broad word 'change'. The unit now contradicts itself (orders.append(\"momo\") changes a global without `global`), and the model answer teaches students the overgeneralised rule.",
+      "fix": "Replace 'change' with 'assign a new value to' in all four places: e.g. 'To assign a new value to a global variable inside a function, declare it with the keyword `global` first.'; 'The global gets a new value only if you declare it with `global`.'; marking point '`global` keyword: needed to assign a new value to a global name inside a function; without it, `UnboundLocalError` (1)'; model answer 'To assign a new value to a global variable inside a function, we must declare it with `global`. (Changing a global list's elements, e.g. with append(), does not need it.)'"
+    },
+    {
+      "severity": "minor",
+      "location": "Summary bullet 9 ('`[:]` copies'); 5.9 key idea ('`lst[:]` copies'); 5.10 'sorted and reversed' last sentence and table row `list(x)` ('a copy'); Key terms (no 'Deep copy')",
+      "problem": "The body now teaches that these are shallow copies, but the Summary, the 5.9 key idea and 5.10 still say just 'copy'. A student revising from the Summary alone does not meet the shallow-copy idea at all. 'Deep copy' is introduced in bold but is missing from Key terms.",
+      "fix": "Summary bullet 9: '`[:]` makes a shallow copy (inner lists are shared), while `b = a` only makes an alias.' 5.9 key idea: '`lst[:]` makes a (shallow) copy'. 5.10: 'on a list, it makes a shallow copy (5.8)', table cell '`[3, 1, 2]` (a shallow copy)'. Add Key terms row: 'Deep copy | a copy that also copies the inner lists: `copy.deepcopy()`'."
+    },
+    {
+      "severity": "minor",
+      "location": "5.8 'Lists passed to functions', reset() code comment ('# marks now names a NEW local list') and the sentence before it",
+      "problem": "'a NEW local list' suggests the list itself is local; it is the name marks that is local. For ESL beginners the sentence 'The assignment makes the parameter a local name for a new list' is also abstract.",
+      "fix": "Comment: '# the local name marks now refers to a NEW list'. Sentence: 'Assigning a new list to the parameter is different. The parameter `marks` is a local name (5.4); after the assignment it refers to the new list, and the caller's list is not touched.'"
+    },
+    {
+      "severity": "minor",
+      "location": "Key terms table",
+      "problem": "'Linear search' and 'Bubble sort' are defined in bold in 5.11 'Classic list programs' and are common exam terms, but they are not in Key terms.",
+      "fix": "Add rows: 'Linear search | checking elements one by one from the start until the target is found' and 'Bubble sort | sorting by repeatedly swapping neighbours that are in the wrong order'."
+    },
+    {
+      "severity": "minor",
+      "location": "Whole unit, length (lint: 13,408 words, 166% of 8,100)",
+      "problem": "One point over the lint warning. About 3,450 body words are code, output and diagram source; prose alone is about 129% of budget, so this fits the teacher's '~165% when the extra is code/output' rule, and depth is proportionate to the 9 hours (5.11, 5.5 and 5.8 are the longest). Acceptable; the fixes above add about 60 words.",
+      "fix": "Optional: to get back under 166%, shorten the 5.1 'Docstrings' paragraph after the REPL (drop 'A good docstring says, in one sentence, what the function does.', ~12 words) and the 5.6 sentence 'Storing a lambda in a variable is allowed, but a `def` is clearer for named functions.' (~15 words)."
+    }
+  ],
+  "strengths": [
+    "The new shallow-copy teaching is correct, verified, and placed where it is needed (nested lists in 5.8), with a check question (Q8) and consistent '(shallow) copy' wording in 5.8, 5.11 and Q16.",
+    "The `global` rule is now correct in the summary, table and key idea, and the add_bonus/reset contrast gives students a clear, verified picture of mutation versus reassignment.",
+    "Every output matches the interpreter; model answers use only taught material (identity `is` and 'object' come from Units 2-3); practice matches the 2/5/10-mark pattern with correct marking totals."
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "unit": 5,
+  "verdict": "FAIL",
+  "score": 7.7,
+  "criteria": {"accuracy": 6, "coverage": 8, "clarity": 8, "active_learning": 9, "examples_visuals": 9, "exam_readiness": 9},
+  "verify_script": "exit 0 on Python 3.12.3 ('all checks passed': 19 REPL sessions, 65 script+output pairs, 2 script-only, 102 prose claims). Independently rechecked in a fresh real interactive interpreter (python3 -i): the RecursionError traceback including '[Previous line repeated 996 more times]' and the SyntaxError caret for intro(name=\"Gita\", \"Dharan\") match the notes exactly (the script compares only the last line of tracebacks). Recomputed by hand/separately: 5.7 Celsius list [5.0, 4.0, 2.0, 0.0, 3.0, 6.0, 7.0], 5.6 VAT map [113.0, 203.4, 282.5], 5.9 nums[4:1:-1] = [50, 40, 30] and nums[0:5:3] = [10, 40], Q15 average 37900 / 7 = 5414.29, and that '\"momo\"[0] = \"M\"' is a runtime TypeError, not a SyntaxError. All match. Also timed fib(30) at 0.09 s (see minor issue).",
+  "issues": [
+    {
+      "severity": "critical",
+      "location": "5.8 'Aliasing: two names, one list', definition callout ('A **copy** is a new, separate list ... Changing the copy does not change the original'); repeated in 5.11 '### copy' ('a real copy, not an alias'), the 5.8 misconception ('To get a real copy, use list(a), a[:] or a.copy()') and Key terms row 'Copy'",
+      "problem": "list(a), a[:] and a.copy() make a SHALLOW copy: only the outer list is new, and inner lists are shared. The unit teaches nested lists (students = [[\"Sita\", 78], ...]) in the same topic, so a student who trusts the definition will believe that c = students.copy(); c[0][1] = 99 leaves students unchanged. It does not: students becomes [['Sita', 99], ['Hari', 91]] (checked on 3.12). The term 'shallow copy' never appears, so aliasing versus copying is taught incompletely and partly wrongly.",
+      "fix": "Change the definition to: 'A **copy** is a new, separate list with the same elements. list(a), a[:] and a.copy() make a **shallow copy**: the outer list is new, but any inner lists are shared with the original.' Add a definition of shallow copy in the same callout, then a 5-line demo after the aliasing code: students = [[\"Sita\", 78], [\"Hari\", 91]]; c = students.copy(); c[0][1] = 99; print(students) -> [['Sita', 99], ['Hari', 91]]; print(c is students, c[0] is students[0]) -> False True, with a one-sentence explanation and a two-arrow extension of Figure 5.10. Change 'a real copy' in 5.11 '### copy' and the Q15 code comment to 'a (shallow) copy'. Update the Key terms 'Copy' row and add 'Shallow copy'. Add one check or practice question (for example Q4b) on this."
+    },
+    {
+      "severity": "major",
+      "location": "Summary bullet 5 ('a function changes a global only after `global`'); 5.4 Local/Global comparison table, row 'Changing it inside a function | needs `global name` first'; 5.4 key idea ('changes a global only after `global`')",
+      "problem": "This is overgeneralised. A function can change a global LIST without `global`: g = [1]; def f(): g.append(2) changes g. Only assigning a new value to the name needs `global`. 5.8 'Lists passed to functions' shows lists being changed inside functions, so the two statements seem to contradict each other, and students will wrongly write `global` before every .append(). 5.8 also says 'Assigning a new value to a parameter does not change the caller's variable (5.4)', but 5.4 never shows a parameter being reassigned, and no example is given.",
+      "fix": "Reword to 'a function can assign a new value to a global name only after `global`'. Change the table cell to 'assigning a new value needs `global name` first; changing a list's elements (for example .append()) does not'. In 5.8 'Lists passed to functions', add a 3-line contrast after the add_bonus example: def reset(marks): marks = [0, 0, 0] leaves class_marks unchanged, because the assignment creates a new local (5.4). Show it with its output."
+    },
+    {
+      "severity": "minor",
+      "location": "5.5 'Fibonacci numbers', paragraph after Figure 5.7 ('For fib(30) this repeated work makes the program very slow')",
+      "problem": "On Python 3.12 the recursive fib(30) takes about 0.1 s, which a student will not experience as 'very slow' when they test the claim. fib(35) takes about 1.2 s and makes about 30 million calls.",
+      "fix": "Write: 'fib(35) makes about 30 million calls and takes more than a second; each extra 5 positions makes it about 11 times slower.' Or say 'fib(40) takes many seconds' and mark the timing as machine-dependent."
+    },
+    {
+      "severity": "minor",
+      "location": "5.9 'Basic slices', sentence 'A useful rule: `stop - start` is the number of elements (when the step is 1)'",
+      "problem": "The rule fails when stop is past the end or stop < start. The next subsection itself shows nums[4:100] (2 elements, not 96) and nums[5:2] (0, not -3).",
+      "fix": "Add the condition: '(when the step is 1 and start and stop are both inside the list, with start ≤ stop)'."
+    },
+    {
+      "severity": "minor",
+      "location": "5.4 'The global keyword', UnboundLocalError REPL output",
+      "problem": "The message 'cannot access local variable ... where it is not associated with a value' is from Python 3.11 and later. Students on 3.10 or older (common on lab machines) see 'local variable 'visitors' referenced before assignment' and may think they made a different mistake. The notes already add a version caveat for max([]) but not here.",
+      "fix": "After the block, add: '(This wording is from Python 3.11 and later; older versions say \"local variable 'visitors' referenced before assignment\".)'"
+    },
+    {
+      "severity": "minor",
+      "location": "5.6 'lambda with sorted()' (key=len) and 'lambda with filter()'",
+      "problem": "(1) The unit passes a function as a value (key=len, with no brackets) but never says that a function name without () is the function itself, while len() calls it. This is a new idea for beginners and the exact point where they write key=len(). (2) filter() is described as keeping items for which the function 'returns True'. In fact it keeps any truthy result. Truthiness only appears later in 5.10.",
+      "fix": "Add after the sorted() output: 'Notice key=len, not key=len(): without brackets, len means the function itself, which sorted() will call for each item.' Change the filter sentence to 'returns True (or any value Python counts as true, see 5.10)'."
+    },
+    {
+      "severity": "minor",
+      "location": "5.3 '### Any number of keyword arguments: **kwargs' (details[key])",
+      "problem": "details[key] (reading a dictionary value by its key) is used but never explained. Dictionaries are Unit 6, so an ESL beginner cannot read the loop.",
+      "fix": "Add a comment and one sentence: '# details[key] gives the value stored under that key, e.g. details[\"year\"] is 1'."
+    },
+    {
+      "severity": "minor",
+      "location": "5.3 '### Default arguments'",
+      "problem": "The mutable-default pitfall belongs to default arguments, but 5.3 gives no warning or pointer to it. It appears only in 5.11, so a student who revises 'default arguments' alone for an exam misses it.",
+      "fix": "Add one sentence at the end of 'Default arguments': 'Never use a list as a default value; see \"the mutable default trap\" in 5.11.'"
+    },
+    {
+      "severity": "minor",
+      "location": "5.5 recursion vs loop table, row 'Good for' ('factorial, Fibonacci, nested data')",
+      "problem": "This contradicts the text above Figure 5.7, which shows that recursive Fibonacci is wasteful and that a loop is much faster.",
+      "fix": "Change the cell to 'problems that contain smaller copies of themselves, such as factorial or nested lists (recursive Fibonacci is clear but slow)'."
+    },
+    {
+      "severity": "minor",
+      "location": "Whole unit, length (lint: 166% of the 8,100-word budget)",
+      "problem": "The length is largely justified: about 3,600 of the roughly 13,900 body words are code, output and diagram source, and the prose alone is about 128% of budget. This fits the teacher's '~165% when the extra is code/output' rule, and depth is proportionate (the largest topics are 5.11, 5.5 and 5.1, the hardest). But the unit is just over the limit, and the fixes above will add about 150 words.",
+      "fix": "Cut to compensate: (1) delete 5.11 'Classic list programs' item 2 (second_largest, about 110 words). It is off-syllabus and repeats remove-duplicates logic not needed elsewhere. (2) In 5.8 'Going through a list with a loop', keep only the range(len()) form and one output line, because 'for f in fruits' is Unit 4 material (about 40 words). (3) In 5.1, drop the misconception's second sentence, which restates 'return versus print' word for word (about 25 words)."
+    }
+  ],
+  "strengths": [
+    "Every code block and printed output is verified by replay against the real interpreter; I found no wrong output.",
+    "All 11 syllabus topics are present in order, with depth proportional to difficulty; sort() vs sorted(), None returns, LEGB with an Enclosing example, UnboundLocalError, the recursion limit and the mutable-default trap are all correct.",
+    "Practice set matches the 2/5/10-mark pattern, interleaves Units 3 and 4, and marking points sum correctly; model answers use only content taught in the body."
+  ]
+}

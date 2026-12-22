@@ -1,0 +1,67 @@
+{
+  "unit": 7,
+  "verdict": "FAIL",
+  "score": 7.8,
+  "criteria": {"accuracy": 6, "coverage": 9, "clarity": 8, "active_learning": 9, "examples_visuals": 9, "exam_readiness": 8},
+  "verify_script": "exit 0 on Python 3.12.3 (system), and also exit 0 on 3.13.14, 3.14.6 and 3.15.0b3 (uv). I rechecked these myself: marks stats 368 / 73.6; expense total 440.50 (momo 330.00); prices total 405.75; Namaste+Devanagari write()=15, tell()=27, and seek(9) raises UnicodeDecodeError on byte 0xa4; Q14 average 269/4 = 67.25; Q4 = 13; seek(-7,2) in rb mode = 14. Limitation: the script compares only the last line of each traceback and runs only with Linux '\\n' newlines. Because of that it missed the traceback details and every Windows-dependent number listed below. I also re-ran each case with newline='\\r\\n' to simulate Windows.",
+  "issues": [
+    {
+      "severity": "critical",
+      "location": "7.5 try callout (city.txt) and Answers > 7.5 'Your turn'; also 7.2 misconception box ('plus a newline: 3 bytes', getsize 15), 7.1 buffer demo (getsize 12), 7.5 w+ session ('pointer is at position 29'), 7.5 r+ misconception ('7\\n0\\n')",
+      "problem": "Most of this class will work on Windows (the unit itself uses C:\\Users\\Sita and Notepad). The unit states byte sizes and tell()/seek() positions as if they hold on every computer. On Windows, text mode stores each \\n as \\r\\n (2 bytes). If a student makes city.txt on Windows, the try gives: tell() after readline() = 11 (not 10); seek(0, 2) = 20 (not 18); seek(10) then readline() = '\\n' (not 'Pokhara\\n'). The model answer's sentence 'seek(10) uses a position that tell() gave' is then false. Other Windows results: marks.txt is 20 bytes (not 15), and '78' plus a newline is 4 bytes; draft.txt is 13 bytes after flush; the w+ tell() is 31; the r+ demo on '100\\n' reads back '7\\n\\n'. The \\r\\n note at line 1231 comes after most of these claims and does not cover the try answer, which says 'check in the shell'.",
+      "fix": "(1) In 7.1, add one sentence where the buffer demo first uses os.path.getsize: 'Sizes and positions in these notes are from Linux/macOS. On Windows, each newline is stored as two bytes (\\r\\n), so the numbers are larger.' Then move the line-1231 note up to that point. (2) In the 7.2 misconception, write '3 bytes on Linux/macOS (4 on Windows, where a newline takes 2 bytes)' and 'getsize gives 15 (20 on Windows)'. (3) Rework the city.txt try so that it does not depend on the platform. Option: 'pos = f.tell()' after the readline(), then 'f.seek(pos)'; predict the strings, not the numbers. Option: give both sets of numbers in the answer (Linux 10/18; Windows 11/20, where seek(11) is the safe value). Either way, fix the answer sentence about seek(10). (4) In the r+ misconception, add '(on Windows you get 7, a newline and an empty line, because the old \\r\\n is two bytes)', or pick an example with no newline, such as overwriting '100' with '7' and no \\n."
+    },
+    {
+      "severity": "major",
+      "location": "7.5 definition of tell() (line ~1147), 'Text-mode rules for seek()' (line ~1234: 'In text mode, a position is a byte count'), 'Characters versus bytes' (line ~1259: 'tell() and seek() work with byte positions'), Q10 marking point 5 and Q10 model answer ('positions count bytes')",
+      "problem": "The official io documentation says that in text mode tell() returns an opaque number (a 'cookie'), which 'does not usually represent a number of bytes'. For a UTF-8 file with no pending decoder state it happens to equal the byte offset. But the notes teach 'position = byte count' as the rule, and Q10 gives marks for it. That is the simplified half of the truth. It is also exactly what the Windows \\r\\n case above shows is not a character count.",
+      "fix": "Replace line ~1234 with: 'In text mode, tell() returns a position marker that you should treat as a secret code (Python's documentation calls it an opaque number). For a UTF-8 file it is usually the byte position, but the only safe use is to give it back to seek().' In the tell() definition, add 'in binary mode, the number of bytes from the start'. In Q10's marking point and model answer, change 'positions are bytes' to 'text-mode positions are opaque numbers based on bytes, not characters; a UTF-8 character can take several bytes'."
+    },
+    {
+      "severity": "minor",
+      "location": "7.1 'The encoding argument', line ~163, the two [verify] markers",
+      "problem": "Both claims check out, so the markers can be removed. (1) Before 3.15, open() without an encoding used the locale encoding. On Windows that is usually the ANSI code page, such as cp1252, which cannot encode Devanagari; writing Nepali text raises UnicodeEncodeError. (2) PEP 686 has status Final, and the 3.15 'What's New' says: 'Python now uses UTF-8 as the default encoding, independent of the system's environment'. It can be turned off with PYTHONUTF8=0 or -X utf8=0. I also checked locally: sys.flags.utf8_mode is 0 on 3.12.3 and 1 on 3.15.0b3 under a C.UTF-8 locale. Two smaller problems: 'PEP' is never defined for students, and the template asks for the year on version-dependent facts.",
+      "fix": "Remove both [verify] markers. Suggested wording: 'On Windows, Python 3.14 and earlier used an older Windows encoding (usually cp1252) that cannot store Nepali text, so writing न gives a UnicodeEncodeError. Python 3.15 (October 2026) makes UTF-8 the default on every system.' Either drop '(PEP 686)' or gloss it: '(PEP 686, a PEP being an official Python design document)'."
+    },
+    {
+      "severity": "minor",
+      "location": "7.3 'When the file is missing', traceback of open_missing.py (line ~860)",
+      "problem": "The caret line has 45 '^' characters. Real Python 3.12 to 3.15 output puts 40 under 'open(\"marks_2025.txt\", encoding=\"utf-8\")', so the carets run on under ' as f'. The style notes require that outputs come from actually running the code.",
+      "fix": "Replace the caret line with exactly 40 carets, starting under the 'o' of open."
+    },
+    {
+      "severity": "minor",
+      "location": "7.5 'Characters versus bytes with UTF-8', UnicodeDecodeError traceback (line ~1274)",
+      "problem": "The real traceback (3.12 to 3.15) has an extra frame between the two shown: '  File \"<frozen codecs>\", line 322, in decode'. The notes leave it out, so the output is not what students will see.",
+      "fix": "Insert the line '  File \"<frozen codecs>\", line 322, in decode' after the '<stdin>' line. Or add a note: '(Python may show one more \"File ...\" line here.)'"
+    },
+    {
+      "severity": "minor",
+      "location": "7.3 example 'Finding the topper', step 4 ('max() and a key function (Unit 5)')",
+      "problem": "Unit 5 teaches key= only with sorted() and sort(), never with max(). The notes also never say that max() over a dictionary looks at its keys. Students may not see why max(scores, key=scores.get) returns a name. Q14's model answer depends on this.",
+      "fix": "Write: 'max() accepts key= just like sorted() in Unit 5. Looping over a dictionary gives its keys, so max(scores, key=scores.get) compares the keys by their values and returns the key (the name) with the largest value.'"
+    },
+    {
+      "severity": "minor",
+      "location": "7.1 'File paths', raw-string demo (lines ~105-113); 7.1 definition of 'truncate' vs 7.5 f.truncate()",
+      "problem": "The shell demo uses r\"...\" before the next paragraph defines a raw string. Also, 'truncate' is defined as 'to empty a file', but 7.5 and Answer 7.5 Q3 use f.truncate() to mean 'cut the file off at the pointer'. For an ESL reader these are two different meanings under one word.",
+      "fix": "Move the raw-string sentence above the code block. Extend the definition: 'To truncate a file means to cut it short; opening with w truncates it to nothing (empties it).'"
+    },
+    {
+      "severity": "minor",
+      "location": "Connections, paragraph 2 ('a full study of exceptions ... comes next') and Unit 6 Connections",
+      "problem": "'There is no next unit' followed by '... comes next' contradicts itself for an ESL reader. Separately, Unit 6 promises that Unit 7 reads 'a marks file into a nested dictionary of students', but Unit 7 builds only flat dictionaries.",
+      "fix": "Change the sentence to '... comes in a later Python course'. Then either add a short nested-dictionary read, for example 'Sita,78,92' becoming {'Sita': {'maths': 78, 'science': 92}}, or ask the Unit 6 maker to change that promise to 'into a dictionary'."
+    },
+    {
+      "severity": "minor",
+      "location": "Further reading, Downey entry",
+      "problem": "'(Chapter 14 in the 2nd edition)' breaks the course style note 'No chapter numbers'.",
+      "fix": "Delete '(Chapter 14 in the 2nd edition)'."
+    }
+  ],
+  "strengths": [
+    "The open() mode table is fully correct: what happens when the file exists, when it is missing, and where the pointer starts, for all seven modes. The claims about write() returning a count, writelines() adding no newlines, flush/close, with, read/readline/readlines at EOF, the blank-line int() bug, a/a+ always writing at the end, and io.UnsupportedOperation messages are all accurate.",
+    "seek() gets real depth (w+ rewind, a+, tell while reading, the text-mode rules, UTF-8 bytes, an r+ counter, two passes), and the Unit 2 promise is kept: 7.3 introduces try/except with a definition, a diagram and a practice question (Q11)."
+  ]
+}

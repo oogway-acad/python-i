@@ -1,0 +1,93 @@
+{
+  "unit": 2,
+  "verdict": "PASS",
+  "score": 8.3,
+  "criteria": {"accuracy": 8, "coverage": 9, "clarity": 8, "active_learning": 9, "examples_visuals": 9, "exam_readiness": 7},
+  "verify_script": "exit 0 on Python 3.12.3 (repl 26, script 13, sample_run 9, shell 1); lint: 0 errors, 1 warning (7500 words, 167%). Independently rechecked: len(keyword.kwlist)=35 and softkwlist=['_','case','match','type'] on 3.12; ord('क')=2325; f'{78.456:.2f}'='78.46' (2.7 check Q2); 4*'65.50'='65.5065.5065.5065.50' (Q14a); 235.5/300*100=78.5 -> '78.50%' (Q10); 3*180.50=541.5; x, y, z = 4, 5 -> 'ValueError: not enough values to unpack (expected 3, got 2)'; 'नाम'.isidentifier() is True.",
+  "length_judgement": "Justified. 7500 words = 167%, but 1357 of them (18%) are code and output. Prose alone is about 6140 words (137% of budget), which is a lower prose ratio than the approved Unit 1 (about 151%). No cuts are required. If the teacher wants it at or under 165% (about 90 words), cut the tokenize shell demo in Example 'Breaking a statement into tokens' (the `python3 -m tokenize` block and the paragraph after it, about 110 words); it also brings in new terms (ENCODING, ENDMARKER) and a `python3` command that Windows students from Unit 1 would type as `py`.",
+  "issues": [
+    {
+      "severity": "major",
+      "location": "2.6 'When conversion fails: ValueError', last paragraph ('Unit 4 shows how to catch such errors.') and Connections, paragraph 2 ('Unit 4 ... handles a ValueError from bad input')",
+      "problem": "This cross-reference is wrong. Unit 4 (if/elif/else, loops, continue/assert/pass/return) does not teach try/except or handling a ValueError. No unit in the syllabus does. Students are promised a topic they will never get.",
+      "fix": "In 2.6, replace the sentence with: 'For now, the program simply stops; type the input again correctly.' In Connections, change it to 'Unit 4 adds decisions and loops.' Do not mention catching errors."
+    },
+    {
+      "severity": "major",
+      "location": "Practice questions Q1-Q14 (coverage of topics 2.1 and 2.8)",
+      "problem": "No practice question is about the character set (2.1). eval() (2.8) appears only as one marking point inside Q14. Both are separate syllabus topics, and exam boards often ask about them, for example 'Explain the Python character set' or 'What is eval()? Explain with an example. Why is it unsafe?'.",
+      "fix": "Add a 2-mark short question: 'What is the character set of Python? Name its main groups with one example each.' Add a 5-mark medium question: 'Explain eval() with two examples and their output. Why should eval(input()) not be used in a program that others use? Suggest a safer alternative.' Give each a model answer and marking points, using only the facts in 2.1 and 2.8. To stay within length, Q4 or Q7 could be dropped; both are pure output-prediction questions like the check questions."
+    },
+    {
+      "severity": "major",
+      "location": "Answers, Q14 model answer (a) 'Line 3' and 'Line 5', and marking point 3",
+      "problem": "The model answer depends on string repetition: `*` on an int and a str repeats the text. The unit body never teaches this. It appears only as a hint in the 2.6 check Q1 and in the Answers section. This breaks the teacher's rule that model answers use only facts taught in the body. Unit 3's Connections ('This unit used Unit 2's types: ... `+` and `*` act differently on `str`') also assumes Unit 2 taught it.",
+      "fix": "In 2.6, after the age.py TypeError paragraph, add one sentence and a REPL line: 'With a string and an int, `*` does not fail: it repeats the text, so `\"7\" * 2` gives `'77'`. This is another reason to convert input first.' Add `>>> \"7\" * 2` / `'77'` to a REPL block, so that verify.py checks it."
+    },
+    {
+      "severity": "minor",
+      "location": "2.5 'Simple assignment' ('The left side must be a name: `3 = plates` is a SyntaxError.')",
+      "problem": "This contradicts 2.2, where `marks[0] = 75` has an item, not a name, on the left side. A careful student will notice.",
+      "fix": "Write: 'The left side must be something that can receive a value, usually a name (later also an item such as `marks[0]`); a literal cannot: `3 = plates` is a SyntaxError.'"
+    },
+    {
+      "severity": "minor",
+      "location": "2.2 summary table, row `complex` (column 'Example literal': `3 + 4j`)",
+      "problem": "`3 + 4j` is not a single literal. It is an expression: an int literal plus an imaginary literal. 2.3's literal table correctly lists only `4j` and `2.5j`, so the two tables disagree.",
+      "fix": "Rename the column 'Example value', or keep the column name and use `4j` in that row, with `3 + 4j` mentioned only in the text."
+    },
+    {
+      "severity": "minor",
+      "location": "2.3, sentence after the Token definition ('Spaces and comments only separate tokens; they are not tokens.')",
+      "problem": "This is only partly true. The newline at the end of a statement, and indentation at the start of a line, produce NEWLINE, INDENT and DEDENT tokens. The tokenize demo in the same topic shows a NEWLINE token, so the two statements seem to contradict each other.",
+      "fix": "Add: 'The end of a line and the indentation at its start do count: Python makes special NEWLINE and INDENT/DEDENT tokens for them (Unit 4).'"
+    },
+    {
+      "severity": "minor",
+      "location": "2.1 misconception ('symbols such as `$` and `?` ... cause a SyntaxError outside text')",
+      "problem": "They are also allowed in comments (`# price in $`). 'Outside text' could make students think comments are not allowed to contain them.",
+      "fix": "Write 'cause a SyntaxError outside strings and comments'."
+    },
+    {
+      "severity": "minor",
+      "location": "2.2 'float' paragraph ('Every language has this tiny error')",
+      "problem": "This is an overgeneralisation. The error belongs to binary floating-point numbers, not to every language.",
+      "fix": "Write: 'Almost every language stores decimals this way, so they have the same tiny error.'"
+    },
+    {
+      "severity": "minor",
+      "location": "2.3 'Keywords' paragraph and Summary bullet 4 ('Python 3.12 has 35 keywords')",
+      "problem": "The notes are verified on 3.12, but Unit 1 tells students to install the newest Python and shows 3.14/3.15. The soft-keyword list may differ in newer versions (3.15 is expected to add `lazy` [verify]). The hedge sentence is good, but students will compare the numbers with their own machine.",
+      "fix": "Write 'Python 3.12 to 3.14 have 35 keywords [verify]'. Keep 'check `keyword.kwlist` and `keyword.softkwlist` on your own Python'. Rerun verify.py on the version the lab uses if it is not 3.12."
+    },
+    {
+      "severity": "minor",
+      "location": "2.3 'Literals' table, Integer row (`0b1010` binary, `0o17` octal, `0xFF` hexadecimal)",
+      "problem": "Octal and hexadecimal are never defined, although the style notes require every term, including terms in tables, to be defined first. Binary (base 2) is defined only in 2.2.",
+      "fix": "Add one line under the table: 'Binary is base 2, octal base 8 and hexadecimal base 16 (digits 0-9 and A-F); Unit 3 uses binary for bitwise operators.'"
+    },
+    {
+      "severity": "minor",
+      "location": "2.3 Example 'Breaking a statement into tokens', the shell block (`$ python3 -m tokenize discount.py`)",
+      "problem": "Students on Windows were taught `python` or `py` in Unit 1, and the `$` prompt is never explained. The demo also brings in three new token names. It is the clearest candidate for a cut if length must come down.",
+      "fix": "Either cut the demo, or add: '(On Windows type `py -m tokenize discount.py`; `$` stands for the terminal prompt.)'"
+    },
+    {
+      "severity": "minor",
+      "location": "2.8 check Q2 ('Your friend's quiz website reads each answer with `eval(input())`') and its answer",
+      "problem": "A website does not read input with `input()`, so the situation is unrealistic for an exam-style question.",
+      "fix": "Change it to 'Your friend's quiz program in the college lab, which every student uses, reads each answer with `eval(input())`.' Adjust the answer to say 'a student could make the lab computer run code'."
+    },
+    {
+      "severity": "minor",
+      "location": "Answers, Q14 (b), comment line '# bill.py - cooperative shop bill (safe version)'",
+      "problem": "The question says 'college shop', but the comment says 'cooperative shop'.",
+      "fix": "Change the comment to '# bill.py - college shop bill (safe version)'."
+    }
+  ],
+  "strengths": [
+    "Every code block is checked automatically by extracting it from the notes, and all 49 checks pass. Outputs match real Python 3.12 output, including tracebacks.",
+    "Correct and careful on details that textbooks often get wrong: the grammar counting `=` as a delimiter, soft keywords, `print` not being a keyword, None not echoing at >>>, and eval() accepting expressions only.",
+    "It follows Unit 1's tone and layout closely, uses Nepali contexts throughout, and is consistent with Unit 3's back-references (ord/code point, compound assignment, `=` as a delimiter)."
+  ]
+}

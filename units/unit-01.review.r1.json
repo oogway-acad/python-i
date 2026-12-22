@@ -1,0 +1,80 @@
+{
+  "unit": 1,
+  "verdict": "PASS",
+  "score": 8.1,
+  "criteria": {"accuracy": 8, "coverage": 9, "clarity": 7, "active_learning": 8, "examples_visuals": 9, "exam_readiness": 8},
+  "verify_script": "exit 0 on Python 3.12.3 (repl 10, script 4, shell 4, C/C++ 2; javac absent so Java checked by inspection only). Independently rechecked: mess_fee.py 4500*12 = 54000 and 4500*6 = 27000; minutes.py 24*60 = 1440, 24*60*7 = 10080; Q13 seconds.py 60*60 = 3600, 24*60*60 = 86400; round(6.5) = 6, round(7.5) = 8. History dates checked against known release history: 0.9.0 Feb 1991, 1.0 Jan 1994, 2.0 Oct 2000, PSF 2001, 3.0 Dec 2008, 2.7 2010, Python 2 EOL 1 Jan 2020, BDFL resignation Jul 2018, Steering Council 2019, 3.14 Oct 2025: all correct. python.org/downloads/windows (fetched 2026-11-27) lists 3.15.0 released Oct 2026, so the 3.15 claim is right and its [verify] can go. The same page offers the Python install manager first for 3.14 and 3.15, with the traditional installers still linked.",
+  "issues": [
+    {
+      "severity": "major",
+      "location": "1.3 Windows, steps 1-4 and the paragraph 'From Python 3.14, python.org also offers a new Python install manager...'; Q11 model answer and marking points",
+      "problem": "In late 2026, python.org's Windows page lists the Python install manager first and labels each 3.14/3.15 release 'Download using the Python install manager'. The traditional installer is still linked, but is no longer the main path. A student who clicks the first Windows download link gets the install manager. It has no 'Add python.exe to PATH' checkbox on its first screen; instead it asks setup questions in a console window the first time it runs. The notes treat the old installer as the default and give the new route one sentence, so a student working alone may not find the screen the notes describe. Q11's model answer has the same gap.",
+      "fix": "Give both routes as short numbered lists. Route A, the install manager (recommended by python.org for 3.14+): download it, run it, answer 'y' to the first-run questions about PATH and installing the latest Python, then check with `python --version` / `py --version`. Route B, the traditional installer ('Windows installer (64-bit)' under the release): keep the current steps. Remove the [verify] on the phase-out sentence, or rephrase it as 'python.org now recommends the install manager (as of 2026)'. Add one marking point to Q11 accepting either route."
+    },
+    {
+      "severity": "major",
+      "location": "Q8 model answer, paragraph 2 ('added features such as list comprehensions and a better memory clean-up system'); Q8 marking points ('Python 1.0 in January 1994')",
+      "problem": "The model answer uses facts the body never teaches. List comprehensions and the cycle-detecting garbage collector are not mentioned in 1.2, and 'list comprehension' is a term a Unit 1 beginner cannot understand. The month January 1994 appears only in the answer, because the body timeline gives just '1994'. A student revising from the notes cannot reproduce this answer, and it adds undefined jargon.",
+      "fix": "Delete the list-comprehension / memory clean-up clause, or replace it with 'and many new features'. Either add 'Python 1.0 in January 1994' to the 'Exact dates worth knowing' paragraph in 1.2, or change the marking point to 'Python 1.0 in 1994'."
+    },
+    {
+      "severity": "major",
+      "location": "1.1 features table ('Large standard library | Ready-made modules...'), 1.1 'Where Python is used' (frameworks, libraries), 1.3 step 3 (pip 'a tool to add libraries'), 1.4 'One key difference: interactive mode automatically shows the value of an expression', 1.4 definition ('one statement at a time'), 1.2 table (ASCII, Unicode), 1.1 table ('open source')",
+      "problem": "Several terms are used before they are defined, or never defined, which the class profile and style_notes forbid. 'Expression' and 'statement' carry the central idea of 1.4 (why scripts show nothing): the misconception, check Q1, and Q7 and Q14(b) all depend on 'expression', yet neither term is ever defined. 'Module' appears in the features table and is only partly explained in 1.5. 'Library', 'framework', 'open source', 'ASCII' and 'Unicode' are never defined. For ESL students meeting their first programming text, each of these is a stumbling point.",
+      "fix": "Before 'Interactive mode' in 1.4, add a short definition callout: 'An **expression** is a piece of code that produces a value, such as `24 * 7` or `\"ram\".upper()`. A **statement** is one complete instruction, such as `print(\"Hi\")`.' Add both to Key terms. In the 1.1 table, gloss 'module (a file of ready-made code)' and 'library (a collection of modules)', and 'open source (anyone may read and change its code)'. Add a parenthetical to 'framework'. In the 1.2 table, replace ASCII/Unicode with plain words ('English letters only by default' / 'all languages' letters, e.g. Nepali, and emoji'), or gloss them."
+    },
+    {
+      "severity": "minor",
+      "location": "1.1 features table row 'Interpreted | Type one line and see the result at once'; 1.1 check Q2 and its answer",
+      "problem": "This mixes up being interpreted with having an interactive prompt (REPL). Instant feedback comes from interactive mode, and compiled languages can have REPLs too (Java has jshell). Check Q2 also expects an answer about interactive mode, which is only taught in 1.4.",
+      "fix": "Split the row into 'Interpreted | No separate compile step for you to run; you run the source file directly' and 'Interactive | A prompt (>>>, topic 1.4) where you type one line and see the result at once'. Change the Q2 answer so it names interactive mode as the main reason."
+    },
+    {
+      "severity": "minor",
+      "location": "Q9 model answer ('platform-independent ... which is why the same Python program can run on Windows, macOS and Linux'; 'so later runs can skip compilation'); Q12 ('multi-paradigm: procedural, object-oriented, functional'); Q13 ('PyCharm and Thonny'); Q11 ('Setup was successful')",
+      "problem": "These model answers again add claims the body does not teach. They are true, but students are judged against the notes and cannot learn them from the body.",
+      "fix": "Either add one sentence each to the body (1.4: '.pyc files let later runs skip compiling; bytecode is the same on every system'; 1.1 table: 'Multi-paradigm' row), or cut them from the answers. Delete 'PyCharm and Thonny' or mention them in 1.4."
+    },
+    {
+      "severity": "minor",
+      "location": "Whole unit (lint length warning: about 5,934 words, 165% of the 3,600 target)",
+      "problem": "The extra length is partly justified: code blocks and output inflate the count, and 1.4 and 1.6 need examples. Still, some parts repeat each other or go beyond the syllabus, and the excess makes a 4-hour unit long for ESL beginners. About 600-900 words can go without losing any syllabus point.",
+      "fix": "Cut: (1) 1.2 'Exact dates worth knowing' paragraph, which repeats Figure 1.3; keep only the BDFL / Steering Council sentence and the EOL date (~60 words). (2) 1.5 'Docstrings in your own code' REPL example, which uses def/return before Unit 5; keep the docstring definition and one sentence pointing to Unit 5 (~70 words). (3) 1.6 C++ Hello World: keep C, Java and Python, and say C++ looks like C with `std::cout` (~40 words). (4) Shorten the 1.6 comparison table and the advantages table, which overlap; merge the 'Run speed'/'Uses' rows into the advantages table (~80 words). (5) Shorten the Q12 and Q13 model answers to about the exam_pattern word counts (500 words for 10 marks): Q12's is ~650 words, and Q13 repeats the 1.4 body word for word (~250 words saved, not counted in the target but read by students). (6) The Key terms table already repeats every definition; leave it. Do not cut the 1.4 bytecode/PVM section or the worked examples."
+    },
+    {
+      "severity": "minor",
+      "location": "1.1 'Where Python is used' (single ~70-word sentence); 1.2 paragraph beginning 'Exact dates worth knowing'; 1.5 'The online documentation' paragraph",
+      "problem": "These are long, list-heavy sentences that are hard for second-language readers, against the style note 'keep sentences short and plain'.",
+      "fix": "Turn each into a bulleted list with one use, part or date per bullet."
+    },
+    {
+      "severity": "minor",
+      "location": "1.1 example 'Spotting Python's features', step 3 ('run directly with `python bill.py`')",
+      "problem": "Section 1.3 has just told macOS/Linux users to type `python3`, so this command is inconsistent with it.",
+      "fix": "Write 'run directly with `python bill.py` (`python3 bill.py` on macOS/Linux)'."
+    },
+    {
+      "severity": "minor",
+      "location": "1.3 Windows check output and Sita example ('Python 3.12.3')",
+      "problem": "3.12.3 is the Ubuntu build on the author's machine. python.org stopped publishing Windows installers for 3.12 after 3.12.10, so a Windows student in 2026 will see 3.14.x or 3.15.x. The note at the end of 1.3 covers this, but the Windows example still looks wrong.",
+      "fix": "In the Windows-only blocks, show `Python 3.15.x` with a comment, or move the 'yours will probably be newer' sentence directly under the first Windows output block."
+    },
+    {
+      "severity": "minor",
+      "location": "1.6 comparison table, C++ 'Memory management: mostly manual'",
+      "problem": "This oversimplifies modern C++, where RAII and smart pointers handle most memory.",
+      "fix": "Change to 'manual or semi-automatic (smart pointers)'."
+    },
+    {
+      "severity": "minor",
+      "location": "1.4 'click ▷ Run'",
+      "problem": "The ▷ glyph may not render in the PDF font.",
+      "fix": "Write 'click the Run (triangle) button'."
+    }
+  ],
+  "strengths": [
+    "Every REPL session, script output, error message and shell output is extracted from the notes and replayed by the verify script, so the code is reliably correct.",
+    "Hooks and examples are local and concrete (momo bill, hostel mess fee, Bhaktapur shop, Lalitpur company), and the misconceptions are ones students really have (version 3.9 vs 3.12, scripts that show nothing, 'Python has no compiler').",
+    "Q14 is a well-made application question that pulls together installation, running, history and documentation."
+  ]
+}

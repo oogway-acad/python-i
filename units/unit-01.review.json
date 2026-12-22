@@ -1,0 +1,69 @@
+{
+  "unit": 1,
+  "verdict": "PASS",
+  "score": 8.3,
+  "criteria": {"accuracy": 8, "coverage": 9, "clarity": 8, "active_learning": 8, "examples_visuals": 9, "exam_readiness": 8},
+  "verify_script": "exit 0 on Python 3.12.3 (repl 8, script 4, shell 4, c 2; javac absent, Java checked by inspection). Independently rechecked: 4500*12 = 54000, 24*60*7 = 10080, 24*60*60 = 86400, round(6.5) = 6 and round(7.5) = 8, math.sqrt(144) = 12.0; help(len), help(round) and `python3 -m pydoc math.sqrt` output match the notes word for word; the IndentationError message matches. Fetched 2026-11-27: python.org/downloads/windows lists 'Latest Python install manager - Python install manager 26.4' first, then 'Latest Python 3 Release - Python 3.15.2'. Each 3.14/3.15 release says 'Download using the Python install manager' and still links 'Windows installer (64-bit)'. docs.python.org/3/using/windows.html says the traditional installer is 'deprecated since 3.14 and will not be produced for Python 3.16 or later'. It also says the user is 'likely' to be prompted to add a directory to PATH when the first runtime is installed, and that 'the current latest release will be installed automatically' if no runtime is installed. Previous round (r1): all 11 issues resolved, except #6 (length), which is only partly resolved; see below.",
+  "previous_round": [
+    {"r1_issue": "major: Windows install manager given one sentence; Q11 single route", "status": "resolved", "note": "1.3 now gives Route A (install manager) and Route B (traditional installer) as numbered lists; Q11 marking points accept either route; Q14(a) covers both. Some details of Route A remain imprecise (new minor issue below)."},
+    {"r1_issue": "major: Q8 model answer uses list comprehensions, GC, 'January 1994'", "status": "resolved", "note": "Clause removed; marking point now says 'Python 1.0 in 1994', which matches Figure 1.3."},
+    {"r1_issue": "major: expression, statement, module, library, framework, open source, ASCII/Unicode undefined", "status": "resolved", "note": "Expression and statement have a definition callout in 1.4 and are in Key terms. Module, library, open source and framework are glossed in 1.1. ASCII/Unicode replaced by plain words. A few new undefined terms remain (see below)."},
+    {"r1_issue": "minor: 'Interpreted' row mixed with interactive prompt; check Q2", "status": "resolved", "note": "Row split into Interpreted and Interactive; check answer 2 names interactive mode. The Q1 model answer still says 'interpreted (results line by line)' (see below)."},
+    {"r1_issue": "minor: Q9/Q12/Q13/Q11 model answers add untaught claims", "status": "resolved", "note": ".pyc/__pycache__ and CPython now in the 1.4 body; multi-paradigm, PyCharm/Thonny and 'Setup was successful' removed."},
+    {"r1_issue": "minor: length 165%", "status": "partly resolved", "note": "The suggested cuts were made (dates paragraph, docstring def example, C++ Hello World, table overlap). The new Route A text and definitions put the length back, so it is still about 5,967 words (166%). Judged acceptable; see the length issue below."},
+    {"r1_issue": "minor: long list-heavy sentences in 1.1, 1.2, 1.5", "status": "resolved", "note": "Now bulleted lists or short sentences."},
+    {"r1_issue": "minor: `python bill.py` inconsistent with python3 on macOS/Linux", "status": "resolved"},
+    {"r1_issue": "minor: Windows output shows 3.12.3", "status": "resolved", "note": "Windows blocks show 'Python 3.15.x', with the bug-fix number explained."},
+    {"r1_issue": "minor: C++ memory 'mostly manual'", "status": "resolved", "note": "Now 'manual or semi-automatic (smart pointers)', but 'smart pointers' is undefined (see below)."},
+    {"r1_issue": "minor: ▷ glyph", "status": "resolved", "note": "Now 'the Run (triangle) button'."}
+  ],
+  "issues": [
+    {
+      "severity": "minor",
+      "location": "1.3 Windows, Route A step 2 ('The first time, it asks a few setup questions, such as whether to add Python's commands to PATH and whether to install the latest Python. Answer `y` (yes).') and 'Both routes give you Python, IDLE and the py command'; Q11 model answer paragraph 2",
+      "problem": "The official Windows guide (docs.python.org/3/using/windows.html, checked 2026-11-27) does not quite match this. It says the latest release 'will be installed automatically' when no runtime is installed, so this is not something the user must answer. It says the user will 'likely' be prompted to add a directory to PATH, and calls that optional. In Route A, the `python` and `py` commands work through Windows app execution aliases even without this PATH entry. The guide does not confirm that install-manager runtimes include IDLE. The notes also do not say that the traditional installer is deprecated and that, according to the same page, it 'will not be produced for Python 3.16 or later'. Students using these notes after October 2027 will find no Route B. A blanket 'answer y' also covers any long-paths question, which needs administrator rights.",
+      "fix": "Rewrite step 2 as: 'Open Command Prompt and type `py`. If no Python is installed yet, it downloads and installs the latest version. It may ask whether to add a folder to PATH; answer `y`.' Add `[verify]` after 'IDLE' for Route A, or say 'IDLE (Start menu → Python)' only if the teacher confirms it. Add one sentence under Route B: 'This installer is deprecated: python.org will not make it for Python 3.16 (October 2027) or later.' Mirror the same wording in the Q11 model answer."
+    },
+    {
+      "severity": "minor",
+      "location": "Q14(a) marking point and model answer ('with the install manager, accept its offer to add commands to PATH')",
+      "problem": "With the install manager, `python` is provided by a Windows app execution alias. If the Store opens instead, the likely cause is that the alias is disabled, or that the Store's 'App Installer' alias has priority. Accepting the PATH offer may not fix it. This fix is not taught in the body and may be wrong.",
+      "fix": "For Route A, replace it with: 'run `py install --configure` and accept the changes, or open Settings → Manage app execution aliases and turn on the Python aliases (turn off the App Installer python.exe alias)', and add one sentence on this to the Sita example or the 1.3 misconception. Otherwise, limit the Q14(a) fix to 'use `py`, or reinstall with Route B and tick Add python.exe to PATH'."
+    },
+    {
+      "severity": "minor",
+      "location": "1.6 comparison table, Memory management row ('`malloc`/`free`', 'smart pointers', 'garbage collector'); 1.5 docstring definition ('function, module or class'); 1.5 check answer 2 ('in `__doc__`'); Q4 model answer ('inside an object or module'); 1.4 expression definition example `\"ram\".upper()` (explained only later in 1.4)",
+      "problem": "These terms are used without definition, against the style note. Smart pointers, malloc/free, garbage collector, class, object and `__doc__` are never explained, and `.upper()` appears 15 lines before it is explained. For second-language beginners these are stumbling points, though small ones.",
+      "fix": "Table: write 'manual: the programmer asks for memory and frees it (`malloc`/`free`)' for C; 'manual, or helped by smart pointers (objects that free memory for you)' for C++; 'automatic: a garbage collector frees unused memory' for Java. Docstring definition: 'inside a function or module' (drop class). Check answer 2: drop 'in `__doc__`'. Q4: 'inside a module or value'. Expression example: use `24 * 7` and `150 + 250` only."
+    },
+    {
+      "severity": "minor",
+      "location": "Q1 model answer ('interpreted (results line by line)'); Q10 marking point 'Uses: C for operating systems and devices'",
+      "problem": "Q1 brings back the interpreted/interactive mix-up that r1 fixed in the body. 'Operating systems' as a use of C is not taught anywhere in the body.",
+      "fix": "Q1: 'interpreted (no separate compile step for you); interactive `>>>` prompt'. Q10: either add 'C is used for operating systems and small devices' to the 1.6 advantages/disadvantages text or the language-choice example, or change the marking point to 'C for small devices and fast low-level programs'."
+    },
+    {
+      "severity": "minor",
+      "location": "Whole unit (lint warning: about 5,967 words, 166% of the 3,600 target)",
+      "problem": "Judged acceptable. The count includes many code and output blocks, install steps for three systems plus two Windows routes, the Summary, Key terms and 14 practice questions. Teaching prose is nearer 4,500 words, and nothing is padding. The unit is still long for a 4-hour ESL unit. Some medium model answers (Q8 about 380 words, Q11 about 320 words) exceed the 250-word exam pattern, so students may write too much in the exam.",
+      "fix": "Optional, not blocking: trim the Q8 and Q11 model answers to about 250 words. Drop the Before-you-start check Q3 (browser is software), which is very easy. If more must go, cut the 1.5 pydoc `-b` sentence and the 'Python still refuses meaningless mixes' sentence. Do not cut install steps, the bytecode/PVM section or the worked examples."
+    },
+    {
+      "severity": "minor",
+      "location": "1.5 Python Documentation (no try callout); 1.6 (no try callout)",
+      "problem": "1.5 is procedural (use help/dir/pydoc), but it has no 'try' callout where the student does the steps. Practice for this topic is only recall.",
+      "fix": "Add a try in 1.5: 'Use help() to find out what `abs` does. Step 1: at >>> type `help(abs)`. What does the first line of the docstring say, and what is `abs(-7)`?' Add the answer ('Return the absolute value of the argument.'; 7) to the Answers, and add it to the verify script."
+    },
+    {
+      "severity": "minor",
+      "location": "Key terms table",
+      "problem": "Several terms that the body defines in bold are missing: function, comment, module, library, open source, IDE, IDLE, SyntaxError, backward compatible, end of life, CPython. Students revising from the table miss them.",
+      "fix": "Add one-line rows for at least function, comment, module, library, SyntaxError, backward compatible, end of life and IDE."
+    }
+  ],
+  "strengths": [
+    "All r1 majors fixed. The two Windows routes match what python.org shows in November 2026, and Q11 accepts either.",
+    "Every REPL session, script output, error message and shell output is replayed by the verify script, and the help()/pydoc text matches Python 3.12 exactly.",
+    "The language is now mostly short, plain sentences with bullet lists, and new terms are glossed in place, which suits second-language beginners."
+  ]
+}

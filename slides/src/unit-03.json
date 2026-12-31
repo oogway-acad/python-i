@@ -1,0 +1,937 @@
+{
+ "unit": 3,
+ "notes": "Unit 3: Operators. 3 sessions of 60 minutes. Session 1: arithmetic operators. Session 2: precedence and bitwise operators without ~. Session 3: ~, then assignment, relational and Boolean operators. Use the lab for Session 1 or 3 if you can: students learn this unit best by testing expressions themselves.",
+ "map_notes": "Show the plan. A momo shop program must work out a bill, give discounts and count full plates: every job needs operators. Session 1 calculates, Session 2 decides the order and works on bits, Session 3 updates, compares and combines.",
+ "sessions": [
+  {
+   "title": "Arithmetic operators",
+   "topics": "3.1",
+   "objectives": [
+    "Use `+ - * / // % **` and say the result type",
+    "Use `//` and `%` with negative numbers",
+    "Check answers with `(a // b) * b + a % b`",
+    "Join and repeat strings"
+   ],
+   "notes": "Session 1 of 3 (60 min). Today: the seven arithmetic operators, and the hardest idea in the unit, // and % with negative numbers. Language tip on the board: floor = go down to a whole number; remainder = what is left over; operand = the thing the operator works on; falsy = counts as False.",
+   "slides": [
+    {
+     "type": "starter",
+     "tag": "Before you start",
+     "questions": [
+      "Name the type of each value: `25`, `25.0`, `\"25\"`, `True`.",
+      "A program runs `age = input(\"Age: \")` and the user types `18`. What is the type of `age`? How do you get the number 18 instead?",
+      "In interactive mode, `24 * 7` shows `168`. What must you write in a script to see the same result?"
+     ],
+     "answers": [
+      "`int`, `float`, `str`, `bool`.",
+      "`str` (`\"18\"`): `input()` always returns a string. Use `age = int(input(\"Age: \"))`.",
+      "`print(24 * 7)`. A script does not show an expression's value by itself."
+     ],
+     "notes": "~5 min. Students write answers from memory, then compare with a neighbour. Take two or three answers. Q2 matters today: \"5\" * 3 and the 9090 mistake later in the session come from the same fact."
+    },
+    {
+     "type": "bigidea",
+     "tag": "3.1 · Definition",
+     "statement": "An **operator** is a symbol that tells Python to do an operation. An **operand** is a value it works on: in `7 + 2`, `+` is the operator; `7` and `2` are operands.",
+     "sub": "**Binary** operator: two operands (`7 - 2`). **Unary** operator: one operand (`-2`).",
+     "notes": "~2 min. Hook: a bus from Kathmandu to Pokhara takes 415 minutes. How many hours and minutes? Python does it in one line once you know two special operators. In plain words: operators are the action words; operands are the things they act on. Write on the board: operand = the thing the operator works on."
+    },
+    {
+     "type": "table",
+     "tag": "3.1 · The seven arithmetic operators",
+     "title": "Seven arithmetic operators",
+     "headers": [
+      "Operator",
+      "Name",
+      "Example",
+      "Result"
+     ],
+     "rows": [
+      [
+       "`+`",
+       "addition",
+       "`17 + 5`",
+       "`22`"
+      ],
+      [
+       "`-`",
+       "subtraction",
+       "`17 - 5`",
+       "`12`"
+      ],
+      [
+       "`*`",
+       "multiplication",
+       "`17 * 5`",
+       "`85`"
+      ],
+      [
+       "`/`",
+       "true division",
+       "`17 / 5`",
+       "`3.4`"
+      ],
+      [
+       "`//`",
+       "floor division",
+       "`17 // 5`",
+       "`3`"
+      ],
+      [
+       "`%`",
+       "modulo (remainder)",
+       "`17 % 5`",
+       "`2`"
+      ],
+      [
+       "`**`",
+       "exponent (power)",
+       "`17 ** 2`",
+       "`289`"
+      ]
+     ],
+     "highlight_rows": [
+      5,
+      6,
+      7
+     ],
+     "notes": "~4 min. Cover the Result column and ask for each answer. Floor division divides, then takes the floor: the nearest whole number less than or equal to the exact answer. Modulo gives the remainder left after floor division. Board: floor = go down to a whole number; remainder = what is left over."
+    },
+    {
+     "type": "diagram",
+     "tag": "3.1 · Figure 3.2",
+     "title": "Is the result int or float?",
+     "caption": "`/` always gives a `float`. Exception: `**` with a negative power gives a `float`.",
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"24px\"}}}%%\nflowchart LR\n  A{Operator is / ?} -->|Yes| F[float]\n  A -->|No| B{Any float operand?}\n  B -->|Yes| F\n  B -->|No| I[int]",
+     "notes": "~4 min. Walk through Figure 3.2 with three examples before the next slide: 10 / 2 (operator is /, so float), 7.5 // 2 (a float operand, so float), 17 // 5 (two ints, so int). Ask the class to follow the arrows for each one."
+    },
+    {
+     "type": "code",
+     "tag": "3.1 · Live at >>>",
+     "title": "Three results to predict",
+     "code": ">>> 10 / 2\n5.0\n>>> 7.5 // 2\n3.0\n>>> 2 ** -1\n0.5",
+     "highlight": [
+      2,
+      4,
+      6
+     ],
+     "callouts": [
+      "`/` gives `5.0`, even when the answer is whole",
+      "A `float` operand: `3.0`, not `3`",
+      "Negative power: `0.5`, a `float`"
+     ],
+     "notes": "~2 min. Type each line live on the projector BEFORE showing this slide. Ask for a prediction before each Enter. Most students expect 5 and 3."
+    },
+    {
+     "type": "code",
+     "tag": "3.1 · Worked example",
+     "title": "journey.py: minutes to hours and minutes",
+     "code": "# journey.py - minutes to hours and minutes\nminutes = int(input(\"Journey time in minutes: \"))\nhours = minutes // 60    # complete hours\nleft = minutes % 60      # minutes left over\nprint(hours, \"hours\", left, \"minutes\")\n\n# Journey time in minutes: 415\n# 6 hours 55 minutes",
+     "highlight": [
+      3,
+      4
+     ],
+     "callouts": [
+      "`int()`: `input()` returns a `str`",
+      "`// 60`: complete hours",
+      "`% 60`: minutes left over",
+      "Check: 6 × 60 + 55 = 415"
+     ],
+     "notes": "~4 min. Four steps: read a number (wrap input() in int(), Unit 2); whole hours with minutes // 60; minutes left over with minutes % 60; print both. Run it with 415 and ask for the output before Enter. Always write the check line: 6 x 60 + 55 = 415."
+    },
+    {
+     "type": "activity",
+     "tag": "3.1 · Your turn",
+     "title": "Convert 3725 seconds",
+     "mode": "pairs",
+     "minutes": 4,
+     "steps": [
+      "Hours: `3725 // 3600` gives `1`",
+      "Seconds left: `3725 % 3600` gives `125`",
+      "Now use `//` and `%` with 60 on `125`",
+      "Write the check line"
+     ],
+     "notes": "~4 min. Pairs work on paper, then one pair writes the answer on the board. Expected: 125 // 60 = 2 minutes, 125 % 60 = 5 seconds, so 1 hour, 2 minutes, 5 seconds. Check: 3600 + 2 x 60 + 5 = 3725."
+    },
+    {
+     "type": "bigidea",
+     "tag": "3.1 · Floor division and modulo",
+     "statement": "`//` and `%` always fit together: **`a = (a // b) * b + a % b`**",
+     "sub": "For 17 and 5: 3 × 5 + 2 = 17. Here `a` is the dividend, `b` the divisor (not 0).",
+     "notes": "~3 min. Students copy the rule. It is the check line for every // and % answer in the exam (Q4 and Q8 give marks for it). Mention: 10 / 0, 10 // 0 and 10 % 0 all stop the program with ZeroDivisionError: division by zero."
+    },
+    {
+     "type": "concept",
+     "tag": "3.1 · Negative numbers",
+     "title": "Floor means go down",
+     "points": [
+      "`-3.5` lies between `-4` and `-3`",
+      "Floor: go **left** on the number line: `-4`",
+      "Then `%`: `-7 - (-4) * 2` = `1`",
+      "Check: (-4) × 2 + 1 = -7",
+      "`%` has the **divisor's** sign: `7 % -2` is `-1`"
+     ],
+     "code": ">>> -7 / 2\n-3.5\n>>> -7 // 2\n-4\n>>> -7 % 2\n1",
+     "highlight": [
+      4
+     ],
+     "notes": "~4 min. Draw a number line from -6 to 6. Do NOT say 'drop the decimal'. Say 'go left to the first whole number'. Teach ONE method: find a // b first, then a % b = a - (a // b) * b. The sign rule is a check afterwards. A clock helps: one hour before midnight is -1 % 24, which is 23, not -1."
+    },
+    {
+     "type": "warning",
+     "tag": "3.1 · Misconception",
+     "title": "// does not just cut off the decimal",
+     "wrong": {
+      "text": "\"`//` drops the decimal part, so `-7 // 2` is `-3`.\" True only for positive numbers."
+     },
+     "right": {
+      "text": "`//` always rounds **down**. `int()` is the one that cuts off.",
+      "code": ">>> -7 // 2\n-4\n>>> int(-3.5)\n-3"
+     },
+     "notes": "~3 min. Show int(-3.5) next to -7 // 2 live, so students see that int() cuts towards zero and // goes down. Ask: why is it tempting? (It is true for positive numbers.)"
+    },
+    {
+     "type": "activity",
+     "tag": "3.1 · In-class activity",
+     "title": "Number line pairs",
+     "mode": "pairs",
+     "minutes": 10,
+     "steps": [
+      "Copy the table",
+      "By hand: floor = go **left** on the number line",
+      "Then `remainder = a - (a // b) * b`",
+      "Check every cell in Python",
+      "What do you notice about the sign of `%`?"
+     ],
+     "code": "a, b       a / b    a // b   a % b\n 19,  4     4.75     ___      ___\n-19,  4    -4.75     ___      ___\n 19, -4    -4.75     ___      ___\n-19, -4     4.75     ___      ___",
+     "notes": "~10 min. Number line from -6 to 6 on the board. Pairs fill the table by hand first, then check in Python (or you run it on the projector). Expected: 4, 3; -5, 1; -5, -1; 4, -3. Ask two pairs about the sign of %. Target: it always has the sign of the divisor (or is 0). This prepares Practice Q4 and 3.1 Check yourself Q2."
+    },
+    {
+     "type": "question",
+     "tag": "ConcepTest 1",
+     "question": "What does this show?",
+     "code": "print(-11 // 3, -11 % 3)",
+     "options": [
+      "`-3 -2`",
+      "`-4 1`",
+      "`-4 -1`",
+      "`-3 2`"
+     ],
+     "answer": "B",
+     "explain": "`-11 / 3` is about `-3.67`; floor goes **down** to `-4`. Check: (-4) × 3 + 1 = -11.",
+     "notes": "~7 min. Vote, pairs discuss for 2 minutes, vote again. Aim for 30-70% correct on the first vote; above 70%, skip the discussion and explain the most common wrong option. A: truncates (as in C), the 3.1 misconception. C: floors correctly but gives the remainder the sign of -11; in Python it follows the divisor 3. D: truncates, then copies the positive remainder of 11 % 3."
+    },
+    {
+     "type": "code",
+     "tag": "3.1 · Operators on strings",
+     "title": "+ joins strings; * repeats them",
+     "code": ">>> \"Ram\" + \"Hari\"\n'RamHari'\n>>> \"5\" * 3\n'555'",
+     "highlight": [
+      4
+     ],
+     "callouts": [
+      "`+` on strings: **concatenation**",
+      "`\"5\" * 3` is `'555'`, not `15`",
+      "`\"5\"` is text: think of `input()`"
+     ],
+     "notes": "~3 min. Link to 3.1 Check yourself Q3: a student writes price = input(\"Price: \"), then print(price * 2), types 90 and sees 9090. Ask what went wrong. (input() returns the str \"90\"; * repeats it. Fix: price = int(input(\"Price: \")).)"
+    },
+    {
+     "type": "summary",
+     "points": [
+      "An operator acts on **operands**",
+      "`/` always gives a `float`",
+      "`//` rounds **down**: `-7 // 2` is `-4`",
+      "`%` = remainder, with the divisor's sign",
+      "`(a // b) * b + a % b` always equals `a`"
+     ],
+     "notes": "~1 min. Read the points with the class. Key idea: / always gives a float; // divides and rounds down; % gives the remainder."
+    },
+    {
+     "type": "exit",
+     "questions": [
+      "Write the output of `print(-9 // 2, -9 % 2)`.",
+      "Why is `\"4\" * 2` not `8`?"
+     ],
+     "answers": [
+      "`-5 1`",
+      "`\"4\"` is text; `*` repeats it: `'44'`."
+     ],
+     "notes": "~4 min. Students write on a slip and hand it in. If many write -4, start Session 2 with the number line again."
+    }
+   ]
+  },
+  {
+   "title": "Precedence, and bitwise operators",
+   "topics": "3.2, 3.3",
+   "objectives": [
+    "Evaluate an expression step by step",
+    "Explain precedence and associativity",
+    "Work out `&`, `|`, `^` in binary",
+    "Use shifts to multiply and divide by powers of 2"
+   ],
+   "notes": "Session 2 of 3 (60 min). Today: which operator runs first, then bits. Stop 3.3 before Bitwise NOT: students are tired by minute 45, and ~ needs a fresh start in Session 3.",
+   "slides": [
+    {
+     "type": "starter",
+     "tag": "3.1 · Check yourself",
+     "questions": [
+      "Without running it, write the output of `print(23 // 4, 23 % 4, 23 / 4)`.",
+      "Explain why `-9 // 4` is `-3` and not `-2`.",
+      "A student writes `price = input(\"Price: \")` and then `print(price * 2)`. She types `90` and sees `9090`. What went wrong?"
+     ],
+     "answers": [
+      "`5 3 5.75`",
+      "`-9 / 4` is `-2.25`; floor goes **down** to `-3`. Check: (-3) × 4 + 3 = -9.",
+      "`input()` returns the str `\"90\"`; `*` repeats it. Fix: `int(input(...))`."
+     ],
+     "notes": "~5 min. Answers on paper from memory, then compare with a neighbour. Insist on the check line for Q2."
+    },
+    {
+     "type": "table",
+     "tag": "3.2 · The precedence table",
+     "title": "Which operator goes first?",
+     "lead": "**Precedence**: which kind of operator first. **Associativity**: which side first on a tie.",
+     "headers": [
+      "Level",
+      "Operators",
+      "Associativity"
+     ],
+     "rows": [
+      [
+       "1 (highest)",
+       "`( )` brackets",
+       "inside first"
+      ],
+      [
+       "2",
+       "`**`",
+       "right-to-left"
+      ],
+      [
+       "3",
+       "`+x`, `-x`, `~x` (unary)",
+       "right-to-left"
+      ],
+      [
+       "4",
+       "`*`, `/`, `//`, `%`",
+       "left-to-right"
+      ],
+      [
+       "5",
+       "`+`, `-`",
+       "left-to-right"
+      ]
+     ],
+     "caption": "Levels 6-13 (shifts, bitwise, comparisons, `not`, `and`, `or`) come later in this unit.",
+     "notes": "~5 min. Hook: what is 2 + 3 * 4? Add first gives 20; multiply first gives 14. Python says 14. Definitions: operator precedence decides which operator is done first when an expression has different operators; associativity decides the order for two operators of the SAME precedence. Most are left-to-right; ** is right-to-left. The full 13-level table is in the notes (3.2). Assignment is not in the table: the right side is worked out first, then stored."
+    },
+    {
+     "type": "code",
+     "tag": "3.2 · Ties and the power operator",
+     "title": "Left to right, except **",
+     "code": ">>> 8 / 2 * 4\n16.0\n>>> 2 ** 3 ** 2\n512\n>>> (2 ** 3) ** 2\n64\n>>> -2 ** 2\n-4\n>>> (-2) ** 2\n4",
+     "highlight": [
+      1,
+      3,
+      7
+     ],
+     "callouts": [
+      "`(8 / 2) * 4`: same level, left first, **not** BODMAS",
+      "`2 ** (3 ** 2)` = `2 ** 9` = 512",
+      "`-2 ** 2` means `-(2 ** 2)`",
+      "Only `**` beats unary minus: `-7 // 2` is `(-7) // 2`"
+     ],
+     "notes": "~7 min. Type each line live and ask for predictions before Enter. Misconception: 'BODMAS says division comes before multiplication, so 8 / 2 * 4 is 8 / 8 = 1.0.' Division and multiplication have the SAME level; ties go left to right, so 16.0. When in doubt, add brackets. For **, mathematics agrees: 2 to the 3 to the 2 means 2 to the (3 squared). In 2 ** -1 the minus is on the right of **, so it belongs to the 1: 0.5."
+    },
+    {
+     "type": "table",
+     "tag": "3.2 · Worked example · Figure 3.3",
+     "title": "2 + 3 * 4 ** 2 // 5 - 1, step by step",
+     "headers": [
+      "Step",
+      "Operator (level)",
+      "Work",
+      "Expression now"
+     ],
+     "rows": [
+      [
+       "1",
+       "`**` (2)",
+       "`4 ** 2` = `16`",
+       "`2 + 3 * 16 // 5 - 1`"
+      ],
+      [
+       "2",
+       "`*` (4), left first",
+       "`3 * 16` = `48`",
+       "`2 + 48 // 5 - 1`"
+      ],
+      [
+       "3",
+       "`//` (4)",
+       "`48 // 5` = `9`",
+       "`2 + 9 - 1`"
+      ],
+      [
+       "4",
+       "`+`, `-` (5)",
+       "`2 + 9` = `11`; `11 - 1`",
+       "`10`"
+      ]
+     ],
+     "mono": [
+      3
+     ],
+     "reveal": true,
+     "notes": "~5 min. Write the expression on the board. Before each row appears, ask: which operator is highest now, and what is the expression after it? Step 3: 48 / 5 = 9.6, rounded down to 9. Optional: show it on the interactive page 'Operator order, step by step'. Run it at the end: Python gives 10."
+    },
+    {
+     "type": "compare",
+     "tag": "3.2 · Worked example",
+     "title": "Average marks: why brackets matter",
+     "left": {
+      "heading": "Without brackets",
+      "points": [
+       "`/` first: `92 / 3` = `30.666...`",
+       "Then add: not an average"
+      ],
+      "code": ">>> 78 + 85 + 92 / 3\n193.66666666666666"
+     },
+     "right": {
+      "heading": "With brackets",
+      "points": [
+       "Brackets are highest",
+       "`255 / 3` = `85.0`"
+      ],
+      "code": ">>> (78 + 85 + 92) / 3\n85.0"
+     },
+     "notes": "~3 min. Bina scored 78, 85 and 92. Her friend writes 78 + 85 + 92 / 3. Ask the class what Python gives before you show the left side. Rule: brackets have the highest precedence."
+    },
+    {
+     "type": "question",
+     "tag": "ConcepTest 2",
+     "question": "What does this show?",
+     "code": "print(-2 ** 2 + 8 / 2 * 2)",
+     "options": [
+      "`4.0`",
+      "`12.0`",
+      "`-2.0`",
+      "`4`"
+     ],
+     "answer": "A",
+     "explain": "`-(2 ** 2)` = `-4`; `8 / 2 * 2` = `8.0` (left to right); `-4 + 8.0` = `4.0`.",
+     "notes": "~4 min. Vote, pairs discuss, vote again. B: reads -2 ** 2 as (-2) ** 2. C: BODMAS order, doing 2 * 2 first (the 3.2 misconception). D: forgets that / always gives a float."
+    },
+    {
+     "type": "activity",
+     "tag": "3.2 · Your turn",
+     "title": "Evaluate step by step",
+     "mode": "pairs",
+     "minutes": 3,
+     "notes": "~3 min. Pairs write one step per line. Expected: 6 // 4 = 1, then 1 * 3 = 3, giving 20 - 3 + 2; then 20 - 3 = 17, 17 + 2 = 19. Answer 19.",
+     "steps": [
+      "Evaluate `20 - 6 // 4 * 3 + 2 ** 3 ** 0`",
+      "First `**`, right to left: `3 ** 0` = `1`, then `2 ** 1` = `2`",
+      "Now `20 - 6 // 4 * 3 + 2`: finish the steps",
+      "One step per line"
+     ]
+    },
+    {
+     "type": "concept",
+     "tag": "3.3 · Binary in Python",
+     "title": "Every number is a row of bits",
+     "points": [
+      "**Bit**: a single 0 or 1",
+      "Each place is worth twice the place to its right",
+      "`1100` = 8 + 4 + 0 + 0 = 12",
+      "`bin()` shows binary; `0b` means \"this is binary\""
+     ],
+     "code": ">>> bin(12)\n'0b1100'\n>>> 0b1100\n12",
+     "notes": "~4 min. Hook: a lab has four lights; how do we switch one on without touching the others? Change the 0s and 1s directly. Write the place values 8, 4, 2, 1 on the board and convert 12 and 10 together. A bitwise operator works on the binary form of integers, one bit position (column) at a time."
+    },
+    {
+     "type": "table",
+     "tag": "3.3 · &, | and ^",
+     "title": "Line up the bits, then work each column",
+     "lead": "`&`: both bits 1. `|`: at least one is 1. `^` (XOR): the bits are different.",
+     "headers": [
+      "",
+      "8",
+      "4",
+      "2",
+      "1",
+      "Value"
+     ],
+     "rows": [
+      [
+       "`12`",
+       "1",
+       "1",
+       "0",
+       "0",
+       "12"
+      ],
+      [
+       "`10`",
+       "1",
+       "0",
+       "1",
+       "0",
+       "10"
+      ],
+      [
+       "`12 & 10`",
+       "1",
+       "0",
+       "0",
+       "0",
+       "**8**"
+      ],
+      [
+       "`12 | 10`",
+       "1",
+       "1",
+       "1",
+       "0",
+       "**14**"
+      ],
+      [
+       "`12 ^ 10`",
+       "0",
+       "1",
+       "1",
+       "0",
+       "**6**"
+      ]
+     ],
+     "mono": [
+      1,
+      2,
+      3,
+      4
+     ],
+     "highlight_rows": [
+      3,
+      4,
+      5
+     ],
+     "caption": "Python agrees: `12 & 10, 12 | 10, 12 ^ 10` gives `(8, 14, 6)`.",
+     "notes": "~5 min. Cover the last three rows. For each operator, ask the class to work the four columns. For &, only the leftmost column has 1 in both: 1000 = 8. Board: 2 ^ 3 = 1 and 2 ** 3 = 8 side by side. ^ is XOR, not power (calculators use ^ for power). & and | work on bits; they are not the words and/or (Session 3)."
+    },
+    {
+     "type": "concept",
+     "tag": "3.3 · Shifts",
+     "title": "Shifts multiply and divide by powers of 2",
+     "points": [
+      "`x << n`: bits move left, 0s come in",
+      "Each move left doubles: `x * 2 ** n`",
+      "`x >> n`: bits move right, the last bits are lost",
+      "Same as `x // 2 ** n`"
+     ],
+     "code": "      12  =  1 1 0 0\n 12 << 2  =  1 1 0 0 0 0  =  48\n 12 >> 2  =  1 1  =  3",
+     "notes": "~4 min. Check with arithmetic: 12 * 2 ** 2 = 48; 12 // 2 ** 2 = 3. Ask: what is 5 << 3? (5 x 8 = 40.)"
+    },
+    {
+     "type": "code",
+     "tag": "3.3 · Worked example",
+     "title": "Switching lab lights with bits",
+     "code": ">>> state = 0b1010\n>>> bin(state | 0b0001)\n'0b1011'\n>>> state & 0b0100\n0\n>>> bin(state ^ 0b0010)\n'0b1000'",
+     "highlight": [
+      2,
+      4,
+      6
+     ],
+     "callouts": [
+      "Lights D C B A; `1010`: D and B on",
+      "Turn on A: OR with `0001`",
+      "Test C: AND with `0100` (0 = off)",
+      "Toggle B: XOR with `0010`"
+     ],
+     "notes": "~5 min. OR with 1 sets a bit to 1; OR with 0 keeps it. AND with 0100 makes every other bit 0, so the result is non-zero only if C is on. XOR with 1 flips a bit; XOR with 0 keeps it. Ask before each line: which lights are on after it?"
+    },
+    {
+     "type": "activity",
+     "tag": "3.3 · Your turn",
+     "title": "Work the columns for a = 9, b = 5",
+     "mode": "pairs",
+     "minutes": 5,
+     "steps": [
+      "Write `9` = `1001` and `5` = `0101`",
+      "Find `a & b`, `a | b`, `a ^ b`",
+      "Find `a << 1` and `a >> 1`",
+      "Show the binary columns for each"
+     ],
+     "notes": "~5 min. Do NOT do ~a today; it starts Session 3. Expected: a & b = 0001 = 1; a | b = 1101 = 13; a ^ b = 1100 = 12; a << 1 = 10010 = 18; a >> 1 = 100 = 4."
+    },
+    {
+     "type": "summary",
+     "points": [
+      "Higher precedence first; brackets beat all",
+      "Ties go left to right, except `**`",
+      "`-2 ** 2` is `-4`; `2 ** 3 ** 2` is `512`",
+      "`&`, `|`, `^` work column by column",
+      "`x << n` is `x * 2 ** n`; `x >> n` is `x // 2 ** n`"
+     ],
+     "notes": "~1 min. Read the points with the class. Next session starts with ~, the bitwise NOT."
+    },
+    {
+     "type": "exit",
+     "questions": [
+      "Evaluate `20 - 2 ** 3 // 3` step by step.",
+      "Find `10 & 6` with the binary columns."
+     ],
+     "answers": [
+      "`2 ** 3` = 8; `8 // 3` = 2; `20 - 2` = 18.",
+      "`1010 & 0110` = `0010` = 2."
+     ],
+     "notes": "~4 min. Students write on a slip and hand it in."
+    }
+   ]
+  },
+  {
+   "title": "~, assignment, relational and Boolean operators",
+   "topics": "3.3, 3.4",
+   "objectives": [
+    "Find `~x` with `-(x + 1)` and explain it in 8 bits",
+    "Rewrite assignments with `+=` and others",
+    "Write conditions with comparisons, `and`, `or`, `not`",
+    "Explain short-circuit evaluation"
+   ],
+   "notes": "Session 3 of 3 (60 min). Today: finish bitwise with ~, then the operators every if and while in Unit 4 will need. If time is short, set the Scholarship worked example and the 3.4 Your turn as homework. Do not cut ~ or short-circuit.",
+   "slides": [
+    {
+     "type": "starter",
+     "tag": "3.3 · Check yourself",
+     "questions": [
+      "Find `6 & 3`, `6 | 3` and `6 ^ 3`, showing the binary columns.",
+      "Explain why `5 << 3` equals `40`."
+     ],
+     "answers": [
+      "`110` and `011`: AND `010` = 2; OR `111` = 7; XOR `101` = 5.",
+      "`<< 3` moves bits 3 places left; each doubles: 5 × 2³ = 40. `101` → `101000`."
+     ],
+     "notes": "~5 min. Answers from memory, then compare with a neighbour. Take one answer for each."
+    },
+    {
+     "type": "table",
+     "tag": "3.3 · Bitwise NOT",
+     "title": "~12 with 8 bits: flip every bit",
+     "lead": "**Two's complement**: with 8 bits, the leftmost bit is worth **-128**.",
+     "headers": [
+      "",
+      "-128",
+      "64",
+      "32",
+      "16",
+      "8",
+      "4",
+      "2",
+      "1",
+      "Value"
+     ],
+     "rows": [
+      [
+       "`12`",
+       "0",
+       "0",
+       "0",
+       "0",
+       "1",
+       "1",
+       "0",
+       "0",
+       "12"
+      ],
+      [
+       "`~12`",
+       "1",
+       "1",
+       "1",
+       "1",
+       "0",
+       "0",
+       "1",
+       "1",
+       "**-13**"
+      ]
+     ],
+     "mono": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "highlight_rows": [
+      2
+     ],
+     "caption": "-128 + 64 + 32 + 16 + 2 + 1 = -13",
+     "notes": "~5 min. (1) Write 8 boxes labelled -128, 64, 32, 16, 8, 4, 2, 1; stress that only the leftmost is negative. (2) 12 = 00001100; flip every bit: 11110011. (3) Add the labels: -13. Say 'acts as if': Python stores a sign and a size, but its bitwise operators behave as if every number had two's complement bits, as many as needed. Optional: show the flip on the interactive page 'Bitwise operators on bits'."
+    },
+    {
+     "type": "concept",
+     "tag": "3.3 · ~x = -(x + 1)",
+     "title": "Why ~x is always -(x + 1)",
+     "points": [
+      "Add `x` and `~x`: every column is 1",
+      "`11111111` = -128 + 127 = **-1**",
+      "So `x + ~x = -1`, and `~x = -1 - x`",
+      "`bin(-13)` shows a minus sign and the size"
+     ],
+     "code": ">>> ~12, ~0, ~-5\n(-13, -1, 4)\n>>> bin(-13)\n'-0b1101'",
+     "notes": "~5 min. This short proof convinces more students than any rule. Where do the extra 1s come from? A positive number has endless 0s on its left; ~ flips them to endless 1s, and endless 1s on the left mean 'negative'. bin() does not show two's complement bits: -0b1101 means -13. Use the 8-bit picture to EXPLAIN ~ and the rule to CALCULATE."
+    },
+    {
+     "type": "question",
+     "tag": "ConcepTest 3",
+     "question": "What is `~7`?",
+     "options": [
+      "`-8`",
+      "`-7`",
+      "`0`",
+      "`8`"
+     ],
+     "answer": "A",
+     "explain": "`~x = -(x + 1)`, so `~7` = `-(7 + 1)` = `-8`.",
+     "notes": "~3 min. Vote, pairs, re-vote. B: thinks ~ is just a minus sign. C: flips only the three visible bits (111 to 000) and forgets the 0s on the left, which also flip to 1s. D: knows '+1' but loses the sign."
+    },
+    {
+     "type": "activity",
+     "tag": "3.3 · Your turn (end)",
+     "title": "Finish the Your turn: ~a",
+     "mode": "individual",
+     "minutes": 2,
+     "task": "Take `a = 9`. Find `~a` with the rule. Then explain it with the 8-bit picture.",
+     "notes": "~2 min. Expected: ~9 = -(9 + 1) = -10. 8-bit picture: 00001001 flips to 11110110 = -128 + 64 + 32 + 16 + 4 + 2 = -10."
+    },
+    {
+     "type": "table",
+     "tag": "3.4 · Compound assignment",
+     "title": "Operate and assign in one step",
+     "headers": [
+      "Operator",
+      "Example",
+      "Same as"
+     ],
+     "rows": [
+      [
+       "`+=`",
+       "`x += 3`",
+       "`x = x + 3`"
+      ],
+      [
+       "`-=`",
+       "`x -= 3`",
+       "`x = x - 3`"
+      ],
+      [
+       "`*=`, `/=`",
+       "`x *= 3`",
+       "`x = x * 3`"
+      ],
+      [
+       "`//=`, `%=`, `**=`",
+       "`x //= 3`",
+       "`x = x // 3`"
+      ],
+      [
+       "`&=`, `|=`, `^=`, `<<=`, `>>=`",
+       "`x <<= 1`",
+       "`x = x << 1`"
+      ]
+     ],
+     "caption": "The variable must exist first (else NameError). No `++`: write `count += 1`.",
+     "notes": "~2 min. Hook: free delivery if the bill is at least Rs 1000 or the customer is a member. The program must compare, combine and update the bill. Read += aloud as 'increase by'. Every binary arithmetic and bitwise operator has one; unary ~ has none."
+    },
+    {
+     "type": "code",
+     "tag": "3.4 · Trace",
+     "title": "savings.py: Sita's week",
+     "code": "# savings.py - Sita's savings over one week\nbalance = 500     # starting money in rupees\nbalance += 200    # gift from her aunt\nbalance -= 150    # bought a book\nbalance *= 2      # her father doubles it\nbalance //= 3     # shares equally with two cousins\nprint(\"Balance:\", balance)",
+     "highlight": [
+      3,
+      4,
+      5,
+      6
+     ],
+     "callouts": [
+      "500 → 700",
+      "700 → 550",
+      "550 → 1100",
+      "1100 // 3 = 366"
+     ],
+     "notes": "~4 min. Trace on the board with a column for balance. Students call out each new value before you reveal the callout. Output: Balance: 366."
+    },
+    {
+     "type": "warning",
+     "tag": "3.4 · Misconception",
+     "title": "x =+ 5 is not x += 5",
+     "wrong": {
+      "text": "Python reads it as `x = +5`: stores 5, loses the old value, **no error**.",
+      "code": "x =+ 5"
+     },
+     "right": {
+      "text": "Write `+=`, with the `+` first.",
+      "code": "x += 5    # x = x + 5"
+     },
+     "notes": "~2 min. Read aloud: = is 'becomes', += is 'increase by'. This is bug (b) in Practice Q14, which pairs do at the end of today."
+    },
+    {
+     "type": "table",
+     "tag": "3.4 · Relational operators",
+     "title": "Comparisons give True or False",
+     "lead": "`=` **stores** a value (`x = 5`). `==` **asks** whether two values are equal (`x == 5`).",
+     "headers": [
+      "Operator",
+      "Meaning",
+      "Example",
+      "Result"
+     ],
+     "rows": [
+      [
+       "`==`",
+       "equal to",
+       "`5 == 5.0`",
+       "`True`"
+      ],
+      [
+       "`!=`",
+       "not equal to",
+       "`5 != 3`",
+       "`True`"
+      ],
+      [
+       "`<`",
+       "less than",
+       "`3 < 2`",
+       "`False`"
+      ],
+      [
+       "`>`",
+       "greater than",
+       "`3 > 2`",
+       "`True`"
+      ],
+      [
+       "`<=`",
+       "less than or equal to",
+       "`4 <= 4`",
+       "`True`"
+      ],
+      [
+       "`>=`",
+       "greater than or equal to",
+       "`40 >= 45`",
+       "`False`"
+      ]
+     ],
+     "notes": "~4 min. Cover the Result column and ask. An int and a float compare by value, so 5 == 5.0 is True. Mention once, without explaining float storage: 0.1 + 0.2 == 0.3 is False, because 0.1 + 0.2 is 0.30000000000000004."
+    },
+    {
+     "type": "code",
+     "tag": "3.4 · Chains and strings",
+     "title": "Chained comparisons; comparing strings",
+     "code": ">>> marks = 72\n>>> 60 <= marks < 80\nTrue\n>>> ord(\"Z\"), ord(\"a\")\n(90, 97)\n>>> \"Zebra\" < \"apple\"\nTrue\n>>> \"ram\" < \"ramesh\"\nTrue\n>>> \"10\" < \"9\"\nTrue",
+     "highlight": [
+      2,
+      6,
+      10
+     ],
+     "callouts": [
+      "`a < b < c` means `a < b and b < c`",
+      "Dictionary order, by **code point**: capitals first",
+      "Shorter string that starts the other is smaller",
+      "`\"1\"` before `\"9\"`: convert input with `int()`"
+     ],
+     "notes": "~6 min. Live, with predictions. Lexicographic order = dictionary order: compare character by character; the first different pair decides. A code point is the character's Unicode number, shown by ord(). Also: \"5\" == 5 is False (text never equals a number); \"5\" < 5 is a TypeError: '<' not supported between instances of 'str' and 'int'."
+    },
+    {
+     "type": "concept",
+     "tag": "3.4 · Boolean operators, truthiness",
+     "title": "and, or, not, and what counts as False",
+     "lead": "`and`: both true. `or`: at least one. `not`: reverses. Order: `not`, `and`, `or`.",
+     "points": [
+      "**Falsy**: `False`, `0`, `0.0`, `\"\"`, `None`",
+      "Every other value you know is **truthy**",
+      "`\" \"` and `\"0\"` are not empty: truthy"
+     ],
+     "code": ">>> bool(0), bool(0.0), bool(\"\")\n(False, False, False)\n>>> bool(7), bool(\" \"), bool(\"0\")\n(True, True, True)",
+     "notes": "~4 min. All three are below the comparisons, so x > 0 and x < 10 needs no brackets. Board: falsy = counts as False. None is Python's value meaning 'nothing'. Ask before running bool(\"0\"): most say False."
+    },
+    {
+     "type": "concept",
+     "tag": "3.4 · Short-circuit · Figure 3.4",
+     "title": "and and or stop early",
+     "points": [
+      "`A and B`: `A` falsy? Return `A`, skip `B`",
+      "`A or B`: `A` truthy? Return `A`, skip `B`",
+      "Otherwise both return `B`",
+      "`0 and 5` → `0`; `3 and 5` → `5`",
+      "`\"\" or \"Guest\"` → `'Guest'`"
+     ],
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"24px\"}}}%%\nflowchart TD\n  S[Work out A] --> Q{A is falsy?}\n  Q -->|Yes| R1[Result is A]\n  Q -->|No| R2[Work out B; result is B]",
+     "split": 0.5,
+     "notes": "~3 min. Short-circuit evaluation: Python stops as soon as it knows the answer, so and/or return an operand, not always True/False. Act out Figure 3.4: one student is A, one is B. For and, if A says 'falsy', B never speaks. Safety: n = 0; n != 0 and 100 / n > 5 gives False, and the division never runs."
+    },
+    {
+     "type": "question",
+     "tag": "ConcepTest 4",
+     "question": "What does this show?",
+     "code": "print(3 and 0 or \"Guest\")",
+     "options": [
+      "`True`",
+      "`False`",
+      "`Guest`",
+      "`0`"
+     ],
+     "answer": "C",
+     "explain": "`3 and 0` returns `0` (3 is truthy); then `0 or \"Guest\"` returns `\"Guest\"` (0 is falsy).",
+     "notes": "~3 min. Vote, pairs, re-vote. A and B: think and/or always give a bool. D: stops after and, or does or first."
+    },
+    {
+     "type": "activity",
+     "tag": "Practice Q14",
+     "title": "Find the four momo-shop bugs",
+     "mode": "pairs",
+     "minutes": 7,
+     "steps": [
+      "One bug per pair",
+      "What does Python actually do?",
+      "Write the corrected line",
+      "Share with the class"
+     ],
+     "code": "plates = input(\"Plates: \")\ntotal = plates * 180\ncount =+ 1\naverage = 100 + 200 + 300 / 3\ndiscount = 2 ^ 3",
+     "notes": "~7 min. Intended: line 2, bill at Rs 180 per plate; line 3, add 1 to count (which holds 4); line 4, average of three bills; line 5, 2 to the power 3. Expected: (a) input() gives a str, so the text repeats; fix plates = int(input(\"Plates: \")), 3 plates give 540. (b) count = +1 makes count 1; fix count += 1 (5). (c) / first: 400.0; fix (100 + 200 + 300) / 3 = 200.0. (d) ^ is XOR: 1; fix 2 ** 3 = 8. None gives an error message. Point to the marking points in 'Answers'. If time is short, set the Scholarship worked example and the 3.4 Your turn as homework."
+    },
+    {
+     "type": "summary",
+     "points": [
+      "`~x` is `-(x + 1)`: `~12` is `-13`",
+      "`x += 5` means `x = x + 5`; never `=+`",
+      "`=` stores; `==` asks",
+      "Strings compare by code point: `\"10\" < \"9\"`",
+      "`and`/`or` short-circuit and return an operand"
+     ],
+     "notes": "~1 min. Read the points with the class. Next unit: every if and while needs these conditions."
+    },
+    {
+     "type": "exit",
+     "questions": [
+      "Write the value of `~30` and the rule you used.",
+      "`n = 0`. Why does `n != 0 and 50 / n > 2` give no error?"
+     ],
+     "answers": [
+      "`-31`; `~x = -(x + 1)`.",
+      "The left side is `False`, so `and` never runs the division."
+     ],
+     "notes": "~4 min. Students write on a slip and hand it in."
+    }
+   ]
+  }
+ ]
+}

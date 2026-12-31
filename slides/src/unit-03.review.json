@@ -1,0 +1,4 @@
+{"score": 9, "verdict": "PASS", "issues": [
+ {"severity": "minor", "where": "Session 2, slide 31 (3.2 Your turn)", "problem": "The task is one long two-line sentence in a single bullet, close to a wall of text.", "fix": "Split it into four short steps (expression; ** right to left; finish; one step per line).", "fixed": true},
+ {"severity": "minor", "where": "handouts/unit-03.summary.md, Key terms: Two's complement", "problem": "The definition drops the notes' point that Python only acts as if it used two's complement (a 'hardest idea' in the guide), so it can read as how Python stores numbers.", "fix": "Add '(Python's bitwise operators act as if it were used)'.", "fixed": true}
+]}

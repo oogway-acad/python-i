@@ -1,0 +1,1479 @@
+{
+ "unit": 2,
+ "notes": "Unit 2: Data Types, Input/Output. 5 sessions of 60 minutes. Sessions 1 and 2 in a classroom with a projector; Sessions 3, 4 and 5 in the computer lab, one student per machine if possible.",
+ "map_notes": "Show the plan. Sessions 1 and 2: the building blocks (characters, types, tokens, variables). Sessions 3 to 5: assignment, input, output and eval in the lab.",
+ "sessions": [
+  {
+   "title": "Character set and core data types",
+   "topics": "2.1, 2.2",
+   "objectives": [
+    "Describe Python's character set and Unicode",
+    "Use `ord()` and `chr()`",
+    "Tell `int`, `float`, `complex`, `bool`, `str`, `None` apart",
+    "Explain mutable and immutable"
+   ],
+   "notes": "Session 1 of 5 (60 min, classroom with projector). Today: the characters Python understands, and the kinds of values it stores. Language tip on the board all week: Type = the kind of value. Convert = make a new value of another type. Prompt = the question the program shows. Format = choose how a value looks. Evaluate = calculate.",
+   "slides": [
+    {
+     "type": "starter",
+     "tag": "Before you start",
+     "questions": [
+      "At `>>>`, `3 * 180` shows `540`. A script with only the line `3 * 180` shows nothing. Explain why.",
+      "In Unit 1, `type(10)` gave `<class 'int'>` and `type(\"ten\")` gave `<class 'str'>`. What does `type()` tell you?",
+      "What is a SyntaxError? Does Python find it before the program runs or while it runs?"
+     ],
+     "answers": [
+      "Interactive mode shows every expression's value automatically. A script does not: use `print(3 * 180)`.",
+      "The type (kind) of a value: `int` = whole number, `str` = text. The type belongs to the value.",
+      "Code that breaks Python's grammar rules. Found **before** it runs, while compiling, so no line runs."
+     ],
+     "notes": "~5 min. Students write answers from memory, then compare with a neighbour. Take two or three answers. Q2 matters today: we use type() all session."
+    },
+    {
+     "type": "diagram",
+     "tag": "The big picture · Figure 2.1",
+     "title": "Unit 2: the tools for a real bill",
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"24px\"}}}%%\nmindmap\n  root((Unit 2))\n    Building blocks\n      Character set\n      Tokens\n    Data\n      Core data types\n      Variables\n      Assignment\n    Input and output\n      input and conversion\n      print and formatting\n      eval and safety",
+     "caption": "Unit 1's momo bill always used 3 plates at Rs 180. Real customers order different amounts.",
+     "notes": "~5 min. Hook: show Unit 1's bill: plates = 3, price = 180, fixed in the code. Ask: what must change so the program works for every customer? (It must ASK for the number, STORE it, CALCULATE with it and SHOW a neat bill.) Walk round the map: today the character set and data types; Session 2 tokens and variables; Sessions 3 to 5 in the lab: assignment, input(), print() and eval(). (Figure 2.1 in the notes also lists the five kinds of token under Tokens.)"
+    },
+    {
+     "type": "bigidea",
+     "tag": "2.1 · Definition",
+     "statement": "The **character set** is all the characters that may appear in a program. Python 3 uses **Unicode**: every character of every language has its own number.",
+     "sub": "A **character** is one letter, digit, symbol or space: `A`, `7`, `+`, ` `.",
+     "notes": "~2 min. In plain words: the character set is Python's 'alphabet'. Ask: can you use Nepali letters like क in Python? (Yes: Unicode.) Python 3 reads source files as UTF-8, a common way to store Unicode in a file, so Nepali text needs no extra setting."
+    },
+    {
+     "type": "code",
+     "tag": "2.1 · Every character has a number",
+     "title": "ord() and chr()",
+     "code": ">>> ord(\"A\")\n65\n>>> ord(\"a\")\n97\n>>> ord(\"क\")\n2325\n>>> chr(2325)\n'क'\n>>> print(\"नमस्ते, Python!\")\nनमस्ते, Python!",
+     "highlight": [
+      1,
+      3,
+      7
+     ],
+     "callouts": [
+      "`ord()`: character → its **code point**",
+      "`chr()`: number → character",
+      "`A` (65) and `a` (97) differ: **case-sensitive**",
+      "`Price` and `price` are two names"
+     ],
+     "notes": "~4 min. Type these live on the projector. Before each Enter, ask what will appear. Point out: capital and small letters are different characters, so Python is case-sensitive. Unicode letters are even allowed in names (नाम = \"Sita\" works), but most teams use only English letters in names."
+    },
+    {
+     "type": "diagram",
+     "tag": "2.1 · Figure 2.2",
+     "title": "Groups in Python's character set",
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"24px\"}}}%%\nflowchart TD\n  A[Python character set] --> B[\"Letters<br/>A–Z, a–z\"]\n  A --> C[\"Digits<br/>0–9\"]\n  A --> D[\"Special symbols<br/>+ - * / = ( ) # _\"]\n  A --> E[\"Whitespace<br/>space, tab, newline\"]\n  A --> F[\"Other Unicode<br/>क, ñ, 😀\"]",
+     "caption": "Digits are not allowed first in a name. Other Unicode characters go mostly inside text.",
+     "notes": "~2 min. A newline is the invisible character that ends a line when you press Enter. Misconception: 'Nepali text will break my program.' No: print(\"नमस्ते\") works. The real limit: symbols such as $ and ? have no meaning in Python and give a SyntaxError outside strings and comments."
+    },
+    {
+     "type": "table",
+     "tag": "2.1 · Worked example",
+     "title": "Sorting price_2 = 180  # momo into groups",
+     "headers": [
+      "Group",
+      "Characters in the line"
+     ],
+     "rows": [
+      [
+       "Letters",
+       "`price`, `momo`"
+      ],
+      [
+       "Digits",
+       "`2` (in the name), `180`"
+      ],
+      [
+       "Special symbols",
+       "`_` in the name, `=` assigns, `#` starts a comment"
+      ],
+      [
+       "Whitespace",
+       "the spaces, and the newline at the end"
+      ]
+     ],
+     "caption": "Every character is in the set. A `$` in the name would not be allowed (topic 2.3).",
+     "notes": "~2 min. Ask the class to sort the characters before you show the slide (cover it, or ask first with the line on the board). Conclusion: every character is in Python's character set."
+    },
+    {
+     "type": "activity",
+     "tag": "2.1 · Check yourself Q1",
+     "title": "Show the answer on your fingers or paper",
+     "mode": "individual",
+     "minutes": 5,
+     "task": "`ord(\"B\")` gives **66**. Without running it, what do you think `ord(\"C\")` gives? Explain.",
+     "notes": "~5 min. Everyone shows the answer at once (fingers for the last digit, or written on paper). Expected: 67. Letters A to Z have consecutive Unicode numbers, so C comes one after B. Then run ord(\"C\") to confirm."
+    },
+    {
+     "type": "bigidea",
+     "tag": "2.2 · Definition",
+     "statement": "Every value is an **object** with a **type**. The type decides which values are possible and which actions work on them.",
+     "sub": "`type(x)` **returns** (gives back) the type of the value `x`.",
+     "notes": "~2 min. Hook: a canteen order has plates (3), price per plate (Rs 180.50), the name (\"Hari\") and paid (yes/no). You can multiply a number, but not a name. How does Python know what it can do with each value? Its type. In plain words: a type is a label such as 'whole number' or 'text'."
+    },
+    {
+     "type": "code",
+     "tag": "2.2 · int and float",
+     "title": "Whole numbers and decimal numbers",
+     "code": ">>> type(25)\n<class 'int'>\n>>> 2 ** 100\n1267650600228229401496703205376\n>>> type(180.5)\n<class 'float'>\n>>> 1.5e3\n1500.0\n>>> 7 / 2\n3.5\n>>> 0.1 + 0.2\n0.30000000000000004",
+     "highlight": [
+      3,
+      11
+     ],
+     "callouts": [
+      "**int**: whole number, no size limit",
+      "`**` = to the power of (Unit 3)",
+      "**float**: has a decimal point; `e` = × 10 to the power",
+      "Floats are stored in **binary**: tiny errors"
+     ],
+     "notes": "~4 min. Live at >>>. Before 2 ** 100, ask: can a C integer hold this? (No.) Before 0.1 + 0.2, ask for a prediction; most say 0.3. Not a bug: floats are stored in binary (base 2), where most decimal fractions such as 0.1 cannot be exact. Almost every language has the same tiny error. Round floats when printing (topic 2.7, Session 4)."
+    },
+    {
+     "type": "code",
+     "tag": "2.2 · complex and bool",
+     "title": "Numbers with j, and True or False",
+     "code": ">>> z = 3 + 4j\n>>> type(z)\n<class 'complex'>\n>>> z.real\n3.0\n>>> paid = True\n>>> type(paid)\n<class 'bool'>\n>>> 500 > 300\nTrue\n>>> True + True\n2",
+     "highlight": [
+      1,
+      11
+     ],
+     "callouts": [
+      "**complex**: real + imaginary part; Python writes `j`",
+      "**bool**: `True` or `False` (capital letter)",
+      "A comparison gives a bool (Unit 3)",
+      "bool is a kind of int: `True` = 1"
+     ],
+     "notes": "~3 min. Mathematicians write 3 + 4i; Python, like electrical engineers, writes j. You only need to recognise complex numbers. Ask before the last line: what is True + True? (2: True behaves as 1, False as 0.) true with a small t is just an unknown name."
+    },
+    {
+     "type": "code",
+     "tag": "2.2 · str and None",
+     "title": "Text, and no value",
+     "code": ">>> name = \"Hari\"\n>>> type(name)\n<class 'str'>\n>>> type(\"25\")\n<class 'str'>\n>>> name\n'Hari'\n>>> print(name)\nHari\n>>> result = None\n>>> type(result)\n<class 'NoneType'>\n>>> print(result)\nNone",
+     "highlight": [
+      4,
+      10
+     ],
+     "callouts": [
+      "**str**: text in `'...'`, `\"...\"` or `\"\"\"...\"\"\"`",
+      "`\"25\"` is text: `\"25\" + 1` is a TypeError",
+      "`>>>` shows quotes; `print()` does not",
+      "**None** = no value; type `NoneType`"
+     ],
+     "notes": "~3 min. Show type(\"25\") vs type(25). Misconception: '25 and \"25\" are the same.' No: 25 + 1 gives 26, \"25\" + 1 gives a TypeError. When unsure, check with type(). At >>>, a None result shows nothing at all; print() shows the word None."
+    },
+    {
+     "type": "diagram",
+     "tag": "2.2 · Figure 2.3",
+     "title": "Python's core data types",
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"24px\"}}}%%\nflowchart TD\n  A[Core data types] --> B[Numbers]\n  A --> C[\"Text: str\"]\n  A --> D[\"Nothing: None\"]\n  A --> E[Collections]\n  B --> B1[int]\n  B --> B2[float]\n  B --> B3[complex]\n  B --> B4[bool]\n  E --> E1[\"list, tuple: Unit 5, 6\"]\n  E --> E2[\"set, dict: Unit 6\"]",
+     "caption": "Collections hold many values: list `[70, 85, 90]`, tuple `(27.7, 85.3)`, set, dict.",
+     "notes": "~3 min. Collections, in brief: a list [ ] is ordered and can change; a tuple ( ) cannot change; a set { } holds unique values in no order; a dict {key: value} stores pairs, like a menu with prices ({\"momo\": 180, \"tea\": 30}). Just recognise them now; Units 5 and 6 teach them."
+    },
+    {
+     "type": "activity",
+     "tag": "2.2 · Worked example",
+     "title": "Think-pair-share: choose a type for each item",
+     "mode": "pairs",
+     "minutes": 4,
+     "steps": [
+      "Name `\"Anita Gurung\"`",
+      "Roll number `27`",
+      "Phone number `\"9841234567\"`",
+      "Percentage `78.6`",
+      "Fees paid (yes or no)",
+      "Scholarship (not decided yet)"
+     ],
+     "notes": "~4 min. Think alone 1 minute, pair 2 minutes, share. Pairs must choose all six types before you show the next slide. Watch for the phone number: most choose int."
+    },
+    {
+     "type": "table",
+     "tag": "2.2 · Worked example",
+     "title": "A student record: the types",
+     "headers": [
+      "Item",
+      "Type",
+      "Why"
+     ],
+     "rows": [
+      [
+       "Name",
+       "`str`",
+       "text"
+      ],
+      [
+       "Roll number",
+       "`int`",
+       "whole number, counted or sorted"
+      ],
+      [
+       "Phone number",
+       "`str`",
+       "no arithmetic; landlines start with 0"
+      ],
+      [
+       "Percentage",
+       "`float`",
+       "has a decimal point"
+      ],
+      [
+       "Fees paid",
+       "`bool`",
+       "only yes or no"
+      ],
+      [
+       "Scholarship",
+       "`None`",
+       "not known yet"
+      ]
+     ],
+     "highlight_rows": [
+      3
+     ],
+     "mono": [
+      1
+     ],
+     "caption": "Rule of thumb: if you will not do arithmetic with it, text is often safest.",
+     "notes": "~3 min. Go row by row and take pairs' answers. Stress the phone number: digits, but you never add phone numbers, and landline numbers start with 0."
+    },
+    {
+     "type": "activity",
+     "tag": "2.2 · Your turn",
+     "title": "A momo order",
+     "mode": "pairs",
+     "minutes": 3,
+     "steps": [
+      "Item \"Buff momo\": text, so `str`",
+      "Plates: 2",
+      "Price per plate: Rs 150.0",
+      "Takeaway: yes",
+      "Discount code: not given yet",
+      "Write each as a Python literal, with its type"
+     ],
+     "notes": "~3 min. Expected: \"Buff momo\" str; 2 int; 150.0 float; True bool; None for the discount code. Ask one pair to read their answers aloud."
+    },
+    {
+     "type": "code",
+     "tag": "2.2 · Mutable and immutable",
+     "title": "A list can change; a string cannot",
+     "code": ">>> marks = [70, 85, 90]\n>>> marks[0] = 75\n>>> marks\n[75, 85, 90]\n>>> city = \"pokhara\"\n>>> city[0] = \"P\"\nTraceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\nTypeError: 'str' object does not support\nitem assignment",
+     "highlight": [
+      2,
+      6
+     ],
+     "callouts": [
+      "`[0]` = the item at position 0, the first",
+      "**Mutable**: can change after creation",
+      "**Immutable**: cannot; Python makes a new object",
+      "Read the **last line** of a traceback first"
+     ],
+     "notes": "~2 min. Run city[0] = \"P\" live. Before Enter, ask: will it change pokhara to Pokhara? The list changed; the string refused, because strings are immutable. The report starting with Traceback is a traceback; its last line names the error. A TypeError means an action was used on a type that does not support it. (The error message is one line in Python; it is wrapped here to fit.)"
+    },
+    {
+     "type": "table",
+     "tag": "2.2 · Mutable or not?",
+     "title": "Core types at a glance",
+     "headers": [
+      "Type",
+      "Example",
+      "Meaning",
+      "Mutable?"
+     ],
+     "rows": [
+      [
+       "`int`",
+       "`25`, `-7`",
+       "whole number, any size",
+       "no"
+      ],
+      [
+       "`float`",
+       "`180.5`, `1.5e3`",
+       "decimal point",
+       "no"
+      ],
+      [
+       "`complex`",
+       "`3 + 4j`",
+       "real and imaginary parts",
+       "no"
+      ],
+      [
+       "`bool`",
+       "`True`, `False`",
+       "yes/no answer",
+       "no"
+      ],
+      [
+       "`str`",
+       "`\"Hari\"`, `'25'`",
+       "text",
+       "no"
+      ],
+      [
+       "`NoneType`",
+       "`None`",
+       "no value",
+       "no"
+      ],
+      [
+       "`tuple`",
+       "`(27.7, 85.3)`",
+       "fixed ordered collection",
+       "no"
+      ],
+      [
+       "`list`, `set`, `dict`",
+       "`[70, 85]`",
+       "collections",
+       "**yes**"
+      ]
+     ],
+     "highlight_rows": [
+      8
+     ],
+     "notes": "~3 min. Only list, set and dict are mutable. Ask: which word describes a list, and which a string? (List mutable, string immutable.)"
+    },
+    {
+     "type": "summary",
+     "points": [
+      "Character set = **Unicode**; capital and small letters differ",
+      "`ord()` and `chr()`: character to number, and back",
+      "Core types: `int`, `float`, `complex`, `bool`, `str`, `None`",
+      "`type()` tells you a value's type",
+      "Lists, sets, dicts are **mutable**; numbers, strings, tuples are not"
+     ],
+     "notes": "~1 min. Read the points with the class. Key idea: every value has a type, and type() tells you which one."
+    },
+    {
+     "type": "exit",
+     "questions": [
+      "Give the type of `\"180\"`, `180.0` and `None`.",
+      "Why does `0.1 + 0.2` not show exactly `0.3`?"
+     ],
+     "answers": [
+      "`str`, `float`, `NoneType`.",
+      "Floats are stored in binary, where 0.1 and 0.2 cannot be exact."
+     ],
+     "notes": "~4 min. Students write on a slip and hand it in. If many call \"180\" an int, start Session 2 with type() of quoted digits."
+    }
+   ]
+  },
+  {
+   "title": "Tokens and variables",
+   "topics": "2.3, 2.4",
+   "objectives": [
+    "Name the five kinds of tokens",
+    "Apply the five identifier rules",
+    "Explain a variable as a name that refers to an object",
+    "Trace a variable that is updated"
+   ],
+   "notes": "Session 2 of 5 (60 min, classroom with projector). Today: how Python cuts a line into tokens, the rules for names, and what a variable really is.",
+   "slides": [
+    {
+     "type": "starter",
+     "tag": "2.2 · Check yourself",
+     "questions": [
+      "Give the type of each: `-40`, `40.0`, `\"40\"`, `False`, `None`, `2 + 0j`."
+     ],
+     "answers": [
+      "`int`, `float`, `str`, `bool`, `NoneType`, `complex`."
+     ],
+     "notes": "~5 min. From memory, on paper. Then compare with a neighbour. Common slips: \"40\" as int (it is text: quotes), and 2 + 0j as int (the j makes it complex)."
+    },
+    {
+     "type": "bigidea",
+     "tag": "2.3 · Definition",
+     "statement": "A **token** is the smallest meaningful unit of a program. Python has five kinds: **keywords**, **identifiers**, **literals**, **operators** and **delimiters**.",
+     "sub": "**Lexical analysis**: the first step of compiling, which groups characters into tokens.",
+     "notes": "~2 min. Hook: when you read 'Ram ate 3 plates of momo.' you see words, a number and a full stop, not single letters. Python reads code the same way. Spaces and comments only separate tokens; they are not tokens. The end of a line and indentation do count: Python makes NEWLINE and INDENT/DEDENT tokens (Unit 4)."
+    },
+    {
+     "type": "diagram",
+     "tag": "2.3 · Figure 2.4",
+     "title": "The five kinds of tokens",
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"24px\"}}}%%\nflowchart LR\n  A[Token] --> B[\"Keyword: if, True\"]\n  A --> C[\"Identifier: price\"]\n  A --> D[\"Literal: 180, 'momo'\"]\n  A --> E[\"Operator: + * ==\"]\n  A --> F[\"Delimiter: ( ) , =\"]",
+     "notes": "~2 min. Name each kind with one example. Keyword = a word with fixed meaning. Identifier = a name you choose. Literal = a fixed value written in the code. Operator = a symbol for an action. Delimiter (punctuator) = a symbol that separates or groups. The official grammar counts = as a delimiter; many textbooks call it an assignment operator."
+    },
+    {
+     "type": "code",
+     "tag": "2.3 · Keywords",
+     "title": "Keywords are reserved words",
+     "code": ">>> import keyword\n>>> len(keyword.kwlist)\n35\n>>> keyword.iskeyword(\"while\")\nTrue\n>>> keyword.iskeyword(\"momo\")\nFalse",
+     "highlight": [
+      2
+     ],
+     "callouts": [
+      "A **keyword** has a fixed meaning; not a name",
+      "Python 3.12: **35** keywords",
+      "Only `False`, `None`, `True` start with a capital",
+      "Check `kwlist` on your own Python"
+     ],
+     "notes": "~3 min. Run live; also show print(keyword.kwlist). len() counts the items in a list. Python 3.12 also has four soft keywords (match, case, type, _), keywords only in special places: keyword.softkwlist. Newer versions may add soft keywords (3.15 adds lazy), so check on your own Python."
+    },
+    {
+     "type": "concept",
+     "tag": "2.3 · Identifiers",
+     "title": "Five rules for an identifier",
+     "lead": "An **identifier** is a name the programmer chooses: `price`, `total_bill`, `_count`.",
+     "points": [
+      "Only letters, digits and `_`",
+      "Do **not** start with a digit",
+      "Do **not** use a keyword",
+      "No spaces or symbols: `-` `$` `@` `.`",
+      "Any length; case matters"
+     ],
+     "notes": "~2 min. Break a rule and you get a SyntaxError. PEP 8 (Python Enhancement Proposal 8), Python's style guide, adds conventions: small letters with underscores for variables (total_bill), capitals for values that never change (VAT_RATE = 13), meaningful names (price, not p)."
+    },
+    {
+     "type": "code",
+     "tag": "2.3 · Three broken names",
+     "title": "Each name breaks one rule",
+     "code": ">>> 2nd_year = 5\nSyntaxError: invalid decimal literal\n>>> my-name = \"Sita\"\nSyntaxError: cannot assign to expression here.\nMaybe you meant '==' instead of '='?\n>>> class = \"BCT\"\nSyntaxError: invalid syntax",
+     "highlight": [
+      1,
+      3,
+      6
+     ],
+     "callouts": [
+      "`2nd_year`: starts with a digit",
+      "`my-name`: read as my **minus** name",
+      "`class`: a keyword"
+     ],
+     "notes": "~3 min. Ask the class to find the broken rule before you show each error line. Only the last line of each error is shown here; Python also prints the line with a ^ marker under it."
+    },
+    {
+     "type": "activity",
+     "tag": "2.3 · Check yourself Q1, Practice Q3",
+     "title": "Valid name or not?",
+     "mode": "pairs",
+     "minutes": 8,
+     "steps": [
+      "On paper. Valid or invalid? Give a reason for each invalid one.",
+      "A: `_total`, `2go`, `roll_no`, `for`, `first name`, `Price1`",
+      "B: `_count`, `2nd_sem`, `total-marks`, `Roll_No`, `if`"
+     ],
+     "notes": "~8 min. Pairs work, then take answers. A: valid _total, roll_no, Price1; invalid 2go (starts with a digit), for (keyword), first name (space). B: valid _count, Roll_No; invalid 2nd_sem (starts with a digit), total-marks (- is read as minus), if (keyword)."
+    },
+    {
+     "type": "table",
+     "tag": "2.3 · Worked example",
+     "title": "Tokens in discount = price * 0.1",
+     "headers": [
+      "Token",
+      "Kind",
+      "Why"
+     ],
+     "mono": [
+      0
+     ],
+     "reveal": true,
+     "rows": [
+      [
+       "discount",
+       "identifier",
+       "a name chosen by the programmer"
+      ],
+      [
+       "=",
+       "delimiter",
+       "assigns a value (assignment operator in many books)"
+      ],
+      [
+       "price",
+       "identifier",
+       "another name"
+      ],
+      [
+       "*",
+       "operator",
+       "multiplication"
+      ],
+      [
+       "0.1",
+       "literal",
+       "a fixed floating-point number"
+      ]
+     ],
+     "caption": "5 tokens, plus an invisible NEWLINE token. The spaces are not tokens.",
+     "notes": "~4 min. Read left to right, cutting at spaces and symbols. Before each row appears, ask: what is the next token, and what kind is it? (One slide per row.)"
+    },
+    {
+     "type": "activity",
+     "tag": "2.3 · Your turn",
+     "title": "Split it into tokens",
+     "mode": "pairs",
+     "minutes": 3,
+     "code": "print(\"Momo\", plates * 180)",
+     "steps": [
+      "Step 1: `print` is a name: an identifier (not a keyword)",
+      "Step 2: `(` is a delimiter",
+      "Continue: name the kind of every token",
+      "How many tokens?"
+     ],
+     "notes": "~3 min. Answer: print identifier; ( delimiter; \"Momo\" string literal; , delimiter; plates identifier; * operator; 180 integer literal; ) delimiter. Total: 8 tokens."
+    },
+    {
+     "type": "warning",
+     "tag": "2.3 · Misconception",
+     "title": "print is not a keyword",
+     "wrong": {
+      "text": "`print` is a name (identifier). Reuse it and it breaks.",
+      "code": ">>> print = 5\n>>> print(\"Hi\")\nTypeError: 'int' object is not callable"
+     },
+     "right": {
+      "text": "Never reuse built-in names: `print`, `input`, `type`, `str`.",
+      "code": ">>> keyword.iskeyword(\"print\")\nFalse\n>>> total = 5\n>>> print(\"Hi\")\nHi"
+     },
+     "notes": "~3 min. Show print = 5 live, then print(\"Hi\"). The name print now means 5, and 5 cannot be called. In IDLE the broken print stays until the Shell restarts: Shell, Restart Shell (Ctrl+F6). (Only the last line of the traceback is shown.)"
+    },
+    {
+     "type": "bigidea",
+     "tag": "2.4 · Definition",
+     "statement": "A **variable** is a name that refers to a value in memory. It is created the first time you assign to it.",
+     "sub": "A **reference** is the link from a name to its object: a name tag tied to a value.",
+     "notes": "~2 min. Hook: Unit 1's bill program wrote plates = 3. What did that line create? A variable. No type declaration, unlike C or Java (Unit 1, topic 1.6)."
+    },
+    {
+     "type": "code",
+     "tag": "2.4 · Creating and using a variable",
+     "title": "Create with =, use by name",
+     "code": ">>> plates = 3\n>>> price = 180\n>>> plates * price\n540\n>>> Plates\nTraceback (most recent call last):\n  File \"<stdin>\", line 1, in <module>\nNameError: name 'Plates' is not defined.\nDid you mean: 'plates'?",
+     "highlight": [
+      5,
+      8
+     ],
+     "callouts": [
+      "`=` creates the variable",
+      "A name with no value: **NameError**",
+      "Cause here: capital `P`"
+     ],
+     "notes": "~3 min. Live. Before typing Plates, ask what will happen. Case-sensitive (2.1): Plates is a different name from plates. (The error message is one line; it is wrapped here to fit. The 'Did you mean' hint appears in Python 3.10 and newer.)"
+    },
+    {
+     "type": "concept",
+     "tag": "2.4 · Figure 2.5",
+     "title": "Names point to objects",
+     "points": [
+      "Each name has an arrow (reference) to an object",
+      "The **object** has the type, not the name",
+      "`item = \"momo\"`, then `item = 180`: str, then int",
+      "Only the arrow moves: **dynamic typing**"
+     ],
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"24px\"}}}%%\nflowchart LR\n  A[plates] --> X((3))\n  B[price] --> Y((180))\n  C[item] --> Z((\"'momo'\"))",
+     "split": 0.55,
+     "notes": "~3 min. Show item = \"momo\"; type(item) gives str; item = 180; type(item) gives int. The same name now points to an object of another type. Python frees unused objects automatically."
+    },
+    {
+     "type": "code",
+     "tag": "2.4 · Two names, one value",
+     "title": "Predict b, then run it",
+     "code": ">>> a = 10\n>>> b = a\n>>> a = 20\n>>> a\n20\n>>> b",
+     "highlight": [
+      2,
+      3
+     ],
+     "callouts": [
+      "Draw the arrows for each line",
+      "`b = a`: b points to the same 10",
+      "`a = 20` moves which arrow?",
+      "What is `b`?"
+     ],
+     "notes": "~4 min. Students draw arrows on paper for each line and write the value of b. Then run it live: b is 10. b = a makes b point to the same object, 10. Then a = 20 moves only a's arrow, so b still points to 10. Draw the arrows on the board."
+    },
+    {
+     "type": "code",
+     "tag": "2.4 · Worked example",
+     "title": "Ramesh's hostel balance: trace it",
+     "code": "# balance.py - one variable, updated step by step\nbalance = 2000\nprint(\"Start:\", balance)\nbalance = balance - 450\nprint(\"After Monday:\", balance)\nbalance = balance - 380\nprint(\"After Tuesday:\", balance)",
+     "highlight": [
+      4,
+      6
+     ],
+     "callouts": [
+      "Rs 2000 in his canteen account",
+      "Spends Rs 450 Monday, Rs 380 Tuesday",
+      "Write the three output lines"
+     ],
+     "notes": "~2 min. The class traces the program and writes the output before you show the next slide."
+    },
+    {
+     "type": "table",
+     "tag": "2.4 · Worked example",
+     "title": "Right side first, then move the name",
+     "headers": [
+      "Line",
+      "Right side",
+      "balance",
+      "Output"
+     ],
+     "mono": [
+      1,
+      3
+     ],
+     "rows": [
+      [
+       "2",
+       "2000",
+       "2000",
+       "Start: 2000"
+      ],
+      [
+       "4",
+       "2000 - 450",
+       "1550",
+       "After Monday: 1550"
+      ],
+      [
+       "6",
+       "1550 - 380",
+       "1170",
+       "After Tuesday: 1170"
+      ]
+     ],
+     "caption": "In Python, `=` means: calculate the right side, then make the name refer to it. Equality is `==` (Unit 3).",
+     "notes": "~3 min. Misconception: 'balance = balance - 450 is impossible, because a number cannot equal itself minus 450.' In mathematics = means equals; in Python it means assign. Line 4 first calculates the right side with the CURRENT value, then moves balance."
+    },
+    {
+     "type": "activity",
+     "tag": "2.4 · Check yourself Q1",
+     "title": "References again",
+     "mode": "pairs",
+     "minutes": 3,
+     "task": "After `x = 5`, `y = x`, `x = 8`, what are `x` and `y`? Explain using the idea of references.",
+     "notes": "~3 min. Expected: x is 8 and y is 5. y = x made y refer to the same object as x (the 5). x = 8 moved only x's reference; y still refers to 5."
+    },
+    {
+     "type": "summary",
+     "points": [
+      "Five tokens: keyword, identifier, literal, operator, delimiter",
+      "Identifier: letters, digits, `_`; no digit first; no keyword",
+      "`print` is an identifier, not a keyword",
+      "A variable is a **name** that refers to an object",
+      "`=`: calculate the right side, then bind the name"
+     ],
+     "notes": "~1 min. Read the points with the class. Key idea: the type belongs to the object, not to the name."
+    },
+    {
+     "type": "exit",
+     "questions": [
+      "Is `total-marks` a valid identifier? Why not?",
+      "After `a = 10`, `b = a`, `a = 20`, what is `b`?"
+     ],
+     "answers": [
+      "No: `-` is read as minus.",
+      "`10`."
+     ],
+     "notes": "~4 min. Students write on a slip and hand it in. If many answer 20 for Q2, redraw the arrows at the start of Session 3."
+    }
+   ]
+  },
+  {
+   "title": "Assignment, input() and conversion",
+   "topics": "2.5, 2.6",
+   "objectives": [
+    "Use multiple and chained assignment",
+    "Swap two values in one line",
+    "Explain why `input()` always returns a `str`",
+    "Convert with `int()` and `float()`; explain a ValueError"
+   ],
+   "notes": "Session 3 of 5 (60 min, computer lab, one student per machine if possible). Students type and run everything. Before class: run python --version on one lab machine; f-strings (Session 4) need 3.6 or newer. Tell students to read the LAST line of an error first.",
+   "slides": [
+    {
+     "type": "starter",
+     "tag": "2.4 · Check yourself",
+     "questions": [
+      "After `x = 5`, `y = x`, `x = 8`, what are `x` and `y`? Explain using the idea of references.",
+      "What error do you get if you use a variable before assigning it, and why might `Price` cause it when `price` exists?"
+     ],
+     "answers": [
+      "`x` is 8, `y` is 5. `y = x` points `y` at the 5; `x = 8` moves only `x`'s reference.",
+      "A NameError. Python is case-sensitive, so `Price` is a different name with no value."
+     ],
+     "notes": "~5 min. From memory. Then compare with a neighbour. Q1 repeats last session's pair task on purpose: it is the idea behind today's swap."
+    },
+    {
+     "type": "compare",
+     "tag": "2.5 · Swapping two values",
+     "title": "Swap with a temporary variable, or in one line",
+     "left": {
+      "heading": "With `temp` (swap_temp.py)",
+      "points": [
+       "Like one friend standing up first"
+      ],
+      "code": "a = 5\nb = 9\ntemp = a    # keep a copy of a\na = b       # a gets 9\nb = temp    # b gets the old a, 5\nprint(a, b)    # 9 5"
+     },
+     "right": {
+      "heading": "Python's way",
+      "points": [
+       "Multiple assignment"
+      ],
+      "code": ">>> a = 5\n>>> b = 9\n>>> a, b = b, a\n>>> a, b\n(9, 5)"
+     },
+     "notes": "~3 min. Students type swap_temp.py and run it (output 9 5), then type a, b = b, a at >>>. An assignment statement has the form name = expression: Python first evaluates the expression on the right, then binds (connects) the name on the left to the result. Hook: two friends swap seats, but neither can sit until the other stands up."
+    },
+    {
+     "type": "diagram",
+     "tag": "2.5 · Figure 2.6",
+     "title": "How a, b = b, a works",
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"24px\"}}}%%\nflowchart LR\n  A[\"Start: a=5, b=9\"] --> B[\"Evaluate right: (9, 5)\"]\n  B --> C[\"Assign: a=9, b=5\"]",
+     "caption": "Interactive page \"Names and values\": choose \"A swap that goes wrong\".",
+     "notes": "~1 min. The whole right side is evaluated first: b, a becomes the pair (9, 5). Only then are the names given these values. Open the interactive page names-and-values.html on the projector, choose 'A swap that goes wrong' (a = b, then b = a). Ask students to write the final values before you press Step. Both end up 9: the 5 is lost at a = b."
+    },
+    {
+     "type": "code",
+     "tag": "2.5 · Multiple and chained assignment",
+     "title": "Several names in one statement",
+     "code": ">>> item, plates, price = \"momo\", 3, 180.5\n>>> plates\n3\n>>> a, b = 1, 2, 3\nValueError: too many values to unpack (expected 2)\n>>> total = discount = tax = 0\n>>> total, discount, tax\n(0, 0, 0)",
+     "highlight": [
+      1,
+      6
+     ],
+     "notes": "~2 min. Multiple assignment: values matched by position; the counts must match. Chained assignment: the same value to every name. Names with commas make a tuple, so Python shows round brackets. A ValueError is a value of the right type with unsuitable content (here, the wrong count). Misconception: 'In x = y = 0, Python compares x with y.' No comparison: 0 is assigned to both. Changing x later does not change y. (Only the last line of the traceback is shown.)",
+     "callouts": [
+      "**Multiple**: values matched by position",
+      "Counts must match: ValueError",
+      "**Chained**: one value to every name"
+     ]
+    },
+    {
+     "type": "code",
+     "tag": "2.5 · Worked example",
+     "title": "shelf.py: two prices typed the wrong way",
+     "code": "# shelf.py - fix two prices typed the wrong way round\ntea, coffee = 120, 30\nprint(\"Before: tea =\", tea, \"coffee =\", coffee)\ntea, coffee = coffee, tea\nprint(\"After:  tea =\", tea, \"coffee =\", coffee)\n\nOutput:\nBefore: tea = 120 coffee = 30\nAfter:  tea = 30 coffee = 120",
+     "highlight": [
+      2,
+      4
+     ],
+     "notes": "~2 min. Line 2 uses multiple assignment. Line 4 evaluates the right side first, (30, 120), then assigns: no temporary variable. Students type and run shelf.py. Tea should be Rs 30 and coffee Rs 120."
+    },
+    {
+     "type": "activity",
+     "tag": "2.5 · Your turn",
+     "title": "Three students move one seat left",
+     "mode": "individual",
+     "minutes": 2,
+     "steps": [
+      "`left, middle, right = \"Asha\", \"Bikash\", \"Chandra\"`",
+      "Everyone moves one seat left",
+      "The far-left student moves to the far right",
+      "Step 1: the new `left` is the old `middle`",
+      "Write **one** statement for all three moves; run it"
+     ],
+     "notes": "~2 min. Answer: left, middle, right = middle, right, left. New values: 'Bikash', 'Chandra', 'Asha'. Students check by typing left, middle, right at >>>."
+    },
+    {
+     "type": "code",
+     "tag": "2.6 · Type and run",
+     "title": "age.py: run it with 19",
+     "code": "# age.py - input() returns text\nage = input(\"Your age: \")\nprint(type(age))\nprint(\"Next year you will be\", age + 1)",
+     "highlight": [
+      2,
+      4
+     ],
+     "callouts": [
+      "Type it, run it, enter **19**",
+      "Read the **last line** of the error",
+      "What type is `age`?"
+     ],
+     "notes": "~3 min. Students type and run. They see <class 'str'>, then a traceback ending in TypeError: can only concatenate str (not \"int\") to str. Ask: what is the last line telling us? Hook question for the next slide: why is age a str when we typed digits?"
+    },
+    {
+     "type": "bigidea",
+     "tag": "2.6 · Definition",
+     "statement": "`input(prompt)` shows the prompt, waits for Enter, and returns what was typed **as a `str`**, even when the user types digits.",
+     "sub": "**Concatenate** = join end to end. `\"19\" + 1` cannot join text and a number: TypeError.",
+     "notes": "~2 min. A prompt is the message that tells the user what to type. Analogy: digits in an SMS are still text until you copy them into the calculator. Rule for the wall: convert on the same line."
+    },
+    {
+     "type": "diagram",
+     "tag": "2.6 · Figure 2.7",
+     "title": "From keyboard to number",
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"24px\"}}}%%\nflowchart LR\n  A[User types 3] --> B[\"input() returns '3'\"]\n  B --> C[\"int() makes 3\"]\n  C --> D[Use in calculation]",
+     "notes": "~2 min. Walk the arrows: the keyboard gives text; int() makes a number; only then can you calculate. A sample run shows the screen while a program runs: the prompt, what the user typed, then the output."
+    },
+    {
+     "type": "question",
+     "tag": "ConcepTest 1",
+     "question": "The user types `5`. What does this print?",
+     "code": "n = input(\"n: \")\nprint(n * 3)",
+     "options": [
+      "`15`",
+      "`555`",
+      "a TypeError",
+      "`5 5 5`"
+     ],
+     "answer": "B",
+     "explain": "`input()` gives the str `\"5\"`. With a str and an int, `*` **repeats** the text.",
+     "notes": "~6 min. Vote, pairs discuss for 2 minutes, vote again; then everyone runs it. A: believes input() returns a number when digits are typed (2.6 misconception). C: remembers that \"19\" + 1 fails and expects * to fail too. D: thinks repeating adds spaces, like print() with commas."
+    },
+    {
+     "type": "code",
+     "tag": "2.6 · Converting",
+     "title": "int(), float() and str() at >>>",
+     "code": ">>> int(\"25\") + 1\n26\n>>> int(12.9)\n12\n>>> float(\"12.5\")\n12.5\n>>> int(\" 25 \")\n25\n>>> str(540) + \" rupees\"\n'540 rupees'",
+     "highlight": [
+      3
+     ],
+     "callouts": [
+      "**Type conversion** (casting): a new value of another type",
+      "`int()` of a float **cuts**; it does not round",
+      "Spaces around digits are ignored"
+     ],
+     "notes": "~3 min. Students type each line. Before int(12.9) ask: 12 or 13? (12: int() removes the decimal part.)"
+    },
+    {
+     "type": "code",
+     "tag": "2.6 · When conversion fails",
+     "title": "ValueError: the text is not that kind of number",
+     "code": ">>> int(\"twenty\")\nValueError: invalid literal for int() with base 10: 'twenty'\n>>> int(\"12.5\")\nValueError: invalid literal for int() with base 10: '12.5'\n>>> int(float(\"12.5\"))\n12",
+     "highlight": [
+      3,
+      5
+     ],
+     "notes": "~2 min. Base 10 means ordinary decimal numbers. \"12.5\" is valid float text but not int text, so use float() first: int(float(...)). Two faces of int(): on a number it cuts (int(12.9) gives 12); on text it only READS whole-number text (int(\"12.9\") fails). For now the program simply stops; Unit 7 shows try/except. (Only the last line of each traceback is shown.)"
+    },
+    {
+     "type": "code",
+     "tag": "2.6 · Worked example",
+     "title": "momo_bill.py: a bill for any order",
+     "code": "# momo_bill.py - bill for any number of plates\nplates = int(input(\"Number of plates: \"))\nprice = float(input(\"Price per plate (Rs): \"))\ntotal = plates * price\nprint(\"Total bill: Rs\", total)\n\nSample run:\nNumber of plates: 3\nPrice per plate (Rs): 180.50\nTotal bill: Rs 541.5",
+     "highlight": [
+      2,
+      3
+     ],
+     "notes": "~5 min. Plates are whole numbers: int(). Prices can have paisa: float(). Check: 3 × 180.50 = 541.50. Typing two gives ValueError: invalid literal for int() with base 10: 'two', and the program stops. Students type and run with 3 and 180.50, then again with two. Python shows 541.5 because a float keeps no zero at the end; Session 4 shows how to print 541.50. Decision rule: counting? int(). Measuring or money? float()."
+    },
+    {
+     "type": "activity",
+     "tag": "2.6, 2.8 · In-class activity",
+     "title": "Predict, then run",
+     "mode": "pairs",
+     "minutes": 9,
+     "code": "1  \"7\" * 3\n2  int(\"7\") * 3\n3  \"5\" + \"5\"\n4  int(\" 25 \")\n5  int(12.9)\n6  int(\"12.5\")\n7  int(float(\"12.5\"))\n8  float(\"25\")\n9  int(\"2 + 3\")\n10 eval(\"2 + 3\")",
+     "steps": [
+      "For each line, write the **value and type** (or the **error name**)",
+      "Predict first, then type it at `>>>`",
+      "Run all ten; circle your wrong predictions"
+     ],
+     "notes": "~9 min. Pairs predict on paper before typing. Line numbers are not part of the code. Walk round; most mistakes are on lines 5, 6 and 9. The answers come on the next slide."
+    },
+    {
+     "type": "table",
+     "tag": "2.6, 2.8 · In-class activity",
+     "title": "Predict, then run: the results",
+     "headers": [
+      "#",
+      "Line",
+      "Result",
+      "#",
+      "Line",
+      "Result"
+     ],
+     "mono": [
+      1,
+      4
+     ],
+     "rows": [
+      [
+       "1",
+       "\"7\" * 3",
+       "`'777'`, str",
+       "6",
+       "int(\"12.5\")",
+       "ValueError"
+      ],
+      [
+       "2",
+       "int(\"7\") * 3",
+       "`21`, int",
+       "7",
+       "int(float(\"12.5\"))",
+       "`12`, int"
+      ],
+      [
+       "3",
+       "\"5\" + \"5\"",
+       "`'55'`, str",
+       "8",
+       "float(\"25\")",
+       "`25.0`, float"
+      ],
+      [
+       "4",
+       "int(\" 25 \")",
+       "`25`, int",
+       "9",
+       "int(\"2 + 3\")",
+       "ValueError"
+      ],
+      [
+       "5",
+       "int(12.9)",
+       "`12`, int (cuts)",
+       "10",
+       "eval(\"2 + 3\")",
+       "`5`, int"
+      ]
+     ],
+     "notes": "~3 min. Ask: which of these would you use to read the number of plates? (int) The price? (float) Why not line 10? Lines 9 and 10 prepare Session 5: eval() reads things int() refuses, and that is exactly the danger."
+    },
+    {
+     "type": "question",
+     "tag": "ConcepTest 2",
+     "question": "The user types `12.5` for `x = input(\"x: \")`. Which expression gives the **int** `12`?",
+     "options": [
+      "`int(x)`",
+      "`int(float(x))`",
+      "`float(x)`",
+      "`eval(x)`"
+     ],
+     "answer": "B",
+     "explain": "`float(x)` reads `\"12.5\"` as 12.5; then `int()` cuts it to 12. `int(\"12.5\")` is a ValueError.",
+     "notes": "~5 min. Vote, discuss in pairs, vote again. A: mixes up int(12.5), which cuts a number, with int(\"12.5\"), which must read whole-number text and raises a ValueError. C: gives 12.5, a float. D: thinks eval() always gives an int; it gives 12.5, and its type depends on the text."
+    },
+    {
+     "type": "summary",
+     "points": [
+      "Assignment: right side first, then bind the names",
+      "`a, b = b, a` swaps with no temporary variable",
+      "`input()` **always** returns a `str`",
+      "Count with `int()`; money and measures with `float()`",
+      "Bad text: **ValueError**. Read the last line first"
+     ],
+     "notes": "~1 min. Read the points with the class. Rule for the wall: convert on the same line, plates = int(input(...))."
+    },
+    {
+     "type": "exit",
+     "questions": [
+      "The user types `20` for `age = input()`. What is `type(age)`?",
+      "Write one line that reads a price such as 180.50 as a number."
+     ],
+     "answers": [
+      "`str`.",
+      "`price = float(input(\"Price: \"))`"
+     ],
+     "notes": "~4 min. Students write on a slip and hand it in. Homework: the room_area.py 'Your turn' in 2.6 (length 12.5, breadth 10 gives Area: 125.0 sq ft)."
+    }
+   ]
+  },
+  {
+   "title": "print() and f-strings",
+   "topics": "2.7",
+   "objectives": [
+    "Control output with `sep` and `end`",
+    "Use escape sequences `\\n` and `\\t`",
+    "Format numbers with f-strings such as `{total:.2f}`",
+    "Use the `format()` method and function"
+   ],
+   "notes": "Session 4 of 5 (60 min, computer lab). Students predict, type and run. f-strings need Python 3.6 or newer.",
+   "slides": [
+    {
+     "type": "starter",
+     "tag": "2.6 · Check yourself",
+     "questions": [
+      "Explain why `int(\"12.5\")` fails but `int(12.5)` works."
+     ],
+     "answers": [
+      "`int(\"12.5\")` must read text, and `\"12.5\"` is not whole-number text: ValueError. `int(12.5)` gets a number and removes the decimal part: 12."
+     ],
+     "notes": "~5 min. From memory, on paper. Then compare with a neighbour. Repeat the two faces of int(): on a number it cuts; on text it only reads whole-number text."
+    },
+    {
+     "type": "code",
+     "tag": "2.7 · Predict first",
+     "title": "print_demo.py: write each output line",
+     "code": "# print_demo.py - sep and end\nprint(\"Ram\", \"Sita\", \"Hari\")\nprint(\"Ram\", \"Sita\", \"Hari\", sep=\", \")\nprint(2026, 11, 27, sep=\"-\")\nprint(\"Loading\", end=\"...\")\nprint(\"done\")\nprint()\nprint(\"Kathmandu\", \"Pokhara\", sep=\" -> \", end=\"!\\n\")",
+     "highlight": [
+      3,
+      5
+     ],
+     "notes": "~4 min. sep is the text between values (default a space); end is the text after the last value (default a newline). Hook: Total bill: Rs 541.5 looks careless; a real receipt shows Rs 541.50 and a date like 2026-11-27. A keyword argument is an input given to a function by name, such as sep=\"-\". Students write their predicted output, then type and run."
+    },
+    {
+     "type": "code",
+     "tag": "2.7 · The output",
+     "title": "What print_demo.py shows",
+     "code": "Ram Sita Hari\nRam, Sita, Hari\n2026-11-27\nLoading...done\n\nKathmandu -> Pokhara!",
+     "highlight": [
+      4
+     ],
+     "callouts": [
+      "`end=\"...\"` replaced the newline",
+      "`print()` alone: an empty line",
+      "Numbers become text automatically"
+     ],
+     "notes": "~2 min. Students circle their wrong lines. Most miss line 4: done continues on the same line because end replaced the newline."
+    },
+    {
+     "type": "diagram",
+     "tag": "2.7 · Figure 2.8",
+     "title": "What print() does",
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"24px\"}}}%%\nflowchart LR\n  A[Values] --> B[Convert each to text]\n  B --> C[Join with sep]\n  C --> D[Add end]\n  D --> E[Screen]",
+     "notes": "~2 min. Walk the steps with print(2026, 11, 27, sep=\"-\"): three numbers, made text, joined by -, then a newline. Misconception: print(\"Total: \" + 540) should work. No: + cannot join a str and an int, TypeError. With commas, print() converts each value itself."
+    },
+    {
+     "type": "table",
+     "tag": "2.7 · Escape sequences",
+     "title": "A backslash plus a character",
+     "headers": [
+      "Escape sequence",
+      "Meaning"
+     ],
+     "mono": [
+      0
+     ],
+     "rows": [
+      [
+       "\\n",
+       "newline"
+      ],
+      [
+       "\\t",
+       "tab (jump to the next column stop)"
+      ],
+      [
+       "\\\\",
+       "one backslash"
+      ],
+      [
+       "\\' and \\\"",
+       "a quote inside a string"
+      ]
+     ],
+     "caption": "`print(\"Line 1\\nLine 2\")` prints two lines.",
+     "notes": "~2 min. An escape sequence is a backslash plus a character, for a character that is hard to type. Students run print(\"Line 1\\nLine 2\") and try \\t between two words."
+    },
+    {
+     "type": "table",
+     "tag": "2.7 · f-strings in four steps",
+     "title": "Build an f-string at >>>",
+     "lead": "With `total = 541.5`:",
+     "headers": [
+      "Step",
+      "Type this",
+      "Python shows"
+     ],
+     "mono": [
+      1,
+      2
+     ],
+     "reveal": true,
+     "rows": [
+      [
+       "1. No `f`",
+       "\"Rs {total}\"",
+       "'Rs {total}'"
+      ],
+      [
+       "2. Add `f`",
+       "f\"Rs {total}\"",
+       "'Rs 541.5'"
+      ],
+      [
+       "3. Format spec",
+       "f\"Rs {total:.2f}\"",
+       "'Rs 541.50'"
+      ],
+      [
+       "4. Any expression",
+       "f\"Rs {3 * 180}\"",
+       "'Rs 540'"
+      ]
+     ],
+     "caption": "Read `{total:.2f}` aloud: \"total, as a fixed-point number with 2 decimals\". `.2f` rounds: `f\"{22 / 7:.3f}\"` gives `'3.143'`.",
+     "notes": "~6 min. Students type each step before the row appears; ask what it will show. (1) without f the braces print as text; (2) f replaces {total} by its value; (3) after a colon, .2f means a float with 2 digits after the point; (4) any expression works inside the braces. Also show f\"{22 / 7:.3f}\" gives '3.143': the value is rounded. Three errors to show once: f\"{total.2f}\" is a SyntaxError (missing colon); f\"{total:2f}\" prints 541.500000 (2 is a width, not decimals); f\"{'541.5':.2f}\" gives ValueError: Unknown format code 'f' for object of type 'str', the input() problem again."
+    },
+    {
+     "type": "code",
+     "tag": "2.7 · format() method and function",
+     "title": "The older way: format()",
+     "code": ">>> \"{} plates of {} cost Rs {}\".format(3, \"momo\", 540)\n'3 plates of momo cost Rs 540'\n>>> \"Rs {:.2f}\".format(541.5)\n'Rs 541.50'\n>>> format(541.5, \".2f\")\n'541.50'",
+     "highlight": [
+      1,
+      5
+     ],
+     "notes": "~3 min. A method is a function that belongs to a value, called with a dot. Each {} is filled by the next value. The built-in format(value, spec) formats one value the same way. Before f-strings (Python 3.6) programmers used the string method format(); it is still common in books. Like \"Kathmandu\".upper() in Unit 1."
+    },
+    {
+     "type": "table",
+     "tag": "2.7 · Three ways",
+     "title": "Three ways to show Total: Rs 541.50",
+     "headers": [
+      "Way",
+      "Code"
+     ],
+     "mono": [
+      1
+     ],
+     "rows": [
+      [
+       "Commas in `print()`",
+       "print(\"Total: Rs\", format(total, \".2f\"))"
+      ],
+      [
+       "f-string",
+       "print(f\"Total: Rs {total:.2f}\")"
+      ],
+      [
+       "`format()` method",
+       "print(\"Total: Rs {:.2f}\".format(total))"
+      ]
+     ],
+     "highlight_rows": [
+      2
+     ],
+     "caption": "f-strings are the easiest to read, so prefer them.",
+     "notes": "~3 min. Students try all three with total = 541.5 and check they give the same line."
+    },
+    {
+     "type": "question",
+     "tag": "ConcepTest 3",
+     "question": "What does this print?",
+     "code": "total = 541.456\nprint(\"Total:\", f\"Rs {total:.2f}\")",
+     "options": [
+      "`Total: Rs 541.45`",
+      "`Total: Rs 541.46`",
+      "`Total: Rs 541.456`",
+      "`Total: Rs {total:.2f}`"
+     ],
+     "answer": "B",
+     "explain": "`.2f` **rounds** to 2 decimals: 541.456 becomes 541.46.",
+     "notes": "~6 min. Vote, discuss in pairs, vote again; then run it. A: thinks .2f cuts like int(); it rounds. C: thinks .2f means 'at least 2 decimals'. D: thinks the braces are printed as text; that happens only when the f is missing. If a student finds f\"{2.675:.2f}\" shows 2.67: same binary reason as 0.1 + 0.2; link to 2.2 and move on."
+    },
+    {
+     "type": "code",
+     "tag": "2.7 · Worked example",
+     "title": "receipt.py: a neat canteen receipt",
+     "code": "# receipt.py - a neat canteen receipt\nitem = \"Chicken momo\"\nplates = 3\nprice = 180.50\ntotal = plates * price\nprint(\"===== College Canteen =====\")\nprint(\"Date: \", end=\"\")\nprint(2026, 11, 27, sep=\"-\")\nprint(f\"Item:   {item}\")\nprint(f\"Plates: {plates} x Rs {price:.2f}\")\nprint(f\"Total:  Rs {total:.2f}\")\nprint(\"Thank you!\", \"Visit again.\", sep=\"\\n\")",
+     "highlight": [
+      7,
+      8,
+      11,
+      12
+     ],
+     "callouts": [
+      "`end=\"\"`: date on the same line",
+      "`sep=\"-\"`: year-month-day",
+      "`.2f`: always two digits of paisa",
+      "`sep=\"\\n\"`: each value on its own line"
+     ],
+     "notes": "~3 min. Students type and run it. 3 plates of chicken momo at Rs 180.50, dated 27 November 2026."
+    },
+    {
+     "type": "concept",
+     "tag": "2.7 · Worked example",
+     "title": "The receipt, then make it yours",
+     "points": [
+      "Run it and check every line",
+      "Change `item` and `price` to your own order",
+      "Run again: are there two digits of paisa?",
+      "Fast? Do the departure \"Your turn\""
+     ],
+     "code": "===== College Canteen =====\nDate: 2026-11-27\nItem:   Chicken momo\nPlates: 3 x Rs 180.50\nTotal:  Rs 541.50\nThank you!\nVisit again.",
+     "notes": "~9 min. Students change the item and price to their own canteen order and run again. Departure Your turn: with h = 6 and m = 5, print Departure 6:5 using print(\"Departure\", end=\" \") then print(h, m, sep=\":\"); then from fare = 850 print Fare: Rs 850.00 with an f-string."
+    },
+    {
+     "type": "activity",
+     "tag": "Practice Q10",
+     "title": "result.py: total and percentage",
+     "mode": "pairs",
+     "minutes": 7,
+     "steps": [
+      "Read a student's name",
+      "Read marks in three subjects (each out of 100)",
+      "Print the total",
+      "Print the percentage to 2 decimal places with an f-string",
+      "Run it; write down a sample run"
+     ],
+     "notes": "~7 min. Pairs write and run it. Walk round: check float() or int() on each mark and .2f in the f-string. The model answer and marking points come next."
+    },
+    {
+     "type": "code",
+     "tag": "Practice Q10 · Model answer",
+     "title": "result.py: a model answer",
+     "code": "# result.py - total and percentage of three subjects\nname = input(\"Name: \")\nm1 = float(input(\"Maths: \"))\nm2 = float(input(\"Physics: \"))\nm3 = float(input(\"Programming: \"))\ntotal = m1 + m2 + m3\npercent = total / 300 * 100\nprint(f\"{name}: total {total} out of 300\")\nprint(f\"Percentage: {percent:.2f}%\")",
+     "highlight": [
+      3,
+      7,
+      9
+     ],
+     "notes": "~3 min. Pairs mark their own program with the marking points (5 marks): input() for the name and float() (or int) for each mark (1.5); correct total and percentage (1.5); f-string with .2f (1); correct sample run (1). Sample run: Anita, 78, 66.5, 91 gives Anita: total 235.5 out of 300 and Percentage: 78.50%. Check: 78 + 66.5 + 91 = 235.5; 235.5 ÷ 300 × 100 = 78.5."
+    },
+    {
+     "type": "summary",
+     "points": [
+      "`print()` joins values with `sep`, ends with `end`",
+      "`\\n` newline, `\\t` tab",
+      "f-string: `f\"Rs {total:.2f}\"`",
+      "`.2f` **rounds** to 2 decimals",
+      "`format()` method and function do the same"
+     ],
+     "notes": "~1 min. Read the points with the class. Key idea: f-strings give the neatest control over output."
+    },
+    {
+     "type": "exit",
+     "questions": [
+      "With `fare = 850`, write an f-string that shows `Fare: Rs 850.00`.",
+      "Output of `print(2026, 11, 27, sep=\"/\")`?"
+     ],
+     "answers": [
+      "`f\"Fare: Rs {fare:.2f}\"`",
+      "`2026/11/27`"
+     ],
+     "notes": "~4 min. Students write on a slip and hand it in."
+    }
+   ]
+  },
+  {
+   "title": "eval() and safety; unit review",
+   "topics": "2.8",
+   "objectives": [
+    "Explain what `eval()` does",
+    "Tell an expression from a statement",
+    "Judge when `eval()` is unsafe",
+    "Choose `int()`, `float()` or `eval()` correctly"
+   ],
+   "notes": "Session 5 of 5 (60 min, computer lab). Do the security demo yourself on the projector; do not ask students to try other expressions on lab machines.",
+   "slides": [
+    {
+     "type": "starter",
+     "tag": "2.7 · Check yourself",
+     "questions": [
+      "Predict the exact output of `print(\"A\", \"B\", sep=\"\")` followed by `print(\"C\", end=\"*\")` and `print(\"D\")`."
+     ],
+     "answers": [
+      "`AB` on the first line, then `C*D`. `sep=\"\"` joins with nothing; `end=\"*\"` replaces the newline."
+     ],
+     "notes": "~5 min. From memory, on paper. Then compare with a neighbour. Then run it to check."
+    },
+    {
+     "type": "bigidea",
+     "tag": "2.8 · Definition",
+     "statement": "`eval(text)` treats the string `text` as a Python **expression**, evaluates it, and returns the result.",
+     "sub": "In plain words: `eval()` runs a string as Python code and gives you the answer.",
+     "notes": "~2 min. Hook: a student wants a calculator: the user types 3 * 180 + 2 * 120 and gets 780. But input() gives text, and int() cannot read that text (line 9 last session). Is there a function that calculates text?"
+    },
+    {
+     "type": "diagram",
+     "tag": "2.8 · Figure 2.9",
+     "title": "What eval() does",
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"24px\"}}}%%\nflowchart LR\n  A[\"Text: '2 + 3 * 4'\"] --> B[\"eval()\"]\n  B --> C[Python evaluates it]\n  C --> D[\"Value: 14\"]",
+     "notes": "~2 min. Multiplication comes before addition (Unit 3), so the value is 14."
+    },
+    {
+     "type": "code",
+     "tag": "2.8 · What eval() can do",
+     "title": "eval() at >>>",
+     "code": ">>> eval(\"2 + 3 * 4\")\n14\n>>> eval(\"10 / 4\")\n2.5\n>>> type(eval(\"25\"))\n<class 'int'>\n>>> type(eval(\"2.5\"))\n<class 'float'>\n>>> plates = 3\n>>> eval(\"plates * 180\")\n540\n>>> eval(\"x = 5\")\nSyntaxError: invalid syntax",
+     "highlight": [
+      5,
+      10,
+      12
+     ],
+     "callouts": [
+      "Result type depends on the text",
+      "It can use your variables",
+      "Only expressions: `x = 5` is a statement"
+     ],
+     "notes": "~3 min. Students type each line. Some older books read numbers with eval(input()), so the user may type 25 or 2.5. (Only the last line of the traceback is shown.)"
+    },
+    {
+     "type": "activity",
+     "tag": "2.8 · Your turn",
+     "title": "Predict the value and type",
+     "mode": "individual",
+     "minutes": 3,
+     "steps": [
+      "(a) `eval(\"100 - 15 * 2\")`",
+      "(b) `eval(\"7 / 2\")`",
+      "(c) `eval(\"'momo'\")`",
+      "Step 1: in (a), multiplication first: 15 × 2 = 30",
+      "Write all three, then run them"
+     ],
+     "notes": "~3 min. Answers: (a) 70, int (30 first, then 100 - 30). (b) 3.5, float (/ always gives a float). (c) 'momo', str (the text contains a string literal)."
+    },
+    {
+     "type": "code",
+     "tag": "2.8 · Worked example",
+     "title": "Type and run calc.py with 3 * 180 + 2 * 120",
+     "code": "# calc.py - a calculator for your own use only\nexpression = input(\"Enter a calculation: \")\nresult = eval(expression)\nprint(\"Result:\", result)",
+     "highlight": [
+      3
+     ],
+     "notes": "~5 min. Students type and run it; check the answer by hand. Expected: Result: 780. Check: 3 × 180 = 540, 2 × 120 = 240, 540 + 240 = 780. Steps: read the calculation as text, evaluate it, print the result."
+    },
+    {
+     "type": "code",
+     "tag": "2.8 · Security warning",
+     "title": "A different user makes calc.py run their code",
+     "code": "Enter a calculation: print(\"Your program is not safe!\")\nYour program is not safe!\nResult: None",
+     "highlight": [
+      1
+     ],
+     "notes": "~3 min. The user made your program run their code. This message is harmless, but a short expression could also read or delete your files. Make it real on the projector (teacher only): run calc.py and type __import__(\"os\").listdir(). It prints Result: and a list of the file names in the current folder. Say: 'I wrote a calculator, and a stranger just looked inside my folder. The same kind of line could delete them.' Analogy: int() lets a stranger use only your phone's calculator; eval() hands them the unlocked phone."
+    },
+    {
+     "type": "algorithm",
+     "tag": "2.8 · Simple rules",
+     "title": "Three rules for eval()",
+     "steps": [
+      "**Never** `eval()` text from users you do not trust: web forms, messages, other people's files",
+      "To read a number: `int(input())` or `float(input())`",
+      "To read a list or other literal: the safe `ast.literal_eval()`"
+     ],
+     "points": [
+      "`int()` and `float()` accept only numbers",
+      "`ast.literal_eval()` never runs code"
+     ],
+     "notes": "~2 min. Students copy the three rules. Misconception: 'eval(input()) is a better int(input()), because it accepts more.' Accepts more is the danger: it also accepts code."
+    },
+    {
+     "type": "table",
+     "tag": "2.8 · Which converter?",
+     "title": "int(), float() or eval()?",
+     "headers": [
+      "Function",
+      "Accepts",
+      "For \"25\"",
+      "For \"2 + 3\"",
+      "Safe with any user?"
+     ],
+     "mono": [
+      0,
+      2,
+      3
+     ],
+     "rows": [
+      [
+       "int()",
+       "whole-number text",
+       "25",
+       "ValueError",
+       "yes"
+      ],
+      [
+       "float()",
+       "number text",
+       "25.0",
+       "ValueError",
+       "yes"
+      ],
+      [
+       "eval()",
+       "any expression",
+       "25",
+       "5",
+       "**no**"
+      ]
+     ],
+     "highlight_rows": [
+      3
+     ],
+     "caption": "Counting? `int()`. Measuring or money? `float()`. `eval()`? Not for reading input.",
+     "notes": "~3 min. Read the decision rule aloud. Link to last session's Predict, then run: lines 9 and 10."
+    },
+    {
+     "type": "question",
+     "tag": "ConcepTest 4",
+     "question": "A quiz program in the college lab, used by every student, asks \"What is 7 / 2?\". Which line should read the answer?",
+     "options": [
+      "`ans = eval(input())`",
+      "`ans = int(input())`",
+      "`ans = float(input())`",
+      "`ans = input() + 0`"
+     ],
+     "answer": "C",
+     "explain": "`float()` reads `3.5` safely. `int()` cannot read 3.5; `eval()` lets anyone run code.",
+     "notes": "~7 min. Vote, discuss in pairs, vote again. A: 'accepts more, so it is better' (2.8 misconception); any student could run code. B: int() cannot read 3.5, so it raises a ValueError. D: thinks + 0 turns text into a number; it raises a TypeError (str + int)."
+    },
+    {
+     "type": "activity",
+     "tag": "Practice Q15",
+     "title": "Review the junior's billing script",
+     "mode": "pairs",
+     "minutes": 12,
+     "code": "class = input(\"Item: \")\nqty = eval(input(\"Quantity: \"))\nprice = input(\"Price: \")\ntotal = qty * price\nprint(\"Total: \" + total)",
+     "steps": [
+      "The college shop computer: **anyone** can use it",
+      "(a) Find every error or risk; explain each cause",
+      "(b) Write a corrected program",
+      "Run it: 4 notebooks at Rs 65.50 must show `Rs 262.00`"
+     ],
+     "notes": "~12 min. Pairs work and run their fixed program. Line 1: class is a keyword: SyntaxError; rename to item. Line 2: eval(input()) on a shared computer lets any user run code; use int(). Line 3: price is a str; qty * price repeats the text; use float(). Line 5: \"Total: \" + total prints nonsense now, and a TypeError once total is a number; use an f-string or a comma. Part (c), running it with python bill.py or py bill.py, can be homework."
+    },
+    {
+     "type": "code",
+     "tag": "Practice Q15 · Model answer",
+     "title": "bill.py: the safe version",
+     "code": "item = input(\"Item: \")\nqty = int(input(\"Quantity: \"))\nprice = float(input(\"Price: \"))\ntotal = qty * price\nprint(f\"Total for {qty} {item}: Rs {total:.2f}\")\n\nItem: notebooks\nQuantity: 4\nPrice: 65.50\nTotal for 4 notebooks: Rs 262.00",
+     "highlight": [
+      1,
+      2,
+      3,
+      5
+     ],
+     "callouts": [
+      "`item`, not the keyword `class`",
+      "`int()` replaces `eval()`",
+      "`float()` for the price",
+      "f-string, not `+`"
+     ],
+     "notes": "~3 min. Check: 4 × 65.50 = 262.00. Pairs compare with their own program."
+    },
+    {
+     "type": "compare",
+     "tag": "Exam preview · Q12, Q14",
+     "title": "What earns the marks",
+     "left": {
+      "heading": "Q12 (5 marks): `eval()`",
+      "points": [
+       "Definition; only expressions (1)",
+       "Two examples with output (1.5)",
+       "The danger: runs any code (1.5)",
+       "Safer alternative (1)"
+      ]
+     },
+     "right": {
+      "heading": "Q14 (10 marks): `input()`, `print()`",
+      "points": [
+       "`input()` returns str (1.5)",
+       "Conversion; ValueError (1.5)",
+       "`sep` and `end` (2)",
+       "f-strings and `format()` (2)",
+       "Program (2) and sample run (1)"
+      ]
+     },
+     "notes": "~5 min. Go through the marking points in the notes' Answers section. Q14's program: tea_bill.py (cups with int(), price with float(), .2f in f-strings). Sample run: 4 cups at Rs 25 gives Total: Rs 100.00. Stress: a correct sample run earns marks."
+    },
+    {
+     "type": "summary",
+     "points": [
+      "`eval()` evaluates a string as an **expression**",
+      "Statements such as `x = 5`: SyntaxError",
+      "It runs **any** code the user types",
+      "Read numbers with `int()` or `float()`",
+      "Never `eval()` untrusted input"
+     ],
+     "notes": "~1 min. Read the points with the class. Set the assignment: Mobile recharge receipt (teacher guide)."
+    },
+    {
+     "type": "exit",
+     "questions": [
+      "What does `eval(\"10 - 2 * 3\")` return?",
+      "In one sentence, why must `eval(input())` not be used in a shared program?"
+     ],
+     "answers": [
+      "`4`, an int.",
+      "It runs any expression a user types, so anyone could make it read or delete files."
+     ],
+     "notes": "~4 min. Students write on a slip and hand it in. Set the assignment."
+    }
+   ]
+  }
+ ]
+}

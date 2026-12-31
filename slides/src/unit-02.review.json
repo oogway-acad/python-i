@@ -1,0 +1,11 @@
+{
+  "score": 8.5,
+  "verdict": "PASS",
+  "issues": [
+    {"severity": "minor", "where": "handouts/unit-02.fillin.md Session 4 item 5; slides S4 'Build an f-string at >>>'", "problem": "Blank f\"{22 / 7:.3f}\" -> '3.143' was only in the speaker notes, not on any slide, so students could not fill it from the slides.", "fix": "Added the 22/7 example to the f-string table caption (shown on every reveal step).", "fixed": true},
+    {"severity": "minor", "where": "handouts/unit-02.fillin.md Session 3 item 2; slides S3 'Several names in one statement'", "problem": "Blank 'chained' assignment appeared only in the small tag above the slide title.", "fix": "Added callouts: Multiple (matched by position), counts must match (ValueError), Chained (one value to every name).", "fixed": true},
+    {"severity": "minor", "where": "handouts/unit-02.fillin.md Session 1 item 8; slides S1 'Text, and no value'", "problem": "The written answer relies on '\"25\" + 1 is a TypeError', which was only in the Session 1 speaker notes.", "fix": "Callout changed to '\"25\" is text: \"25\" + 1 is a TypeError'.", "fixed": true},
+    {"severity": "minor", "where": "slides S3 Figure 2.6, S3 Figure 2.7, S4 Figure 2.8 (diagram slides)", "problem": "Drawn top-to-bottom on full-width diagram slides, so they came out as narrow columns with small text (Figure 2.8 especially); the notes draw them left-to-right.", "fix": "Changed to flowchart LR to match the notes; they now fill the slide width.", "fixed": true},
+    {"severity": "minor", "where": "handouts/unit-02.summary.md converter table", "problem": "Equal-ish column widths made 'Safe with any user?' wrap to four lines.", "fix": "Lengthened the dash row past 72 characters to set relative widths; the header now fits on one line.", "fixed": true}
+  ]
+}

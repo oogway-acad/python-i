@@ -1,0 +1,993 @@
+{
+ "unit": 1,
+ "notes": "Unit 1: Introduction to Python. 4 sessions of 60 minutes. Session 1: what Python is and its history (classroom). Session 2: installing Python (lab; do the dry run first). Session 3: running Python (lab). Session 4: documentation and comparing languages.",
+ "map_notes": "Show the plan. This unit prepares the tools: what Python is, its history, installing, running, finding help, and how it differs from C and Java. Unit 2 starts real programming.",
+ "sessions": [
+  {
+   "title": "What Python is, and its history",
+   "topics": "1.1, 1.2",
+   "objectives": [
+    "Define program, high-level language and translator",
+    "Tell a compiler from an interpreter",
+    "Name Python's main features and uses",
+    "Describe Python's history and read a version number"
+   ],
+   "notes": "Session 1 of 4 (60 min, classroom). Today: what Python is, how a translator works, Python's features, and where Python came from. Language tip: write on the board 'program = instructions for a computer', 'translator = turns code into something the computer can run'.",
+   "slides": [
+    {
+     "type": "starter",
+     "tag": "Before you start",
+     "questions": [
+      "What is an operating system? Name two operating systems.",
+      "A file is called `report.pdf`. What does the part `.pdf` tell you, and why does the computer need it?",
+      "Is a web browser hardware or software? Explain in one sentence."
+     ],
+     "answers": [
+      "The main software that manages the hardware and runs other programs. Windows, macOS, Linux (also Android).",
+      "The file extension: the type of file (a PDF document), so the computer knows which program opens it.",
+      "Software: a browser is a program (instructions), not a part you can touch."
+     ],
+     "notes": "~5 min. Students write answers on paper from memory, then compare with a neighbour. Take two or three answers. Q2 matters later today and in Session 3: .py also tells the computer what a file contains."
+    },
+    {
+     "type": "diagram",
+     "tag": "The big picture · Figure 1.1",
+     "title": "Unit 1 prepares your tools",
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"26px\"}}}%%\nmindmap\n  root((Python))\n    What it is\n      High-level\n      Interpreted\n    History\n      Guido van Rossum\n      Python 2 to 3\n    Installing\n      Windows, macOS, Linux\n    Running\n      Interactive mode\n      Script mode\n    Documentation\n      help and dir\n    Comparing\n      C, C++, Java",
+     "caption": "A Bhaktapur shop adds up 200 sales by hand every evening, with mistakes. How could a computer help?",
+     "notes": "~5 min. Hook: tell the story of the cooperative shop in Bhaktapur that adds up 200 sales by hand every evening and often makes mistakes. Ask: how could a computer help? (A short program could do it in under a second, every day, without mistakes.) To write it you need a language the computer can follow: Python. Then walk round the map: today the first two branches; installing and running in the lab (Sessions 2 and 3); documentation and comparing in Session 4."
+    },
+    {
+     "type": "bigidea",
+     "tag": "1.1 · Definition",
+     "statement": "A **program** is a set of instructions that tells a computer how to do a task. **Python** is a high-level, general-purpose, interpreted programming language, designed to be easy to read and write.",
+     "sub": "A **programming language** is a formal language with strict rules, used to write programs.",
+     "notes": "~3 min. In plain words: Python is a language for giving instructions to a computer, and its instructions look close to simple English. Ask two students to say the definition of Python back. The words high-level and interpreted come next."
+    },
+    {
+     "type": "compare",
+     "tag": "1.1 · High-level languages and translators",
+     "title": "A translator: compiler or interpreter",
+     "left": {
+      "heading": "Compiler",
+      "points": [
+       "Translates the **whole** program",
+       "Translation happens **before** it runs",
+       "Then the machine code runs"
+      ]
+     },
+     "right": {
+      "heading": "Interpreter",
+      "points": [
+       "Translates and runs **step by step**",
+       "Translation happens **while** it runs",
+       "Python's translator: the **Python interpreter**"
+      ]
+     },
+     "notes": "~4 min. Define first: machine code = the 0 and 1 instructions the CPU runs directly. High-level language = close to human language, hides the hardware (Python, Java, C). Source code = the program text you write. A translator changes source code into a form the computer can run (Figure 1.2: your idea, source code, translator, machine instructions, CPU runs it). Ask: can a high-level language run directly on the CPU? (No: it must be translated first.)"
+    },
+    {
+     "type": "code",
+     "tag": "1.1 · Your first look at Python code",
+     "title": "Python at the >>> prompt",
+     "code": ">>> print(\"Namaste, Python!\")\nNamaste, Python!\n>>> 24 * 7\n168",
+     "highlight": [
+      1,
+      3
+     ],
+     "callouts": [
+      "`>>>` = Python is waiting for you",
+      "The next line is Python's answer",
+      "`print` is a **function**: named code that does one job",
+      "`24 * 7`: Python as a calculator"
+     ],
+     "notes": "~5 min. Run both lines live on the projector BEFORE showing this slide (type python, or py on Windows). Before pressing Enter on 24 * 7, ask the class what Python will show (168: the hours in a week). Explain: you call a function with its name and round brackets. No need to install yet; students install in Session 2."
+    },
+    {
+     "type": "code",
+     "tag": "1.1 · Worked example",
+     "title": "Pairs, 3 min: spot the features in bill.py",
+     "code": "plates = 3\nprice = 180\nprint(\"Total:\", plates * price, \"rupees\")\n\nOutput:\nTotal: 540 rupees",
+     "highlight": [
+      3
+     ],
+     "callouts": [
+      "3 plates of momo at Rs 180 each",
+      "Which **features** of Python does it show?",
+      "Find three, then compare with a neighbour"
+     ],
+     "notes": "~3 min. plates and price are variables: names that hold values (Unit 2). Give pairs 2 minutes to name a feature for the program (the features list is on their sheet: readable syntax, interpreted, interactive, dynamically typed, free and open source, portable, large standard library, automatic memory management). Do not show the next slide until pairs have answered."
+    },
+    {
+     "type": "table",
+     "tag": "1.1 · Worked example",
+     "title": "What bill.py shows",
+     "headers": [
+      "Feature",
+      "Where you see it"
+     ],
+     "rows": [
+      [
+       "**Readable syntax**",
+       "you can almost read the last line aloud"
+      ],
+      [
+       "**Dynamic typing**",
+       "we never said \"plates is a whole number\""
+      ],
+      [
+       "**Little extra structure**",
+       "no `main`, no semicolons: 3 lines is a full program"
+      ]
+     ],
+     "caption": "Run it with `python bill.py` (`python3 bill.py` on macOS/Linux).",
+     "notes": "~3 min. Take pairs' answers, then show the table. Uses of Python (general-purpose): web (Django, Flask; Instagram's servers use Django), data science and AI (NumPy, pandas, scikit-learn), automation (renaming 500 photos), science and devices (Raspberry Pi), education. Misconception: 'Python is a toy language.' No: easy to learn does not mean weak; it runs Instagram's servers and many machine-learning systems."
+    },
+    {
+     "type": "concept",
+     "tag": "1.2 · History of Python",
+     "title": "Named after a comedy show, not a snake",
+     "points": [
+      "**Guido van Rossum**, a Dutch programmer",
+      "Started at **CWI**, Amsterdam, Christmas **1989**",
+      "Kept the readability of **ABC**, but more practical",
+      "Name: *Monty Python's Flying Circus* (BBC)",
+      "**PSF** (2001): non-profit that owns Python"
+     ],
+     "notes": "~3 min. Ask first: is Python named after a snake? (No.) ABC was a teaching language, easy to read but hard to extend. Guido wanted a name that was short, unique and slightly mysterious. The Python Software Foundation (PSF), founded in 2001, owns the rights to Python and supports it. In plain words: one person started Python as a hobby project; today a foundation and a large volunteer community look after it."
+    },
+    {
+     "type": "table",
+     "tag": "1.2 · Figure 1.3",
+     "title": "Timeline of Python",
+     "headers": [
+      "Year",
+      "Event",
+      "Year",
+      "Event"
+     ],
+     "rows": [
+      [
+       "1989",
+       "Guido starts Python at CWI",
+       "2010",
+       "Python 2.7, last 2.x"
+      ],
+      [
+       "1991",
+       "First public release, 0.9.0",
+       "2018",
+       "Guido steps down as BDFL"
+      ],
+      [
+       "1994",
+       "Python 1.0",
+       "2019",
+       "Steering Council leads"
+      ],
+      [
+       "2000",
+       "Python 2.0",
+       "2020",
+       "Python 2 end of life"
+      ],
+      [
+       "2001",
+       "PSF founded",
+       "2025",
+       "Python 3.14"
+      ],
+      [
+       "2008",
+       "Python 3.0",
+       "",
+       ""
+      ]
+     ],
+     "caption": "Since 3.9 (2020): a new version every October, about five years of fixes.",
+     "notes": "~3 min. End of life = no more fixes of any kind; Python 2 reached it on 1 January 2020. BDFL ('Benevolent Dictator For Life') was Guido's joking title: he had the final word on every change. Since 2019 a five-person Steering Council, elected by the core developers, leads Python. Late 2026: newest are 3.14 (October 2025) and 3.15 (October 2026). These notes need Python 3.12 or newer."
+    },
+    {
+     "type": "table",
+     "tag": "1.2 · Python 2 and Python 3",
+     "title": "Python 3 is not backward compatible",
+     "headers": [
+      "Point",
+      "Python 2",
+      "Python 3"
+     ],
+     "rows": [
+      [
+       "Printing",
+       "`print \"Hi\"` (a statement)",
+       "`print(\"Hi\")` (a function, brackets required)"
+      ],
+      [
+       "`7 / 2`",
+       "`3` (drops the fraction)",
+       "`3.5` (true division)"
+      ],
+      [
+       "Text",
+       "English letters only, by default",
+       "letters of all languages (Nepali too) and emoji"
+      ]
+     ],
+     "mono": [],
+     "caption": "Backward compatible = programs for an old version still run on the new one.",
+     "notes": "~3 min. Python 3 (2008) was deliberately not backward compatible: its designers fixed old mistakes even though this broke some Python 2 programs. Ask: what does 7 / 2 give in Python 3? (3.5.)"
+    },
+    {
+     "type": "warning",
+     "tag": "1.2 · Python 2 code in Python 3",
+     "title": "print is a function in Python 3",
+     "wrong": {
+      "text": "Python 2 style, no brackets: a SyntaxError.",
+      "code": ">>> print \"Hello\"\n  File \"<stdin>\", line 1\n    print \"Hello\"\n    ^^^^^^^^^^^^^\nSyntaxError: Missing parentheses in call\nto 'print'. Did you mean print(...)?"
+     },
+     "right": {
+      "text": "Python 3: brackets around the value.",
+      "code": ">>> print(\"Hello\")\nHello"
+     },
+     "notes": "~3 min. A SyntaxError means the code breaks the language's grammar rules, so Python refuses to run it. Teach the habit now: read the LAST line of an error first; the other lines vary between versions. (The error message is one line in Python; it is wrapped here to fit.)"
+    },
+    {
+     "type": "question",
+     "tag": "ConcepTest 1",
+     "question": "Which version is the newest?",
+     "options": [
+      "`3.9.6`",
+      "`3.12.3`",
+      "`3.8.10`",
+      "`2.7.18`"
+     ],
+     "answer": "B",
+     "explain": "Compare the parts as separate whole numbers: major 3 = 3, then minor 12 > 9 > 8. Not a decimal.",
+     "notes": "~8 min. Vote, pairs discuss for 2 minutes, vote again. A: reads the version as a decimal (3.9 > 3.12), the 1.2 misconception. C: looks at the last number, the biggest one. D: thinks 'most numbers after the dot' or has heard 2.7 is 'the stable one'. Read versions aloud as 'three, twelve', not 'three point one two'."
+    },
+    {
+     "type": "algorithm",
+     "tag": "1.2 · Worked example",
+     "title": "Reading a version number",
+     "steps": [
+      "**Split** it: *major.minor.micro*; 3.12.3 = major 3, minor 12, bug-fix 3",
+      "**Check the major** number: lab 2.7.18, laptop 3.12.3: 2 and 3 differ",
+      "**Check support**: Python 2 end of life 1 January 2020",
+      "**Decide**: use the laptop's 3.12.3; ask for a current Python 3 in the lab"
+     ],
+     "points": [
+      "Different major numbers: not fully compatible",
+      "No security fixes for Python 2"
+     ],
+     "notes": "~3 min. Read the worked example: your lab computer shows Python 2.7.18 and your laptop shows Python 3.12.3. Which should you use for this course? Go through the four steps; students copy the step names."
+    },
+    {
+     "type": "activity",
+     "tag": "1.2 · Your turn",
+     "title": "Is 3.9.6 new enough?",
+     "mode": "pairs",
+     "minutes": 4,
+     "steps": [
+      "A tutorial needs \"Python 3.10 or newer\". You have Python 3.9.6.",
+      "Step 1: both major numbers are 3: same language family.",
+      "Step 2: compare the minor numbers. Is yours new enough?",
+      "What should you do?"
+     ],
+     "notes": "~4 min. Pairs work through it, then take answers. Expected: compare 9 with 10; 9 is less than 10, so 3.9.6 is older and NOT new enough. Install a newer Python 3 (for example 3.14 or 3.15) from python.org, then check with python --version."
+    },
+    {
+     "type": "summary",
+     "points": [
+      "A **translator** turns source code into something the CPU can run",
+      "Compiler: whole program first; interpreter: step by step",
+      "Python: free, high-level, general-purpose, interpreted",
+      "Guido van Rossum, CWI, 1989; named after Monty Python",
+      "Python 2 ended 1 Jan 2020: always use **Python 3**"
+     ],
+     "notes": "~1 min. Read the points with the class. Key idea: Python 3 replaced Python 2, so always use Python 3."
+    },
+    {
+     "type": "exit",
+     "questions": [
+      "Give two features of Python in one line each.",
+      "Why does `print \"Hi\"` fail in Python 3?"
+     ],
+     "answers": [
+      "Any two, e.g. simple readable syntax; interpreted; interactive; dynamically typed; free and open source; portable; large standard library.",
+      "In Python 3 `print` is a function, so brackets are needed: `print(\"Hi\")`."
+     ],
+     "notes": "~4 min. Students write on a slip and hand it in. Read them before Session 2; if many confuse compiler and interpreter, revisit in the next starter."
+    }
+   ]
+  },
+  {
+   "title": "Installing Python and checking it",
+   "topics": "1.3",
+   "objectives": [
+    "Explain PATH and the terminal",
+    "Install Python 3 from python.org",
+    "Check the installation with --version",
+    "Fix a failed check on Windows and Linux"
+   ],
+   "notes": "Session 2 of 4 (60 min, computer lab, one student per machine). Do the dry run on a lab machine a few days before (see the teacher guide) and choose ONE Windows route, A or B, for the whole lab. If installs take longer, cut the command-table slide and set the Arjun 'Your turn' as homework. Never cut the version check.",
+   "slides": [
+    {
+     "type": "starter",
+     "tag": "1.2 · Check yourself",
+     "questions": [
+      "Explain why a Python 2 program may fail when you run it with Python 3. Give one example.",
+      "Put in order, oldest first: Python 3.0, PSF founded, Python 2 end of life, first public release.",
+      "Which is newer, Python 3.8.10 or Python 3.13.0? Explain how you decided."
+     ],
+     "answers": [
+      "Python 3 is not backward compatible. `print \"Hi\"` is a SyntaxError (print is a function); `7 / 2` gives 3.5, not 3.",
+      "First public release (1991), PSF founded (2001), Python 3.0 (2008), Python 2 end of life (2020).",
+      "3.13.0. Major numbers are both 3; compare minors as whole numbers: 13 > 8."
+     ],
+     "notes": "~5 min. Students answer on paper from memory, then compare. Take answers. If Q3 still gets 3.8.10, repeat: 'three, thirteen' vs 'three, eight'."
+    },
+    {
+     "type": "bigidea",
+     "tag": "1.3 · Definition",
+     "statement": "**PATH** is a list of folders that the operating system searches when you type a command name (such as `python`) in a terminal.",
+     "sub": "A **terminal** is a window where you type commands as text: *Command Prompt* or *PowerShell* on Windows, *Terminal* on macOS and Linux.",
+     "notes": "~3 min. Write on the board: PATH = the list of folders Windows looks in. Phone-contacts picture: you can call 'Ram' by name only if Ram is saved in your contacts; PATH is Windows' contacts list for commands. The py command is like dialling a number directly: it works even when the name is not saved. Download only from python.org (Downloads); unknown sites may give old versions or harmful software."
+    },
+    {
+     "type": "diagram",
+     "tag": "1.3 · Figure 1.4",
+     "title": "Installing Python on each system",
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"26px\"}}}%%\nflowchart LR\n  A[Open python.org] --> B{Your system?}\n  B -->|Windows| C[Install, add to PATH]\n  B -->|macOS| D[Run .pkg installer]\n  B -->|Linux| E[Usually already installed]\n  C --> F[Open a terminal, check the version]\n  D --> F\n  E --> F",
+     "notes": "~3 min. Every route ends at the same step: open a terminal and check the version. macOS: double-click the .pkg; IDLE appears in Applications, Python 3.x; type python3. Linux: most systems already have Python 3; if not, on Ubuntu sudo apt install python3 (and idle3)."
+    },
+    {
+     "type": "compare",
+     "tag": "1.3 · Windows",
+     "title": "Two routes on Windows",
+     "left": {
+      "heading": "Route A: install manager",
+      "points": [
+       "Download the **Python install manager**; run it",
+       "Type `py` in Command Prompt: it installs Python",
+       "PATH question: answer `y`; others, if unsure: `n`",
+       "Recommended; the future of Windows installs"
+      ]
+     },
+     "right": {
+      "heading": "Route B: traditional installer",
+      "points": [
+       "Download the **64-bit** Windows installer",
+       "Tick **\"Add python.exe to PATH\"**",
+       "Click **Install Now**",
+       "No Route B installer for Python 3.16 or later"
+      ]
+     },
+     "notes": "~4 min. Show ONLY the route you chose after the dry run on the projector, with the screens you noted; say the other route also earns full marks in the exam (Practice Q11). Both give Python, IDLE (a simple editor) and the py command. Route A needs internet the first time you type py."
+    },
+    {
+     "type": "activity",
+     "tag": "1.3 · Hands-on",
+     "title": "Install Python and check it",
+     "mode": "individual",
+     "minutes": 20,
+     "steps": [
+      "Follow the route on the board, step by step",
+      "Open a **new** Command Prompt",
+      "Type both checks; everyone stops here",
+      "Done first? Help your neighbour"
+     ],
+     "code": "C:\\> python --version\nPython 3.15.x\nC:\\> py --version\nPython 3.15.x",
+     "notes": "~20 min. Walk round. x is the bug-fix number; students may also see 3.14. The py command starts the installed versions: py runs the newest, py -3.14 runs 3.14, and it works even when python is not on PATH. Note which machines fail; fix them in the Sita example. Watch for 'not recognized' in an old window: close it and open a new one."
+    },
+    {
+     "type": "question",
+     "tag": "ConcepTest 2",
+     "question": "Rani types `python --version` on Windows and the Microsoft Store opens. What is most likely?",
+     "options": [
+      "Python is not installed; she must install again.",
+      "Python is installed but not on PATH; she should try `py --version`.",
+      "Her Python is too old.",
+      "She should type `python3`, the correct Windows command."
+     ],
+     "answer": "B",
+     "explain": "Windows has a `python` shortcut that opens the Store when the real Python is not on PATH.",
+     "notes": "~8 min. Vote, pairs discuss, vote again. A: equates 'command fails' with 'not installed' (the 1.3 misconception). C: confuses which version with where it is. D: carries the macOS/Linux command to Windows. This is Practice Q14(a)."
+    },
+    {
+     "type": "warning",
+     "tag": "1.3 · Common mistake",
+     "title": "Installed does not mean found",
+     "wrong": {
+      "text": "\"I installed Python, so typing `python` will always work.\""
+     },
+     "right": {
+      "text": "The folder may not be in **PATH**, or your system uses `python3` or `py`. Always check with `--version`."
+     },
+     "notes": "~1 min. Installation can succeed while the terminal still cannot find Python."
+    },
+    {
+     "type": "algorithm",
+     "tag": "1.3 · Worked example",
+     "title": "Fixing a failed check on Windows",
+     "steps": [
+      "**Find the cause**: the Store opens, so Python is not on PATH",
+      "**Test** `py --version`: a version shows, so Python is installed",
+      "**Fix**: use `py`, or rerun the installer, **Modify**, add to PATH",
+      "**Check again** in a **new** Command Prompt"
+     ],
+     "points": [
+      "Sita: Windows 11, Route B, Store opened",
+      "She probably missed the PATH box",
+      "A terminal reads PATH only when it starts"
+     ],
+     "notes": "~4 min. Sita installed Python on Windows 11 with the traditional installer (Route B). She types python --version and the Microsoft Store opens. Fix any broken lab machines live with these four steps. After the fix, python --version shows the version."
+    },
+    {
+     "type": "activity",
+     "tag": "1.3 · Your turn",
+     "title": "Arjun's Linux lab computer",
+     "mode": "pairs",
+     "minutes": 4,
+     "task": "Arjun uses Ubuntu Linux. He types `python --version` and sees `Command 'python' not found`. On Linux, Python 3 usually has a different command name. What should he type next, and what output tells him Python 3 is installed?",
+     "notes": "~4 min. Pairs, then take answers. Expected: python3 --version; an output such as Python 3.12.3 (any line starting 'Python 3.') shows Python 3 is installed. If python3 is also not found, he asks the lab staff to run sudo apt install python3."
+    },
+    {
+     "type": "table",
+     "tag": "1.3 · Key idea",
+     "title": "Which command on which system",
+     "headers": [
+      "System",
+      "Command to check Python"
+     ],
+     "rows": [
+      [
+       "Windows",
+       "`py --version` (always), or `python --version` (if on PATH)"
+      ],
+      [
+       "macOS",
+       "`python3 --version`"
+      ],
+      [
+       "Linux",
+       "`python3 --version`"
+      ]
+     ],
+     "caption": "On Windows, do not use python3: it may open the Store or fail.",
+     "notes": "~3 min. Copy this table onto the board (or a poster on the lab wall). Students copy it onto their sheet. Cut this slide if installs ran late."
+    },
+    {
+     "type": "summary",
+     "points": [
+      "Download Python 3 **only** from python.org",
+      "**PATH**: folders the system searches for commands",
+      "Windows: Route A (`py`) or Route B (tick PATH)",
+      "Check with `python`, `python3` or `py` `--version`",
+      "After a PATH fix, open a **new** terminal"
+     ],
+     "notes": "~1 min. Read the points with the class."
+    },
+    {
+     "type": "exit",
+     "questions": [
+      "In your own words, what is PATH?",
+      "Write the command that checks Python on your lab computer, and the output you saw."
+     ],
+     "answers": [
+      "The list of folders the operating system searches when you type a command such as `python`.",
+      "For example `py --version` → `Python 3.15.x` (the command and version depend on the machine)."
+     ],
+     "notes": "~4 min. Collect the slips. Any student who could not see a version needs help before Session 3."
+    }
+   ]
+  },
+  {
+   "title": "Running Python",
+   "topics": "1.4",
+   "objectives": [
+    "Use interactive mode at the >>> prompt",
+    "Write and run a script from the terminal and in IDLE",
+    "Explain why a script needs print()",
+    "Describe bytecode and the PVM"
+   ],
+   "notes": "Session 3 of 4 (60 min, computer lab). Students type everything themselves. Show VS Code only if it is installed in the lab; IDLE is enough for this course. Language tip: script = a saved .py file; read the prompt first: C:\\> or $ = terminal, >>> = Python.",
+   "slides": [
+    {
+     "type": "starter",
+     "tag": "1.3 · Check yourself",
+     "questions": [
+      "Explain what PATH is and what goes wrong if Python's folder is not in it.",
+      "Which command checks Python on (a) Windows (b) macOS (c) Linux?"
+     ],
+     "answers": [
+      "The folders the OS searches for commands. Without Python's folder, `python` gives \"not recognized\" or opens the Store, even though Python is installed.",
+      "(a) `python --version` or `py --version` (b) `python3 --version` (c) `python3 --version`."
+     ],
+     "notes": "~5 min. Students answer on paper, then check with a neighbour. Quick check: hands up if your machine showed a version last time."
+    },
+    {
+     "type": "compare",
+     "tag": "1.4 · Definition",
+     "title": "Two ways to run Python",
+     "left": {
+      "heading": "Interactive mode (REPL)",
+      "points": [
+       "One statement at a time at `>>>`",
+       "See each result **immediately**",
+       "**R**ead, **E**valuate, **P**rint, **L**oop",
+       "A conversation"
+      ]
+     },
+     "right": {
+      "heading": "Script mode",
+      "points": [
+       "Whole program in a `.py` file (a **script**)",
+       "Run the whole file at once",
+       "Writing a letter and posting it"
+      ]
+     },
+     "notes": "~2 min. Define: an expression is code that produces a value, such as 24 * 7 or \"ram\".upper(). A statement is one complete instruction, such as print(\"Hi\"). Interactive mode is also called the Python shell or REPL: Read what you type, Evaluate it, Print the result, Loop back."
+    },
+    {
+     "type": "code",
+     "tag": "1.4 · Interactive mode",
+     "title": "Live demo: the >>> prompt",
+     "code": ">>> 150 + 250\n400\n>>> \"Kathmandu\".upper()\n'KATHMANDU'\n>>> exit()",
+     "highlight": [
+      1,
+      3,
+      5
+     ],
+     "callouts": [
+      "Type `python` (Windows) or `python3`",
+      "`.upper()`: text in capital letters",
+      "`exit()` leaves; the code is **lost**"
+     ],
+     "notes": "~4 min. Live on the projector. Python first shows its version, then >>>. For a statement needing more lines, Python shows the continuation prompt ...; an empty line ends it. On Python 3.13 and newer, error messages say File \"<python-input-0>\" instead of File \"<stdin>\" and may use colours; the last line is what matters."
+    },
+    {
+     "type": "code",
+     "tag": "1.4 · Script mode",
+     "title": "Live demo: hello.py from the terminal",
+     "code": "# hello.py - my first script\nprint(\"Hello from a script!\")\nprint(\"2 + 3 =\", 2 + 3)\n\n$ python3 hello.py\nHello from a script!\n2 + 3 = 5",
+     "highlight": [
+      1,
+      5
+     ],
+     "callouts": [
+      "`#` starts a **comment**: Python ignores it",
+      "Save with the `.py` extension",
+      "Windows: `python hello.py` or `py hello.py`",
+      "Run it in the folder where you saved it"
+     ],
+     "notes": "~4 min. Lines 1-3 are the file; lines 5-7 are the terminal. Save the file first, then run it. Watch for Notepad saving hello.py.txt: turn on File name extensions in File Explorer, or save from IDLE, which adds .py itself."
+    },
+    {
+     "type": "activity",
+     "tag": "1.4 · IDLE · Worked example",
+     "title": "Your turn: both modes, then IDLE",
+     "mode": "individual",
+     "minutes": 10,
+     "steps": [
+      "Repeat the `>>>` demo, then run `hello.py`",
+      "IDLE: *File → New File*; type the program",
+      "Save as `mess_fee.py`; *Run → Run Module* (**F5**)",
+      "Before you press F5, write down the output"
+     ],
+     "code": "# mess_fee.py\nprint(\"1 month:\", 4500 * 1)\nprint(\"6 months:\", 4500 * 6)\nprint(\"12 months:\", 4500 * 12)",
+     "notes": "~10 min. Worked example: the hostel charges Rs 4,500 per month for food; you want a program, kept for later, that prints the cost for 1, 6 and 12 months. Choose script mode because you want to keep the code; use print() because a script does not show values automatically. IDLE (Integrated Development and Learning Environment) comes with Python; its Shell window is interactive mode. The comment line is shortened here to fit (notes: # mess_fee.py - food cost for different periods). Expected output in the Shell: 1 month: 4500 / 6 months: 27000 / 12 months: 54000."
+    },
+    {
+     "type": "question",
+     "tag": "ConcepTest 3",
+     "question": "A script `sum.py` contains only the line `150 + 250`. What do you see when you run it?",
+     "options": [
+      "`400`",
+      "nothing",
+      "an error message",
+      "`150 + 250`"
+     ],
+     "answer": "B",
+     "explain": "Interactive mode shows values automatically; script mode does not. Use `print(150 + 250)`.",
+     "notes": "~7 min. Vote. Then each student TESTS it on their machine before the re-vote. A: expects the REPL's automatic display in a script. C: thinks 'no print()' is a mistake Python reports. D: thinks Python shows the source code. Misconception: 'my script shows nothing, so Python is broken.' This is Practice Q7."
+    },
+    {
+     "type": "activity",
+     "tag": "1.3, 1.4 · In-class activity",
+     "title": "Lab doctor: diagnose the symptom",
+     "mode": "pairs",
+     "minutes": 10,
+     "steps": [
+      "Typing `python` opens the Microsoft Store.",
+      "Error `'python' is not recognized...`, though Python was installed a minute ago in the same window.",
+      "At the `>>>` prompt, `python hello.py` gives `SyntaxError: invalid syntax`.",
+      "A script with `>>> print(\"hi\")` copied from the notes gives a SyntaxError.",
+      "Ubuntu: `python --version` says `Command 'python' not found`."
+     ],
+     "notes": "~10 min. For each card, pairs write the cause and the fix in one line each. Expected: (1) not on PATH; use py, or fix PATH (Sita example). (2) a terminal reads PATH only when it starts; close it and open a new one. (3) python hello.py is a terminal command, not Python code; type exit() first. (4) >>> is the prompt, not code; delete it. (5) use python3 (Arjun). Call 2-3 pairs to share. This prepares students for Practice Q14."
+    },
+    {
+     "type": "concept",
+     "tag": "1.4 · Figure 1.5",
+     "title": "What happens when you run a program",
+     "points": [
+      "**Compiler**: checks grammar, makes **bytecode**",
+      "A SyntaxError stops here: **no line runs**",
+      "**PVM**: runs bytecode one instruction at a time",
+      "Errors like dividing by zero appear while running"
+     ],
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"26px\"}}}%%\nflowchart TB\n  A[\"hello.py (source)\"] --> B[Compiler]\n  B --> C[Bytecode]\n  C --> D[\"PVM (interpreter)\"]\n  D --> E[Output]",
+     "split": 0.55,
+     "notes": "~4 min. Bytecode = simple, low-level instructions made from source code; not machine code; designed for the Python Virtual Machine. PVM = the part of the interpreter that runs bytecode. Both steps happen automatically. For imported files Python saves bytecode as .pyc in a __pycache__ folder. The Python from python.org is called CPython because it is written in C."
+    },
+    {
+     "type": "question",
+     "tag": "ConcepTest 4",
+     "question": "A script has two lines: `print(\"start\")` and then `print \"end\"`. What happens when you run it?",
+     "options": [
+      "`start`, then a SyntaxError",
+      "only a SyntaxError; nothing is printed",
+      "`start` and `end`",
+      "`start`; line 2 is skipped"
+     ],
+     "answer": "B",
+     "explain": "The compile step checks the whole file first; the SyntaxError stops it before any line runs.",
+     "notes": "~6 min. Vote, pairs, re-vote (checked on Python 3.12). A: believes 'interpreted' means each line is checked only when reached; Figure 1.5 shows the compiler checks the whole file first. C: does not know the Python 2 print rule. D: thinks Python ignores lines it cannot understand. This is the proof that Python is not 'interpreted with no compiler'."
+    },
+    {
+     "type": "table",
+     "tag": "1.4 · Recall",
+     "title": "Interactive mode or script mode?",
+     "headers": [
+      "Criterion",
+      "Interactive mode",
+      "Script mode"
+     ],
+     "rows": [
+      [
+       "How code is entered",
+       "one statement at a time at `>>>`",
+       "whole program in a `.py` file"
+      ],
+      [
+       "When it runs",
+       "immediately after Enter",
+       "when you run the file"
+      ],
+      [
+       "Shows expression values",
+       "automatically",
+       "only with `print()`"
+      ],
+      [
+       "Code saved?",
+       "no, lost when you exit",
+       "yes, in the file"
+      ],
+      [
+       "Best for",
+       "testing, quick calculations",
+       "real programs, assignments"
+      ]
+     ],
+     "notes": "~3 min. Before showing this slide, blank the screen (press B). Read out each criterion; students write the two answers from memory on their sheet (1 minute). Then show the table to check."
+    },
+    {
+     "type": "summary",
+     "points": [
+      "Interactive mode: `>>>`, results at once, code lost",
+      "Script mode: `.py` file, needs `print()` to show values",
+      "IDLE: *New File*, save, **F5**",
+      "Compiler → bytecode → **PVM** runs it",
+      "SyntaxError: found before any line runs"
+     ],
+     "notes": "~1 min. Read the points with the class."
+    },
+    {
+     "type": "exit",
+     "questions": [
+      "`10 * 12` shows `120` at `>>>` but nothing in a script. Why?",
+      "Name the two steps when Python runs a file."
+     ],
+     "answers": [
+      "Script mode does not show values automatically; use `print(10 * 12)`.",
+      "Compile to bytecode; the PVM runs it."
+     ],
+     "notes": "~4 min. Collect the slips."
+    }
+   ]
+  },
+  {
+   "title": "Documentation and comparing languages",
+   "topics": "1.5, 1.6",
+   "objectives": [
+    "Use help(), dir(), pydoc and docs.python.org",
+    "Tell a comment from a docstring",
+    "Compare Python with C, C++ and Java",
+    "Choose a language for a project and justify it"
+   ],
+   "notes": "Session 4 of 4 (60 min, classroom with projector and Python). Keep each lecture segment to 15 minutes or less, then a vote, pair task or typing.",
+   "slides": [
+    {
+     "type": "starter",
+     "tag": "1.4 · Check yourself",
+     "questions": [
+      "`10 * 12` at the `>>>` prompt shows `120`, but the same line in a script shows nothing. Explain why.",
+      "Which mode suits (a) checking what `\"ram\".upper()` returns (b) a lab assignment to submit? Why?",
+      "Explain what the PVM does, and at which step a SyntaxError is found."
+     ],
+     "answers": [
+      "Interactive mode shows expression values automatically; script mode only shows what you `print()`.",
+      "(a) Interactive: a quick one-line test (`'RAM'`). (b) Script: the code must be saved and submitted.",
+      "It runs bytecode one instruction at a time. A SyntaxError is found earlier, in the compile step."
+     ],
+     "notes": "~5 min. Students answer on paper, then compare with a neighbour."
+    },
+    {
+     "type": "code",
+     "tag": "1.5 · The round() mystery",
+     "title": "Is Python wrong?",
+     "code": ">>> round(7.5)\n8\n>>> round(6.5)\n6\n>>> help(round)",
+     "highlight": [
+      3,
+      4
+     ],
+     "callouts": [
+      "You expect `7`. Python gives `6`.",
+      "Step 1: ask `help()`",
+      "Step 2: docs.python.org"
+     ],
+     "notes": "~3 min. Live demo in Python first; show this slide only after the class has seen the results. Before pressing Enter on round(6.5), ask the class to predict (most say 7). Then run help(round): 'Round a number to a given precision in decimal digits. The return value is an integer if ndigits is omitted or None.' Useful, but nothing about exact halves. Open docs.python.org, Library Reference, Built-in Functions, round(). Ask: what rule could give 6 and 8?"
+    },
+    {
+     "type": "bigidea",
+     "tag": "1.5 · The round() mystery",
+     "statement": "A value exactly halfway is rounded toward the **even** one: `6.5` → `6`, `7.5` → `8` (\"round half to even\").",
+     "sub": "`help()` gave the summary; **docs.python.org** gave the detail.",
+     "notes": "~2 min. The point is WHERE to look, not the rounding rule. docs.python.org is free and has a version menu; its parts: Tutorial (beginners), Library Reference (every built-in function and module), Language Reference (grammar rules), Python Setup and Usage. Misconception: 'forums are fastest'. Their answers are often old (even Python 2) or wrong; help() and docs.python.org match your version."
+    },
+    {
+     "type": "code",
+     "tag": "1.5 · help() and dir()",
+     "title": "help() shows the docstring; dir() lists names",
+     "code": ">>> help(len)\nHelp on built-in function len in module builtins:\n\nlen(obj, /)\n    Return the number of items in a container.\n\n>>> import math\n>>> \"sqrt\" in dir(math)\nTrue\n>>> math.sqrt(144)\n12.0",
+     "highlight": [
+      1,
+      4,
+      8
+     ],
+     "callouts": [
+      "Line 4: how to call `len`",
+      "`import` loads the `math` module",
+      "`dir(x)`: list of names inside `x`",
+      "Press `q` to close long help"
+     ],
+     "notes": "~4 min. Live demo. A docstring (documentation string) is triple-quoted text, the first line inside a function, module or class, that explains it; Python stores it and help() shows it. help() with empty brackets starts an interactive help system (type quit to leave). The full dir(math) list is long, so we only asked whether sqrt is in it."
+    },
+    {
+     "type": "diagram",
+     "tag": "1.5 · Figure 1.6",
+     "title": "Where to look for help",
+     "caption": "pydoc in the terminal: `python3 -m pydoc math.sqrt` (Windows: `py -m pydoc math.sqrt`).",
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"26px\"}}}%%\nflowchart LR\n  A[Question about Python] --> B{What do you need?}\n  B -->|How to call it| C[\"help() or pydoc\"]\n  B -->|Names available| D[\"dir()\"]\n  B -->|Full detail| E[docs.python.org]",
+     "notes": "~3 min. pydoc comes with Python and shows the same documentation from the terminal; on Windows type py -m pydoc math.sqrt. python3 -m pydoc -b shows all installed documentation as a web page. In Unit 5 students will write docstrings for their own functions."
+    },
+    {
+     "type": "activity",
+     "tag": "1.5 · Check yourself Q2",
+     "title": "Comment or docstring?",
+     "mode": "pairs",
+     "minutes": 3,
+     "task": "Explain the difference between a **comment** and a **docstring**. Give one way each is written.",
+     "notes": "~3 min. Pairs, then take two answers. Expected: a comment starts with # and is completely ignored by Python; it is for people reading the source. A docstring is triple-quoted text at the start of a function, module or class; Python keeps it and shows it through help() and pydoc."
+    },
+    {
+     "type": "code",
+     "tag": "1.6 · Hello, World!",
+     "title": "One line in Python, many in C and Java",
+     "code": "/* C */\n#include <stdio.h>\nint main(void) {\n    printf(\"Hello, World!\\n\");\n    return 0;\n}\n\n/* Java: saved as Hello.java */\npublic class Hello {\n    public static void main(String[] args) {\n        System.out.println(\"Hello, World!\");\n    }\n}\n\n# Python\nprint(\"Hello, World!\")",
+     "highlight": [
+      16
+     ],
+     "callouts": [
+      "C, Java: `main`, braces, semicolons",
+      "Java: `main` inside a class",
+      "C++: `std::cout << \"Hello, World!\";`",
+      "All print the same line"
+     ],
+     "notes": "~4 min. Hello, World! (prints one line) is the traditional first program. The C program in the notes has a blank line after #include; it is dropped here to fit. All three print exactly: Hello, World! Ask: how many lines of Python? (One.)"
+    },
+    {
+     "type": "diagram",
+     "tag": "1.6 · Figure 1.7",
+     "title": "Compiled vs interpreted",
+     "mermaid": "%%{init: {\"themeVariables\": {\"fontSize\": \"26px\"}}}%%\nflowchart TB\n  subgraph CC[\"C / C++\"]\n    direction LR\n    A1[Source] --> A2[Compiler] --> A3[Machine code]\n  end\n  subgraph J[Java]\n    direction LR\n    B1[Source] --> B2[javac] --> B3[Bytecode] --> B4[JVM]\n  end\n  subgraph P[Python]\n    direction LR\n    C1[Source] --> C2[Bytecode] --> C3[PVM]\n  end\n  CC ~~~ J ~~~ P",
+     "notes": "~3 min. C and C++: a compiler turns the whole program into machine code (an .exe on Windows) before it runs; fast, but you recompile for each type of computer. Java: javac compiles to bytecode, which the JVM (Java Virtual Machine) runs; the JVM also turns often-used bytecode into machine code while running, so Java is fast. Python: compiles to bytecode invisibly, and the PVM interprets it. Misconception: 'Python has no compiler.' It does compile to bytecode; it is called interpreted because that bytecode is interpreted."
+    },
+    {
+     "type": "warning",
+     "tag": "1.6 · Indentation instead of braces",
+     "title": "In Python, indentation is the grammar",
+     "wrong": {
+      "text": "`print` belongs to the `if` but is not indented.",
+      "code": ">>> if 5 > 3:\n... print(\"yes\")\n  File \"<stdin>\", line 2\n    print(\"yes\")\n    ^\nIndentationError: expected an indented\nblock after 'if' statement on line 1"
+     },
+     "right": {
+      "text": "In C and Java, braces `{ }` group lines; indentation is only for looks. In Python, indent the line, so Python forces neat code."
+     },
+     "notes": "~2 min. Indentation = the spaces at the start of a line. if (a decision) comes in Unit 4. The error message is one line in Python; it is wrapped here to fit."
+    },
+    {
+     "type": "code",
+     "tag": "1.6 · Typing",
+     "title": "Dynamic typing: the type belongs to the value",
+     "code": ">>> x = 10\n>>> type(x)\n<class 'int'>\n>>> x = \"ten\"\n>>> type(x)\n<class 'str'>",
+     "highlight": [
+      1,
+      4
+     ],
+     "callouts": [
+      "`int`: whole number; `str`: text",
+      "Java refuses `int x = 10; x = \"ten\";`",
+      "Static (C, C++, Java): checked **before** running",
+      "Dynamic (Python): checked **while** running"
+     ],
+     "notes": "~3 min. In C or Java you label a box 'whole numbers only' before using it; in Python you just put a value in the box. Python still refuses meaningless mixes, such as adding text to a number, but only when that line runs."
+    },
+    {
+     "type": "activity",
+     "tag": "1.6 · Worked example",
+     "title": "Think-pair-share: choose a language",
+     "mode": "pairs",
+     "minutes": 6,
+     "steps": [
+      "A script that reads 300 survey forms and prints the average",
+      "A 3D racing game that must draw 60 frames per second",
+      "A large banking system built by 40 developers",
+      "A program on a small device with little memory, as fast as possible"
+     ],
+     "notes": "~6 min. A Lalitpur software company has these projects. Think alone 1 minute: Python, C, C++ or Java? Then pairs agree on a choice and a reason. Then share. Item 4 is 1.6 Check yourself Q2. Do not show the next slide until pairs have chosen."
+    },
+    {
+     "type": "table",
+     "tag": "1.6 · Worked example",
+     "title": "Match the project to the language",
+     "headers": [
+      "Project",
+      "Choice",
+      "Why"
+     ],
+     "rows": [
+      [
+       "300 survey forms",
+       "**Python**",
+       "writing time matters; under a second in any language"
+      ],
+      [
+       "3D game, 60 frames/s",
+       "**C++**",
+       "fast machine code, close control of memory"
+      ],
+      [
+       "Banking, 40 developers",
+       "**Java**",
+       "static typing catches mistakes before running"
+      ],
+      [
+       "Small device, little memory",
+       "**C**",
+       "fast machine code, close control of memory"
+      ]
+     ],
+     "caption": "No language is \"best\": match the project's needs to each language's strengths.",
+     "notes": "~4 min. Reveal after pairs have chosen. Needs to weigh: speed, safety, development time. For the small device, Python needs an interpreter, uses more memory and runs heavy work more slowly."
+    },
+    {
+     "type": "table",
+     "tag": "1.6 · Comparison table",
+     "title": "C, C++, Java and Python",
+     "headers": [
+      "Criterion",
+      "C",
+      "C++",
+      "Java",
+      "Python"
+     ],
+     "rows": [
+      [
+       "Translation",
+       "machine code",
+       "machine code",
+       "bytecode → JVM",
+       "bytecode → PVM, automatic"
+      ],
+      [
+       "Typing",
+       "static",
+       "static",
+       "static",
+       "dynamic"
+      ],
+      [
+       "Code blocks",
+       "braces `{ }`",
+       "braces `{ }`",
+       "braces `{ }`",
+       "indentation"
+      ],
+      [
+       "Memory",
+       "manual: `malloc`, `free`",
+       "manual or smart pointers",
+       "garbage collector",
+       "automatic"
+      ]
+     ],
+     "notes": "~4 min. Build the table on the board from student answers first: ask for each row before showing the slide. Students fill the gaps on their sheet."
+    },
+    {
+     "type": "compare",
+     "tag": "1.6 · Advantages and disadvantages",
+     "title": "Python: trade-offs",
+     "left": {
+      "heading": "Advantages",
+      "points": [
+       "Easy to read, write and learn",
+       "Fewer lines: faster development",
+       "Huge standard and extra libraries",
+       "Runs on all major systems",
+       "Free, open source, large community"
+      ]
+     },
+     "right": {
+      "heading": "Disadvantages",
+      "points": [
+       "Slower for heavy calculations",
+       "Type mistakes found only when the line runs",
+       "Uses more memory than C",
+       "Rarely used for mobile or device code",
+       "The computer needs Python installed"
+      ]
+     },
+     "notes": "~4 min. Ask the class for one advantage and one disadvantage before showing. Key idea: C and C++ trade ease for speed, Java trades some ease for safety in large systems, and Python trades some speed for simplicity and fast development."
+    },
+    {
+     "type": "activity",
+     "tag": "Exam preview",
+     "title": "What the exam asks",
+     "mode": "class",
+     "minutes": 4,
+     "steps": [
+      "**Q10** (5 marks): Compare Python with C under five headings.",
+      "**Q14** (10 marks): a new lab of 40 Windows computers: Store opens; script shows no output; a senior advises Python 2.7; how to learn `round()` offline.",
+      "Find the marking points in the notes' Answers section."
+     ],
+     "notes": "~4 min. Q10: one mark per heading compared (translation, typing, blocks, program length, speed, memory, uses). Q14: (a) PATH, use py, (b) print(), (c) Python 2 end of life, not backward compatible, (d) help(), dir(), pydoc offline. Every part was in one of our four sessions."
+    },
+    {
+     "type": "summary",
+     "points": [
+      "`help()`/pydoc: how to call; `dir()`: names inside",
+      "docs.python.org: the full, official detail",
+      "Comment `#` is ignored; a docstring is kept",
+      "Python: dynamic typing, indentation, fewer lines",
+      "C/C++ for speed, Java for big teams, Python for quick work"
+     ],
+     "notes": "~1 min. Read the points with the class. Unit 2 starts real programming: print(), variables, int and str, input()."
+    },
+    {
+     "type": "exit",
+     "questions": [
+      "Which tool lists the names inside `math`, and which shows how to call `len`?",
+      "Give one reason to choose C instead of Python for a project."
+     ],
+     "answers": [
+      "`dir(math)`; `help(len)`.",
+      "For example: C compiles to fast machine code and gives close control of memory (small devices, heavy calculation)."
+     ],
+     "notes": "~5 min. Collect the slips. Set the assignment 'My Python setup report' (teacher guide)."
+    }
+   ]
+  }
+ ]
+}

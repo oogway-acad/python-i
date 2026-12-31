@@ -1,0 +1,13 @@
+{
+ "score": 9,
+ "verdict": "PASS",
+ "issues": [
+  {"severity": "minor", "where": "Starters, Sessions 1, 2 and 4 (slides 4, 22, 51)", "problem": "Starter questions were reworded from the notes' 'Check yourself' questions (e.g. 'What does .pdf tell you' vs 'What does the part .pdf tell you'; 'Why may...' vs 'Explain why...'; 'Why?' dropped from S4 Q2). The guide uses them word for word.", "fix": "Restored the notes' exact wording.", "fixed": true},
+  {"severity": "minor", "where": "Session 1, slide 5 (Figure 1.1 hook)", "problem": "The caption gave the hook's answer ('A five-line program could do it in under a second') on the same slide as the question the teacher asks.", "fix": "Caption now ends with the question 'How could a computer help?'; the answer stays in the speaker notes.", "fixed": true},
+  {"severity": "minor", "where": "Session 1 slide 8 (24 * 7) and Session 4 slide 52 (round(6.5))", "problem": "The notes ask the class to predict the output, but the slide already shows it.", "fix": "Speaker notes now say to run the demo live before showing the slide.", "fixed": true},
+  {"severity": "minor", "where": "Fill-in Session 3 item 1 vs slide 37", "problem": "The blanks Evaluate and Loop (REPL) were only in the speaker notes, not on any slide.", "fix": "Added the point 'Read, Evaluate, Print, Loop' to the interactive-mode column on slide 37.", "fixed": true},
+  {"severity": "minor", "where": "Fill-in Session 1", "problem": "8 numbered items; the spec allows 4-7.", "fix": "Merged items 6 and 7 (Python 2 vs 3 and version numbers) into one item; still one page.", "fixed": true},
+  {"severity": "minor", "where": "Session 3 slide 40, step 2", "problem": "'type mess_fee.py' read as typing the file name, not the program.", "fix": "Changed to 'type the program'.", "fixed": true},
+  {"severity": "minor", "where": "Summary sheet, 'Algorithms and code at a glance'", "problem": "A stray blank line inside the bullet list split it in two (looser spacing).", "fix": "Removed the blank line.", "fixed": true}
+ ]
+}
